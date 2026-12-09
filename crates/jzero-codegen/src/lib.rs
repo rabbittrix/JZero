@@ -11,7 +11,13 @@ use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataDescription, Linkage, Module};
 use cranelift_object::{ObjectBuilder, ObjectModule};
 mod emit;
+mod link;
 mod simd;
+
+pub use link::{
+    clang_link_extra_args, clang_shared_link_args, dylib_export_link_args, LinkOptions, LtoMode,
+    PgoMode,
+};
 
 use jzero_types::CheckedProgram;
 use jzero_ir::{Module as IrModule, Terminator};
@@ -21,6 +27,7 @@ use std::process::Command;
 use target_lexicon::Triple;
 use thiserror::Error;
 
+pub use emit::exported_method_symbols;
 pub use jzero_ast as ast;
 pub use jzero_ir as ir;
 pub use jzero_optimizer as optimizer;
@@ -104,6 +111,9 @@ pub struct CodegenOptions {
     pub triple: Triple,
     pub opt_level: OptLevel,
     pub simd: bool,
+    pub link: LinkOptions,
+    /// Position-independent code (required for shared libraries / hot reload).
+    pub position_independent: bool,
 }
 
 impl Default for CodegenOptions {
@@ -118,14 +128,29 @@ impl CodegenOptions {
             triple: Triple::host(),
             opt_level: OptLevel::Speed,
             simd: simd::target_supports_i32x4_simd(&Triple::host()),
+            link: LinkOptions::default(),
+            position_independent: false,
         }
+    }
+
+    /// Phase 7 defaults: Cranelift speed + optional thin LTO at link (`link` field).
+    pub fn phase7() -> Self {
+        Self::phase3()
+    }
+
+    /// Phase 8 shared-library builds (PIC + host dylib link).
+    pub fn phase8_shared() -> Self {
+        let mut opts = Self::phase3();
+        opts.position_independent = true;
+        opts
     }
 }
 
 pub(crate) fn build_isa(triple: &Triple, opts: &CodegenOptions) -> Result<OwnedTargetIsa> {
     let mut flag_builder = settings::builder();
+    let pic = if opts.position_independent { "true" } else { "false" };
     flag_builder
-        .set("is_pic", "false")
+        .set("is_pic", pic)
         .map_err(|e| compile_err(format!("set is_pic: {e}")))?;
     flag_builder
         .set("use_colocated_libcalls", "false")
@@ -237,39 +262,138 @@ fn ir_message(ir: &IrModule) -> Result<String> {
 
 /// Link an object file into an executable using a host linker (`clang`, `cc`, or `link`).
 pub fn link_executable(object: &Path, output: &Path) -> Result<()> {
+    link_executable_with(object, output, &LinkOptions::default())
+}
+
+/// Link with Phase 7 LTO / PGO flags when the host toolchain supports them.
+/// Link an object into a shared library (`.dll` / `.so` / `.dylib`).
+pub fn link_shared_library_with(
+    object: &Path,
+    output: &Path,
+    opts: &LinkOptions,
+    exports: &[String],
+) -> Result<()> {
     let output_str = path_to_string(output)?;
     let object_str = path_to_string(object)?;
 
-    if try_link(&["clang", &object_str, "-o", &output_str]) {
+    let mut clang_cmd = vec![
+        "clang".to_string(),
+        object_str.clone(),
+        "-o".into(),
+        output_str.clone(),
+    ];
+    clang_cmd.extend(link::clang_shared_link_args());
+    clang_cmd.extend(link::dylib_export_link_args(exports));
+    clang_cmd.extend(link::clang_link_extra_args(opts, output));
+
+    if try_link_owned(&clang_cmd) {
         return Ok(());
     }
-    if try_link(&["cc", &object_str, "-o", &output_str]) {
+
+    let mut cc_cmd = vec![
+        "cc".to_string(),
+        object_str.clone(),
+        "-o".into(),
+        output_str.clone(),
+    ];
+    cc_cmd.extend(link::clang_shared_link_args());
+    cc_cmd.extend(link::dylib_export_link_args(exports));
+    cc_cmd.extend(link::clang_link_extra_args(opts, output));
+    if try_link_owned(&cc_cmd) {
         return Ok(());
     }
+
     if cfg!(windows) {
         let out_arg = format!("/OUT:{output_str}");
-        if try_link(&["link", object_str.as_str(), out_arg.as_str(), "libcmt.lib"]) {
-            return Ok(());
-        }
-        if try_link(&["link", object_str.as_str(), out_arg.as_str(), "msvcrt.lib"]) {
+        let mut msvc_args = vec![
+            "link".to_string(),
+            "/DLL".into(),
+            object_str.clone(),
+            out_arg.clone(),
+            "msvcrt.lib".into(),
+        ];
+        msvc_args.extend(link::dylib_export_link_args(exports));
+        msvc_args.extend(link::msvc_extra_args(opts));
+        if try_link_owned(&msvc_args) {
             return Ok(());
         }
         if let Some(lld) = rust_lld_path() {
             let lld_str = path_to_string(&lld)?;
-            if try_link(&[
-                lld_str.as_str(),
-                "-flavor",
-                "link",
-                object_str.as_str(),
-                out_arg.as_str(),
-                "msvcrt.lib",
-            ]) {
+            let mut lld_args = vec![
+                lld_str,
+                "-flavor".into(),
+                "link".into(),
+                "/DLL".into(),
+                object_str,
+                out_arg,
+                "msvcrt.lib".into(),
+            ];
+            lld_args.extend(link::dylib_export_link_args(exports));
+            lld_args.extend(link::msvc_extra_args(opts));
+            if try_link_owned(&lld_args) {
+                return Ok(());
+            }
+        }
+    }
+
+    Err(CodegenError::NoLinker {
+        path: object.display().to_string(),
+    })
+}
+
+pub fn link_executable_with(object: &Path, output: &Path, opts: &LinkOptions) -> Result<()> {
+    let output_str = path_to_string(output)?;
+    let object_str = path_to_string(object)?;
+
+    let mut clang_cmd = vec!["clang".to_string(), object_str.clone(), "-o".into(), output_str.clone()];
+    clang_cmd.extend(link::clang_link_extra_args(opts, output));
+
+    if try_link_owned(&clang_cmd) {
+        return Ok(());
+    }
+
+    let mut cc_cmd = vec!["cc".to_string(), object_str.clone(), "-o".into(), output_str.clone()];
+    cc_cmd.extend(link::clang_link_extra_args(opts, output));
+    if try_link_owned(&cc_cmd) {
+        return Ok(());
+    }
+
+    if cfg!(windows) {
+        let out_arg = format!("/OUT:{output_str}");
+        let mut msvc_args = vec![
+            "link".to_string(),
+            object_str.clone(),
+            out_arg.clone(),
+            "msvcrt.lib".into(),
+        ];
+        msvc_args.extend(link::msvc_extra_args(opts));
+        if try_link_owned(&msvc_args) {
+            return Ok(());
+        }
+        msvc_args[3] = "libcmt.lib".into();
+        if try_link_owned(&msvc_args) {
+            return Ok(());
+        }
+        if let Some(lld) = rust_lld_path() {
+            let lld_str = path_to_string(&lld)?;
+            let mut lld_args = vec![
+                lld_str,
+                "-flavor".into(),
+                "link".into(),
+                object_str.clone(),
+                out_arg,
+                "msvcrt.lib".into(),
+            ];
+            lld_args.extend(link::msvc_extra_args(opts));
+            if try_link_owned(&lld_args) {
                 return Ok(());
             }
         }
     } else if let Some(lld) = rust_lld_path() {
         let lld_str = path_to_string(&lld)?;
-        if try_link(&[lld_str.as_str(), &object_str, "-o", &output_str]) {
+        let mut lld_args = vec![lld_str, object_str.clone(), "-o".into(), output_str];
+        lld_args.extend(link::clang_link_extra_args(opts, output));
+        if try_link_owned(&lld_args) {
             return Ok(());
         }
     }
@@ -298,8 +422,11 @@ fn rust_lld_path() -> Option<std::path::PathBuf> {
     candidate.canonicalize().ok().filter(|p| p.exists())
 }
 
-fn try_link(args: &[&str]) -> bool {
-    Command::new(args[0])
+fn try_link_owned(args: &[String]) -> bool {
+    if args.is_empty() {
+        return false;
+    }
+    Command::new(&args[0])
         .args(&args[1..])
         .status()
         .map(|s| s.success())
@@ -314,13 +441,18 @@ fn path_to_string(path: &Path) -> Result<String> {
 
 /// Optimize IR, emit an object file, and link a native executable.
 pub fn compile_and_link(ir: &IrModule, output: &Path) -> Result<()> {
+    compile_and_link_with(ir, output, &LinkOptions::default())
+}
+
+/// Like [`compile_and_link`] with explicit link-time options (Phase 7 LTO / PGO).
+pub fn compile_and_link_with(ir: &IrModule, output: &Path, link: &LinkOptions) -> Result<()> {
     let ir = OptPipeline::phase1().run(ir.clone());
     let suffix = if cfg!(windows) { ".obj" } else { ".o" };
     let tmp = tempfile::Builder::new()
         .suffix(suffix)
         .tempfile_in(output.parent().unwrap_or(Path::new(".")))?;
     compile_to_object(&ir, tmp.path(), &CodegenOptions::default())?;
-    link_executable(tmp.path(), output)
+    link_executable_with(tmp.path(), output, link)
 }
 
 /// Compile a `Program` AST to an object file, then link (AST path; supports `println` bootstrap).
@@ -339,7 +471,24 @@ pub fn compile_program_and_link_with(
         .suffix(suffix)
         .tempfile_in(output.parent().unwrap_or(Path::new(".")))?;
     CodeGenerator::with_options(options.to_owned())?.compile_program(checked, tmp.path())?;
-    link_executable(tmp.path(), output)
+    link_executable_with(tmp.path(), output, &options.link)
+}
+
+/// Emit a shared library from a typed program (Phase 8 hot reload).
+pub fn compile_program_to_shared(
+    checked: &CheckedProgram,
+    output: &Path,
+    options: &CodegenOptions,
+) -> Result<()> {
+    let mut opts = options.clone();
+    opts.position_independent = true;
+    let exports = exported_method_symbols(&checked.program);
+    let suffix = if cfg!(windows) { ".obj" } else { ".o" };
+    let tmp = tempfile::Builder::new()
+        .suffix(suffix)
+        .tempfile_in(output.parent().unwrap_or(Path::new(".")))?;
+    CodeGenerator::with_options(opts.clone())?.compile_program(checked, tmp.path())?;
+    link_shared_library_with(tmp.path(), output, &opts.link, &exports)
 }
 
 #[cfg(test)]

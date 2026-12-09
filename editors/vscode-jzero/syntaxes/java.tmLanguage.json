@@ -1,0 +1,4 @@
+{
+  "scopeName": "source.java",
+  "patterns": [{ "include": "source.java" }]
+}

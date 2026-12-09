@@ -1,0 +1,23 @@
+[package]
+name = "jzero-aot-enterprise"
+description = "SBOM, audit log, and enterprise manifest hooks for JZero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "jzero_enterprise"
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = "0.10"
+hex = "0.4"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }

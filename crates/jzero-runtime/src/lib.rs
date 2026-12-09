@@ -6,8 +6,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 pub mod aot_link;
+pub mod hot_reload;
 mod http;
 mod io;
+pub mod observability;
 mod payload;
 mod view;
 
@@ -21,3 +23,6 @@ pub use parking_lot::Mutex;
 
 /// Runtime ABI version linked into object metadata (future use).
 pub const RUNTIME_ABI: u32 = 2;
+
+pub use hot_reload::{HotReloadError, HotReloadSlot};
+pub use observability::{CompileTraceEvent, MetricsRegistry, MetricsSnapshot, GLOBAL_METRICS};

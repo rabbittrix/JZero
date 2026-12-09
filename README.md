@@ -234,10 +234,12 @@ Anything else may **parse** in the frontend but will fail **type-check** or **co
 | `jzero-ir` | `jzero-aot-ir` | SSA IR |
 | `jzero-optimizer` | `jzero-aot-optimizer` | Optimizer passes |
 | `jzero-codegen` | `jzero-aot-codegen` | Cranelift backend |
+| `jzero-verify` | `jzero-aot-verify` | Proof-obligation reports (`jzero verify`) |
+| `jzero-enterprise` | `jzero-aot-enterprise` | SBOM, manifest, audit log (Phase 8) |
 | `jzero-runtime` | `jzero-aot-runtime` | Runtime (growing) |
 | `jzero-arena` | `jzero-aot-arena` | Arena allocator |
 | `jzero-scheduler` | `jzero-aot-scheduler` | M:N scheduler (stub) |
-| `jzero-lsp` | `jzero-aot-lsp` | LSP (stub) |
+| `jzero-lsp` | `jzero-aot-lsp` | LSP (diagnostics, hover, completion) |
 | `jzero-jsp-migrator` | `jzero-aot-jsp-migrator` | JSP extraction |
 | `jzero-cli` | `jzero-aot-cli` | CLI (`jzero-aot` binary) |
 

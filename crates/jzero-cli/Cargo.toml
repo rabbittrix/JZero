@@ -25,6 +25,10 @@ jzero-ir = { workspace = true }
 jzero-optimizer = { workspace = true }
 jzero-codegen = { workspace = true }
 jzero-jsp-migrator = { workspace = true }
+jzero-verify = { workspace = true }
+jzero-enterprise = { workspace = true }
+jzero-runtime = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
 clap = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }

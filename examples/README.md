@@ -31,3 +31,32 @@ After changing stubs or roots: **Java: Clean Java Language Server Workspace** (C
 | `jsp-migration-demo/` | Phase 4 JSP extraction stress tree |
 | `kafka-consumer/` | KRaft ingest + AOT hot path (Rust host under `host/`) |
 | `http-demo/` | Phase 5 HTTP/1.1 smoke + `HealthService_ping` AOT link |
+| `phase7-demo/` | LTO/PGO link flags + `jzero verify` / `--emit-verify` walkthrough |
+
+## Language server (Phase 6)
+
+```powershell
+cargo build -p jzero-aot-lsp --release
+# Optional: editors/vscode-jzero (see README there)
+```
+
+Point your editor at `target/release/jzero-aot-lsp` for JZero parse/type diagnostics on demo `.java` files. Keep Red Hat Java for stubs under `examples/jzero-stubs/`.
+
+## Verification and link tuning (Phase 7)
+
+```powershell
+cargo run -p jzero-aot-cli -- verify examples/phase1-demo/Phase1Demo.java --json
+cargo run -p jzero-aot-cli -- compile examples/phase1-demo/Phase1Demo.java -o demo.exe `
+  --emit-verify --lto thin
+```
+
+See [`phase7-demo/README.md`](phase7-demo/README.md) and [`verification/kani/`](verification/kani/).
+
+## Hot reload and enterprise (Phase 8)
+
+```powershell
+cargo run -p jzero-aot-cli -- compile examples/phase8-demo/ReloadSmoke.java `
+  --library --shared -o (Join-Path $env:TEMP "reload.dll") --emit-sbom --emit-manifest
+```
+
+See [`phase8-demo/README.md`](phase8-demo/README.md) and [`docs/enterprise/`](../docs/enterprise/).

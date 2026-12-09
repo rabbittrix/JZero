@@ -1,0 +1,22 @@
+[package]
+name = "jzero-aot-verify"
+description = "Proof obligation reports and verification hooks for JZero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "jzero_verify"
+
+[dependencies]
+jzero-types = { workspace = true }
+jzero-parser = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }

@@ -1,6 +1,5 @@
 //! LSP backend state and tower-lsp handler (Phase 6).
 
-use crate::analysis::check_source;
 use crate::diagnostics::diagnostics_for_source;
 use crate::features::{completion_items, document_symbols, hover_at};
 use dashmap::DashMap;
@@ -164,11 +163,9 @@ impl LanguageServer for JzeroLanguageServer {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn check_phase1_demo() {
         let src = include_str!("../../../examples/phase1-demo/Phase1Demo.java");
-        check_source(src).expect("phase1 demo");
+        crate::analysis::check_source(src).expect("phase1 demo");
     }
 }

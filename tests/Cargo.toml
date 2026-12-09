@@ -42,6 +42,18 @@ path = "integration/jsp_migration_demo.rs"
 name = "phase5_runtime"
 path = "integration/phase5_runtime.rs"
 
+[[test]]
+name = "phase6_lsp"
+path = "integration/phase6_lsp.rs"
+
+[[test]]
+name = "phase7_verify_lto"
+path = "integration/phase7_verify_lto.rs"
+
+[[test]]
+name = "phase8_enterprise_hot_reload"
+path = "integration/phase8_enterprise_hot_reload.rs"
+
 [dev-dependencies]
 jzero-codegen.workspace = true
 jzero-jsp-migrator.workspace = true
@@ -51,4 +63,7 @@ jzero-optimizer.workspace = true
 jzero-parser.workspace = true
 jzero-types.workspace = true
 jzero-runtime.workspace = true
+jzero-lsp.workspace = true
+jzero-verify.workspace = true
+jzero-enterprise.workspace = true
 tempfile.workspace = true

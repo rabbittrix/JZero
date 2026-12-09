@@ -75,4 +75,47 @@ Success metric **90% logic extraction** uses `logic_extraction_score` on the dem
 
 Success metric **1M conn / 1GB** is a production sizing target — use your async stack + this runtime’s zero-copy views when you load-test at scale.
 
-Current milestone: **Phase 6 — LSP, IDE plugins** (next).
+**Phase 6 (LSP, IDE plugins):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `jzero-aot-lsp` stdio server (tower-lsp) | ✓ |
+| Diagnostics (parse + type-check, span-backed when available) | ✓ |
+| Hover (`@JZeroService`, `@ZeroCopy`, `@ArenaScope`, stubs) | ✓ |
+| Completion (annotations, keywords, `main` snippet) | ✓ |
+| Document symbols (class + methods) | ✓ |
+| VS Code / Cursor extension [`editors/vscode-jzero`](editors/vscode-jzero/) | ✓ |
+| Tests: `phase6_lsp`, `cargo test -p jzero-aot-lsp` | ✓ |
+| Script: [`scripts/bench-phase6.ps1`](scripts/bench-phase6.ps1) | ✓ |
+
+Success metric **parity with Java DX** is incremental — JZero LSP complements (does not replace) Red Hat Java for non-JZero code; use both with [`examples/jzero-stubs`](examples/jzero-stubs/) on the classpath.
+
+**Phase 7 (PGO, LTO, formal verification hooks):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `LinkOptions` / `link_executable_with` — `--lto thin\|fat`, `--pgo-instrument`, `--pgo-use` | ✓ |
+| `jzero-aot-verify` proof-obligation reports + `jzero verify` / `--emit-verify` | ✓ |
+| External prover hook doc [`verification/kani`](verification/kani/) | ✓ |
+| Demo: [`phase7-demo`](examples/phase7-demo/) | ✓ |
+| Tests: `phase7_verify_lto` | ✓ |
+| Script: [`scripts/bench-phase7.ps1`](scripts/bench-phase7.ps1) | ✓ |
+
+Success metric **memory safety proofs** — static obligations are listed in `jzero-verify.json`; full Java-level proofs remain an **external_prover** track (Kani / future).
+
+**Phase 8 (Hot reload, observability, enterprise):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `link_shared_library_with` + `--library --shared` dylib builds (PIC) | ✓ |
+| `jzero watch` debounced reload + `HotReloadSlot` (`jzero-aot-runtime`) | ✓ |
+| `jzero-aot-enterprise` SBOM + manifest + JSONL audit log | ✓ |
+| CLI `--emit-sbom`, `--emit-manifest`, `--audit-log`, `--trace-json`, `jzero metrics` | ✓ |
+| Demo: [`phase8-demo`](examples/phase8-demo/) | ✓ |
+| Docs: [`docs/enterprise`](docs/enterprise/) | ✓ |
+| Tests: `phase8_enterprise_hot_reload` | ✓ |
+| Script: [`scripts/bench-phase8.ps1`](scripts/bench-phase8.ps1) | ✓ |
+
+Success metric **production case studies** — capture SBOM/manifest per release, audit JSONL, and hot-reload generation metrics in your deployment runbooks; use the bench script as a smoke template.
+
+**Roadmap (24-month plan):** all phases **1–8** are operational in-tree; further work is incremental hardening (see “Still Phase *+ / later” notes in [CONTRACT](CONTRACT.md)).

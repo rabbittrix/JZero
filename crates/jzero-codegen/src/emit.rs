@@ -117,6 +117,22 @@ pub fn compile_program_ast(
     Ok(())
 }
 
+/// Exported `ClassName_method` symbols for dylib link / hot reload hosts.
+pub fn exported_method_symbols(program: &Program) -> Vec<String> {
+    let emitter = AstEmitter;
+    let mut names = Vec::new();
+    for class in &program.classes {
+        let class_name = class.name.as_str();
+        for method in &class.methods {
+            let link = emitter.link_name(Some(class_name), method);
+            if link != "main" {
+                names.push(link);
+            }
+        }
+    }
+    names
+}
+
 struct AstEmitter;
 
 impl AstEmitter {

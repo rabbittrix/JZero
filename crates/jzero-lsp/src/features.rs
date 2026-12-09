@@ -2,10 +2,9 @@
 
 use crate::analysis::{parse_program, program_class};
 use crate::diagnostics::offset_to_position;
-use jzero_ast::Program;
 use tower_lsp::lsp_types::{
-    CompletionItem, CompletionItemKind, DocumentSymbol, InsertTextFormat, MarkedString,
-    MarkupContent, MarkupKind, SymbolKind,
+    CompletionItem, CompletionItemKind, DocumentSymbol, InsertTextFormat, MarkupContent,
+    MarkupKind, SymbolKind,
 };
 
 pub fn document_symbols(source: &str) -> Vec<DocumentSymbol> {
@@ -68,7 +67,6 @@ fn type_ann_string(ty: &jzero_ast::Type) -> String {
         Type::Primitive(p) => match p {
             PrimitiveType::Int => "int",
             PrimitiveType::Long => "long",
-            PrimitiveType::Void => "void",
             PrimitiveType::Boolean => "boolean",
             PrimitiveType::Byte => "byte",
             PrimitiveType::Short => "short",
@@ -94,7 +92,8 @@ fn ast_span_range(source: &str, start: usize, end: usize) -> tower_lsp::lsp_type
 
 pub fn hover_at(source: &str, offset: usize) -> Option<MarkupContent> {
     let word = word_at(source, offset)?;
-    let body = match word.as_str() {
+    let key = word.trim_start_matches('@');
+    let body = match key {
         "JZeroService" => "@JZeroService — marks a compilable JZero AOT service class.",
         "ZeroCopy" => "@ZeroCopy — on `int[]` parameters: pass array header pointer through the ABI.",
         "ArenaScope" => "@ArenaScope — bump-allocate arrays in a 4 KiB stack slab for the call.",
@@ -102,7 +101,7 @@ pub fn hover_at(source: &str, offset: usize) -> Option<MarkupContent> {
         "JZeroSimd" => "Stub: `vectorSum(int[])` — SIMD-accelerated reduction (Phase 3).",
         "int" | "void" | "public" | "static" | "class" | "return" | "if" | "else" | "while"
         | "for" | "break" | "continue" => return Some(markup(&format!("JZero keyword `{word}`"))),
-        name if is_ident(name) => hover_identifier(source, name)?,
+        name if is_ident(name) => hover_identifier(source, key)?,
         _ => return None,
     };
     Some(markup(body))
@@ -225,14 +224,4 @@ fn current_word_prefix(line: &str) -> &str {
     line.rsplit(|c: char| !c.is_ascii_alphanumeric() && c != '_')
         .next()
         .unwrap_or("")
-}
-
-/// Legacy hover helper for tests.
-pub fn hover_marked(source: &str, offset: usize) -> Option<MarkedString> {
-    hover_at(source, offset).map(|m| MarkedString::String(m.value))
-}
-
-#[allow(unused)]
-fn _program_symbols(_: &Program) -> Vec<DocumentSymbol> {
-    vec![]
 }

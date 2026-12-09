@@ -23,6 +23,8 @@ $crates = @(
     "jzero-aot-runtime",
     "jzero-aot-scheduler",
     "jzero-aot-codegen",
+    "jzero-aot-verify",
+    "jzero-aot-enterprise",
     "jzero-aot-jsp-migrator",
     "jzero-aot-lsp",
     "jzero-aot-cli"

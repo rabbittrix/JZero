@@ -18,11 +18,16 @@ name = "jzero_runtime"
 [dependencies]
 jzero-arena = { workspace = true }
 parking_lot = { workspace = true }
+libloading = "0.8"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
 
 [features]
 default = ["std"]
 std = ["jzero-arena/std"]
 io_uring = []
+hot_reload = []
 
 [dev-dependencies]
 criterion = { workspace = true }

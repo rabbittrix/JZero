@@ -13,6 +13,8 @@ members = [
     "crates/jzero-scheduler",
     "crates/jzero-lsp",
     "crates/jzero-jsp-migrator",
+    "crates/jzero-verify",
+    "crates/jzero-enterprise",
     "crates/jzero-cli",
     "tests",
 ]
@@ -46,6 +48,8 @@ jzero-arena = { path = "crates/jzero-arena", version = "0.1.0", package = "jzero
 jzero-scheduler = { path = "crates/jzero-scheduler", version = "0.1.0", package = "jzero-aot-scheduler" }
 jzero-lsp = { path = "crates/jzero-lsp", version = "0.1.0", package = "jzero-aot-lsp" }
 jzero-jsp-migrator = { path = "crates/jzero-jsp-migrator", version = "0.1.0", package = "jzero-aot-jsp-migrator" }
+jzero-verify = { path = "crates/jzero-verify", version = "0.1.0", package = "jzero-aot-verify" }
+jzero-enterprise = { path = "crates/jzero-enterprise", version = "0.1.0", package = "jzero-aot-enterprise" }
 
 # === Parsing & Lexing ===
 chumsky = "0.10"

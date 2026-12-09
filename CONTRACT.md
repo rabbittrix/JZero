@@ -89,7 +89,7 @@ Minimal Hello World path: one class, `main`, single `System.out.println("…")`.
 - `new int[length]` in `@ArenaScope` methods — zero-filled bump allocation
 - Reference benches: `cargo bench -p jzero-aot-codegen --bench phase3_sum_bench`
 
-**Still Phase 3+ / later**: auto-vectorization of arbitrary loops, multi-arch SIMD dispatch tables, PGO/LTO (Phase 7).
+**Still Phase 3+ / later**: auto-vectorization of arbitrary loops, multi-arch SIMD dispatch tables.
 
 **Still Phase 2+ / later**: mapping Kafka/socket bytes into views without `int[]` literal, full interprocedural escape, inheritance layout, instance methods, strings beyond println, `Result`/`Option` types, green threads.
 
@@ -115,6 +115,42 @@ Markup (JSTL, taglibs) stays out of AOT binaries; imperative Java is the extract
 - Kafka ingest host (`ingest-demo`) links AOT scoring in the poll loop; `ingest-demo match` asserts the golden vector
 
 **Still Phase 5+ / later**: full M:N scheduler integration, production HTTP server, Kafka consumer inside `jzero-aot-runtime`, automatic socket → `@ZeroCopy` bind without host glue.
+
+## Phase 6 subset (toolchain today)
+
+**LSP + editor** ([`crates/jzero-lsp`](crates/jzero-lsp/), [`editors/vscode-jzero`](editors/vscode-jzero/)):
+
+- Binary `jzero-aot-lsp` — stdio JSON-RPC via `tower-lsp`
+- Live diagnostics from the same parser + `type_check` pipeline as `jzero check`
+- Hover + completion tuned for the CONTRACT annotation set and Phase 1b keywords
+- Document symbols for the single-class program model
+- Optional VS Code / Cursor extension spawns the LSP for `java` workspace files
+
+**Still Phase 6+ / later**: span-backed type errors, go-to-definition across files, refactoring, JSP diagnostics in-editor.
+
+## Phase 7 subset (toolchain today)
+
+**LTO, PGO, verification** ([`examples/phase7-demo/`](examples/phase7-demo/), [`crates/jzero-verify`](crates/jzero-verify/)):
+
+- CLI `jzero compile --lto thin|fat` — forwards `-flto` / `/LTCG` to the host linker
+- CLI `--pgo-instrument` / `--pgo-use <profdata>` — LLVM-style profile flags at link (Clang toolchain)
+- `jzero verify <file> [--json]` and `jzero compile --emit-verify` → `.jzero-verify.json` (obligations + static discharge)
+- [`verification/kani/README.md`](verification/kani/README.md) — external prover workflow for obligations not discharged in-tree
+
+**Still Phase 7+ / later**: Cranelift-native PGO metadata, fat LTO across multiple JZero objects, automated Kani harness generation.
+
+## Phase 8 subset (toolchain today)
+
+**Hot reload, observability, enterprise** ([`examples/phase8-demo/`](examples/phase8-demo/), [`docs/enterprise/`](docs/enterprise/)):
+
+- `jzero compile --library --shared -o svc.dll` — PIC object + host dylib link for `HotReloadSlot`
+- `jzero watch <file> --output svc.dll` — debounced rebuild loop with optional `--audit-log`
+- `jzero compile --emit-sbom` / `jzero sbom <file>` — `jzero/sbom/1` JSON (CycloneDX-style components)
+- `jzero compile --emit-manifest` — `jzero/enterprise/1` deployment manifest tied to SBOM digest
+- `jzero compile --trace-json events.jsonl` / `jzero metrics` — compile timings + in-process counter snapshot
+- `jzero_runtime::GLOBAL_METRICS` and `HotReloadSlot` for Rust hosts
+
+**Still Phase 8+ / later**: span-level OpenTelemetry export, signed manifests, cluster-wide reload orchestration.
 
 ---
 

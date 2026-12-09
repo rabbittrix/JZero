@@ -1,0 +1,31 @@
+{
+  "name": "jzero-language",
+  "displayName": "JZero Language Server",
+  "description": "JZero AOT Java subset — diagnostics, hover, completion",
+  "version": "0.1.0",
+  "publisher": "jzero",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Linters"],
+  "activationEvents": ["workspaceContains:**/Cargo.toml"],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "JZero",
+      "properties": {
+        "jzero.lsp.path": {
+          "type": "string",
+          "default": "jzero-aot-lsp",
+          "description": "Path to the jzero-aot-lsp binary (stdio)."
+        },
+        "jzero.lsp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start JZero LSP for Java files in this workspace."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

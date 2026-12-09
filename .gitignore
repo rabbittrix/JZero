@@ -7,6 +7,8 @@
 # Local `jzero compile -o …` artifacts at repo root
 /hello
 /hello.exe
+/wire-test.exe
+/*.exe
 /*.obj
 /*.o
 Instructions.md

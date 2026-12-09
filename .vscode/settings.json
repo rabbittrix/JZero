@@ -11,5 +11,7 @@
     "examples/kafka-consumer/java",
     "examples/http-demo"
   ],
-  "java.project.outputPath": ""
+  "java.project.outputPath": "",
+  "jzero.lsp.path": "${workspaceFolder}/target/debug/jzero-aot-lsp.exe",
+  "jzero.lsp.enabled": true
 }
