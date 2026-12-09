@@ -948,7 +948,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-arena"
+name = "jzero-aot-arena"
 version = "0.1.0"
 dependencies = [
  "bumpalo",
@@ -956,7 +956,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-ast"
+name = "jzero-aot-ast"
 version = "0.1.0"
 dependencies = [
  "pretty_assertions",
@@ -964,20 +964,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-cli"
+name = "jzero-aot-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "ariadne",
  "clap",
- "jzero-ast",
- "jzero-codegen",
- "jzero-ir",
- "jzero-jsp-migrator",
- "jzero-lexer",
- "jzero-optimizer",
- "jzero-parser",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-codegen",
+ "jzero-aot-ir",
+ "jzero-aot-jsp-migrator",
+ "jzero-aot-lexer",
+ "jzero-aot-optimizer",
+ "jzero-aot-parser",
+ "jzero-aot-types",
  "mimalloc",
  "pretty_assertions",
  "rayon",
@@ -989,7 +989,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-codegen"
+name = "jzero-aot-codegen"
 version = "0.1.0"
 dependencies = [
  "cranelift-codegen",
@@ -998,11 +998,11 @@ dependencies = [
  "cranelift-native",
  "cranelift-object",
  "criterion",
- "jzero-ast",
- "jzero-ir",
- "jzero-optimizer",
- "jzero-parser",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-ir",
+ "jzero-aot-optimizer",
+ "jzero-aot-parser",
+ "jzero-aot-types",
  "pretty_assertions",
  "target-lexicon",
  "tempfile",
@@ -1011,14 +1011,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-ir"
+name = "jzero-aot-ir"
 version = "0.1.0"
 dependencies = [
  "cranelift-entity",
  "hashbrown 0.15.5",
  "indexmap",
- "jzero-ast",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-types",
  "pretty_assertions",
  "serde",
  "smallvec",
@@ -1027,14 +1027,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-jsp-migrator"
+name = "jzero-aot-jsp-migrator"
 version = "0.1.0"
 dependencies = [
  "clap",
  "indexmap",
- "jzero-ast",
- "jzero-parser",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-parser",
+ "jzero-aot-types",
  "lol_html",
  "pretty_assertions",
  "serde",
@@ -1046,25 +1046,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-lexer"
+name = "jzero-aot-lexer"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "jzero-ast",
+ "jzero-aot-ast",
  "pretty_assertions",
  "thiserror",
 ]
 
 [[package]]
-name = "jzero-lsp"
+name = "jzero-aot-lsp"
 version = "0.1.0"
 dependencies = [
  "dashmap 6.2.1",
- "jzero-ast",
- "jzero-ir",
- "jzero-lexer",
- "jzero-parser",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-ir",
+ "jzero-aot-lexer",
+ "jzero-aot-parser",
+ "jzero-aot-types",
  "pretty_assertions",
  "serde",
  "serde_json",
@@ -1077,15 +1077,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-optimizer"
+name = "jzero-aot-optimizer"
 version = "0.1.0"
 dependencies = [
  "criterion",
  "hashbrown 0.15.5",
  "indexmap",
- "jzero-ast",
- "jzero-ir",
- "jzero-types",
+ "jzero-aot-ast",
+ "jzero-aot-ir",
+ "jzero-aot-types",
  "pretty_assertions",
  "rayon",
  "smallvec",
@@ -1094,42 +1094,42 @@ dependencies = [
 ]
 
 [[package]]
-name = "jzero-parser"
+name = "jzero-aot-parser"
 version = "0.1.0"
 dependencies = [
- "jzero-ast",
- "jzero-lexer",
+ "jzero-aot-ast",
+ "jzero-aot-lexer",
  "pretty_assertions",
  "thiserror",
 ]
 
 [[package]]
-name = "jzero-runtime"
+name = "jzero-aot-runtime"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "jzero-arena",
+ "jzero-aot-arena",
  "parking_lot",
 ]
 
 [[package]]
-name = "jzero-scheduler"
+name = "jzero-aot-scheduler"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "jzero-arena",
- "jzero-runtime",
+ "jzero-aot-arena",
+ "jzero-aot-runtime",
  "parking_lot",
 ]
 
 [[package]]
-name = "jzero-types"
+name = "jzero-aot-types"
 version = "0.1.0"
 dependencies = [
  "hashbrown 0.15.5",
  "indexmap",
- "jzero-ast",
- "jzero-parser",
+ "jzero-aot-ast",
+ "jzero-aot-parser",
  "pretty_assertions",
  "serde",
  "smallvec",
@@ -1141,12 +1141,12 @@ dependencies = [
 name = "jzero-workspace-tests"
 version = "0.1.0"
 dependencies = [
- "jzero-codegen",
- "jzero-ir",
- "jzero-lexer",
- "jzero-optimizer",
- "jzero-parser",
- "jzero-types",
+ "jzero-aot-codegen",
+ "jzero-aot-ir",
+ "jzero-aot-lexer",
+ "jzero-aot-optimizer",
+ "jzero-aot-parser",
+ "jzero-aot-types",
  "tempfile",
 ]
 

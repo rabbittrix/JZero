@@ -19,3 +19,8 @@
 # Secrets
 .env
 .env.*
+
+# Copied before crates.io publish (see scripts/sync-publish-assets.ps1)
+/crates/*/README.md
+/crates/*/LICENSE-MIT
+/crates/*/LICENSE-APACHE

@@ -1,10 +1,19 @@
 [package]
-name = "jzero-jsp-migrator"
+name = "jzero-aot-jsp-migrator"
 description = "Tool for extracting business logic from legacy JSP files"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "jzero_jsp_migrator"
 
 [[bin]]
 name = "jzero-jsp"

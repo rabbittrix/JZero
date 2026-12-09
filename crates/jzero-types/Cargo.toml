@@ -1,10 +1,19 @@
 [package]
-name = "jzero-types"
+name = "jzero-aot-types"
 description = "Type system, inference, and checking for JZero"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "jzero_types"
 
 [dependencies]
 jzero-ast = { workspace = true }

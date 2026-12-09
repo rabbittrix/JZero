@@ -36,8 +36,8 @@ mkdir -p docs/{specification,migration-guide,performance-tuning}
 ## Verify
 
 ```bash
-cargo run -p jzero-cli -- check examples/hello-world/HelloWorld.java
-cargo run -p jzero-cli -- compile examples/hello-world/HelloWorld.java -o hello
+cargo run -p jzero-aot-cli -- check examples/hello-world/HelloWorld.java
+cargo run -p jzero-aot-cli -- compile examples/hello-world/HelloWorld.java -o hello
 ```
 
 Root workspace manifest: [`Cargo.toml`](../Cargo.toml).

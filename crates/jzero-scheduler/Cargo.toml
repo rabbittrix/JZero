@@ -1,10 +1,19 @@
 [package]
-name = "jzero-scheduler"
+name = "jzero-aot-scheduler"
 description = "M:N green thread scheduler for JZero runtime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+
+[lib]
+name = "jzero_scheduler"
 
 [dependencies]
 jzero-arena = { workspace = true }

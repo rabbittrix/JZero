@@ -25,25 +25,26 @@ rust-version = "1.85"
 authors = ["Roberto de Souza <rabbittrix@hotmail.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/rabbittrix/jzero"
+homepage = "https://github.com/rabbittrix/jzero"
 readme = "README.md"
 description = "JZero - AOT compiler transforming Java into native binaries with zero GC and zero-copy semantics"
 keywords = ["compiler", "java", "aot", "zero-copy", "native"]
 categories = ["compilers", "development-tools"]
 
 [workspace.dependencies]
-# === Internal Crates ===
-jzero-lexer = { path = "crates/jzero-lexer" }
-jzero-parser = { path = "crates/jzero-parser" }
-jzero-ast = { path = "crates/jzero-ast" }
-jzero-types = { path = "crates/jzero-types" }
-jzero-ir = { path = "crates/jzero-ir" }
-jzero-optimizer = { path = "crates/jzero-optimizer" }
-jzero-codegen = { path = "crates/jzero-codegen" }
-jzero-runtime = { path = "crates/jzero-runtime" }
-jzero-arena = { path = "crates/jzero-arena" }
-jzero-scheduler = { path = "crates/jzero-scheduler" }
-jzero-lsp = { path = "crates/jzero-lsp" }
-jzero-jsp-migrator = { path = "crates/jzero-jsp-migrator" }
+# === Internal Crates (path + version required for crates.io publish) ===
+jzero-lexer = { path = "crates/jzero-lexer", version = "0.1.0", package = "jzero-aot-lexer" }
+jzero-parser = { path = "crates/jzero-parser", version = "0.1.0", package = "jzero-aot-parser" }
+jzero-ast = { path = "crates/jzero-ast", version = "0.1.0", package = "jzero-aot-ast" }
+jzero-types = { path = "crates/jzero-types", version = "0.1.0", package = "jzero-aot-types" }
+jzero-ir = { path = "crates/jzero-ir", version = "0.1.0", package = "jzero-aot-ir" }
+jzero-optimizer = { path = "crates/jzero-optimizer", version = "0.1.0", package = "jzero-aot-optimizer" }
+jzero-codegen = { path = "crates/jzero-codegen", version = "0.1.0", package = "jzero-aot-codegen" }
+jzero-runtime = { path = "crates/jzero-runtime", version = "0.1.0", package = "jzero-aot-runtime" }
+jzero-arena = { path = "crates/jzero-arena", version = "0.1.0", package = "jzero-aot-arena" }
+jzero-scheduler = { path = "crates/jzero-scheduler", version = "0.1.0", package = "jzero-aot-scheduler" }
+jzero-lsp = { path = "crates/jzero-lsp", version = "0.1.0", package = "jzero-aot-lsp" }
+jzero-jsp-migrator = { path = "crates/jzero-jsp-migrator", version = "0.1.0", package = "jzero-aot-jsp-migrator" }
 
 # === Parsing & Lexing ===
 chumsky = "0.10"
