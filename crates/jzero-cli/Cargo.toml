@@ -1,6 +1,6 @@
 [package]
 name = "jzero-cli"
-description = "Command-line interface for the JZero compiler"
+description = "Command-line interface for JZero compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,10 +11,24 @@ name = "jzero"
 path = "src/main.rs"
 
 [dependencies]
-anyhow.workspace = true
-clap.workspace = true
-jzero-codegen.workspace = true
-jzero-ir.workspace = true
-jzero-optimizer.workspace = true
-jzero-parser.workspace = true
-jzero-types.workspace = true
+jzero-lexer = { workspace = true }
+jzero-parser = { workspace = true }
+jzero-ast = { workspace = true }
+jzero-types = { workspace = true }
+jzero-ir = { workspace = true }
+jzero-optimizer = { workspace = true }
+jzero-codegen = { workspace = true }
+jzero-jsp-migrator = { workspace = true }
+clap = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tokio = { workspace = true }
+mimalloc = { workspace = true }
+rayon = { workspace = true }
+ariadne = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }

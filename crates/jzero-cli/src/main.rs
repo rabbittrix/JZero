@@ -1,12 +1,20 @@
 use anyhow::{Context, Result};
+use ariadne::{Color, Label, Report, ReportKind, Source};
 use clap::{Parser, Subcommand};
 use jzero_codegen::compile_and_link;
 use jzero_ir::lower;
+use jzero_jsp_migrator::{extract_business_logic, report_to_json, scan_jsp_directory};
+use jzero_lexer::lex;
 use jzero_optimizer::OptPipeline;
 use jzero_parser::parse_source;
+use jzero_parser::ParseError;
 use jzero_types::type_check;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+use tracing_subscriber::EnvFilter;
+
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[derive(Parser)]
 #[command(
@@ -37,23 +45,52 @@ enum Commands {
     Check {
         path: PathBuf,
     },
+    /// Extract business logic from legacy JSP (stub)
+    Jsp {
+        path: PathBuf,
+        /// Scan directory for `.jsp` files
+        #[arg(long)]
+        scan: bool,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
+
     let cli = Cli::parse();
-    match cli.command {
+    let result = match cli.command {
         Commands::Compile { path, output, object } => {
             compile_file(&path, &output, object.as_deref())
         }
         Commands::Check { path } => check_file(&path),
+        Commands::Jsp { path, scan, json } => jsp_command(&path, scan, json),
+    };
+
+    if let Err(err) = result {
+        tracing::error!("{err:#}");
+        std::process::exit(1);
     }
+    Ok(())
 }
 
 fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()> {
     let start = Instant::now();
     let source = std::fs::read_to_string(path)
         .with_context(|| format!("read {}", path.display()))?;
-    let unit = parse_source(&source).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let file_id = path.display().to_string();
+  tracing::debug!(
+        tokens = lex(&source).map(|t| t.len()).unwrap_or(0),
+        "lexed input"
+    );
+    let unit = parse_source(&source).map_err(|e| {
+        print_parse_error(&file_id, &source, &e);
+        anyhow::anyhow!("parse failed")
+    })?;
+    tracing::debug!(class = %unit.class.name, "parsed compilation unit");
     let typed = type_check(unit).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     let ir = lower(typed).map_err(|e| anyhow::anyhow!(e.to_string()))?;
 
@@ -65,23 +102,116 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
             &jzero_codegen::CodegenOptions::default(),
         )
         .context("codegen object")?;
+        eprintln!(
+            "compiled {} -> {} ({:.2?})",
+            path.display(),
+            obj.display(),
+            start.elapsed()
+        );
     } else {
         compile_and_link(&ir, output).context("codegen and link")?;
+        eprintln!(
+            "compiled {} -> {} ({:.2?})",
+            path.display(),
+            output.display(),
+            start.elapsed()
+        );
     }
-
-    eprintln!(
-        "compiled {} -> {} ({:.2?})",
-        path.display(),
-        output.display(),
-        start.elapsed()
-    );
     Ok(())
 }
 
 fn check_file(path: &Path) -> Result<()> {
     let source = std::fs::read_to_string(path).context("read source")?;
-    let unit = parse_source(&source).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let file_id = path.display().to_string();
+    let unit = parse_source(&source).map_err(|e| {
+        print_parse_error(&file_id, &source, &e);
+        anyhow::anyhow!("parse failed")
+    })?;
     let typed = type_check(unit).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     println!("OK: {}", typed.println_message);
     Ok(())
+}
+
+const JSP_EXAMPLE: &str = "examples/jsp-migration-demo/welcome.jsp";
+
+fn jsp_command(path: &Path, scan: bool, json: bool) -> Result<()> {
+    if scan {
+        if json {
+            anyhow::bail!("--json with --scan is not implemented yet; run without --json");
+        }
+        if !path.is_dir() {
+            anyhow::bail!(
+                "not a directory: {}\nTry: jzero jsp examples/jsp-migration-demo --scan",
+                path.display()
+            );
+        }
+        let reports = scan_jsp_directory(path);
+        if reports.is_empty() {
+            anyhow::bail!("no .jsp files under {}", path.display());
+        }
+        for (file, report) in reports {
+            println!("{file:?}: {report:#?}");
+        }
+        return Ok(());
+    }
+    if !path.is_file() {
+        anyhow::bail!(
+            "JSP file not found: {}\nTry: jzero jsp {JSP_EXAMPLE} --json",
+            path.display()
+        );
+    }
+    let src = std::fs::read_to_string(path)
+        .with_context(|| format!("reading {}", path.display()))?;
+    let report = extract_business_logic(&src);
+    if json {
+        println!("{}", report_to_json(&report)?);
+    } else {
+        println!("{report:#?}");
+    }
+    Ok(())
+}
+
+fn print_parse_error(file_id: &str, source: &str, err: &ParseError) {
+    let (offset, message) = match err {
+        ParseError::Lex(e) => {
+            let pos = match e {
+                jzero_lexer::LexError::UnexpectedChar { pos, .. }
+                | jzero_lexer::LexError::UnterminatedString { start: pos } => *pos,
+            };
+            (pos, e.to_string())
+        }
+        ParseError::Syntax { message, pos } => (*pos, message.clone()),
+    };
+    let len = source.len().max(1);
+    let start = offset.min(len.saturating_sub(1));
+    let end = (start + 1).min(len);
+
+    let _ = Report::build(ReportKind::Error, file_id, start)
+        .with_code("jzero-parser")
+        .with_message(message)
+        .with_label(
+            Label::new((file_id, start..end))
+                .with_message("here")
+                .with_color(Color::Red),
+        )
+        .finish()
+        .print((file_id, Source::from(source)));
+}
+
+#[allow(dead_code)]
+fn rayon_pool() -> &'static rayon::ThreadPool {
+    use rayon::ThreadPoolBuilder;
+    use std::sync::OnceLock;
+    static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
+    POOL.get_or_init(|| {
+        ThreadPoolBuilder::new()
+            .thread_name(|i| format!("jzero-rayon-{i}"))
+            .build()
+            .expect("rayon pool")
+    })
+}
+
+#[allow(dead_code)]
+fn _tokio_available() -> bool {
+    tokio::runtime::Handle::try_current().is_ok()
 }
