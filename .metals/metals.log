@@ -5,3 +5,5 @@
 2026.12.09 17:23:22 INFO  no build target found for J:\JZero\examples\hello-world\HelloWorld.java. Using fallback presentation compiler.
 2026.12.09 17:29:25 WARN  no build target for: J:\JZero\examples\hello-world\HelloWorld.java
 2026.12.09 17:32:25 INFO  no build target found for J:\JZero\examples\hello-world\HelloWorld.java. Using fallback presentation compiler.
+Dec 09, 2026 5:39:43 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace

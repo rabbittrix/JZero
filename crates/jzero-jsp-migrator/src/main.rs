@@ -1,6 +1,5 @@
-use anyhow::Result;
 use clap::Parser;
-use jzero_jsp_migrator::extract_business_logic;
+use jzero_jsp_migrator::{extract_business_logic, report_to_json, MigratorError};
 use std::fs;
 use std::path::PathBuf;
 
@@ -12,12 +11,22 @@ use std::path::PathBuf;
 )]
 struct Cli {
     path: PathBuf,
+    /// Emit JSON instead of debug formatting
+    #[arg(long)]
+    json: bool,
 }
 
-fn main() -> Result<()> {
+fn main() -> Result<(), MigratorError> {
     let cli = Cli::parse();
-    let src = fs::read_to_string(&cli.path)?;
+    let src = fs::read_to_string(&cli.path).map_err(|e| MigratorError::Read(e.to_string()))?;
     let report = extract_business_logic(&src);
-    println!("{report:#?}");
+    if cli.json {
+        println!(
+            "{}",
+            report_to_json(&report).map_err(|e| MigratorError::Parse(e.to_string()))?
+        );
+    } else {
+        println!("{report:#?}");
+    }
     Ok(())
 }

@@ -56,9 +56,9 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
     let unit = parse_source(&source).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     let typed = type_check(unit).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     let ir = lower(typed).map_err(|e| anyhow::anyhow!(e.to_string()))?;
-    let ir = OptPipeline::phase1().run(ir);
 
     if let Some(obj) = object {
+        let ir = OptPipeline::phase1().run(ir);
         jzero_codegen::compile_to_object(
             &ir,
             obj,

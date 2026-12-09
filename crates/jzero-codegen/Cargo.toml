@@ -1,21 +1,30 @@
 [package]
 name = "jzero-codegen"
-description = "Cranelift code generation for the JZero compiler"
+description = "Native code generation using Cranelift backend"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
 [dependencies]
-jzero-ir.workspace = true
-jzero-runtime.workspace = true
-anyhow.workspace = true
-cranelift-codegen.workspace = true
-cranelift-frontend.workspace = true
-cranelift-module.workspace = true
-cranelift-object.workspace = true
-target-lexicon.workspace = true
-tempfile.workspace = true
+jzero-ast = { workspace = true }
+jzero-types = { workspace = true }
+jzero-ir = { workspace = true }
+jzero-optimizer = { workspace = true }
+cranelift-codegen = { workspace = true }
+cranelift-frontend = { workspace = true }
+cranelift-module = { workspace = true }
+cranelift-object = { workspace = true }
+cranelift-native = { workspace = true }
+target-lexicon = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tempfile = { workspace = true }
 
 [dev-dependencies]
-tempfile.workspace = true
+pretty_assertions = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "codegen_bench"
+harness = false

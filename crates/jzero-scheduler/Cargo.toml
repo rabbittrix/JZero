@@ -1,7 +1,15 @@
 [package]
 name = "jzero-scheduler"
-description = "M:N green thread scheduler for the JZero compiler (stub)"
+description = "M:N green thread scheduler for JZero runtime"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+
+[dependencies]
+jzero-arena = { workspace = true }
+jzero-runtime = { workspace = true }
+parking_lot = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }

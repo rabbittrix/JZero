@@ -1,6 +1,6 @@
 [package]
 name = "jzero-lsp"
-description = "Language Server Protocol for the JZero compiler (stub)"
+description = "Language Server Protocol implementation for JZero"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,6 +11,20 @@ name = "jzero-lsp"
 path = "src/main.rs"
 
 [dependencies]
-jzero-parser.workspace = true
-tower-lsp.workspace = true
-tokio.workspace = true
+jzero-ast = { workspace = true }
+jzero-lexer = { workspace = true }
+jzero-parser = { workspace = true }
+jzero-types = { workspace = true }
+jzero-ir = { workspace = true }
+tower-lsp = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+thiserror = { workspace = true }
+dashmap = "6.1"
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

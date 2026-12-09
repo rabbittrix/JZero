@@ -1,6 +1,6 @@
 [package]
 name = "jzero-jsp-migrator"
-description = "JSP business logic extraction for the JZero compiler (stub)"
+description = "Tool for extracting business logic from legacy JSP files"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,5 +11,18 @@ name = "jzero-jsp"
 path = "src/main.rs"
 
 [dependencies]
-anyhow.workspace = true
-clap.workspace = true
+jzero-ast = { workspace = true }
+jzero-parser = { workspace = true }
+jzero-types = { workspace = true }
+lol_html = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+walkdir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+clap = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
