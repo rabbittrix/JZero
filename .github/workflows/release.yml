@@ -10,7 +10,6 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  RUSTUP_TOOLCHAIN: 1.88.0
 
 jobs:
   build-and-release:
@@ -37,7 +36,9 @@ jobs:
             archive_ext: tar.gz
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.88.0
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: 1.88.0
       - name: rustc version
         shell: bash
         run: |
@@ -45,10 +46,10 @@ jobs:
           rustc --version | grep -E '1\.8[89]|1\.9[0-9]' || (echo "Expected Rust >= 1.88" && exit 1)
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: rustc-1.88.0
+          shared-key: rustc-1.88.0-v2
       - name: build release binaries
         run: |
-          cargo build --release -p jzero-aot-cli -p jzero-aot-lsp
+          cargo build --release --locked -p jzero-aot-cli -p jzero-aot-lsp
       - name: package artifacts (Unix)
         if: runner.os != 'Windows'
         shell: bash
