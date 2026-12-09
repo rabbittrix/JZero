@@ -36,10 +36,10 @@ jobs:
             archive_ext: tar.gz
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: 1.88
+      - uses: dtolnay/rust-toolchain@master
       - uses: Swatinem/rust-cache@v2
+      - name: rustc version
+        run: rustc --version
       - name: build release binaries
         run: |
           cargo build --release -p jzero-aot-cli -p jzero-aot-lsp
