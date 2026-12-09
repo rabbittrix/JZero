@@ -26,7 +26,7 @@ authors = ["Roberto de Souza <rabbittrix@hotmail.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/rabbittrix/jzero"
 readme = "README.md"
-description = "JZero - AOT compiler transforming Java into native binaries with zero GC and zero-copy semantics"
+description = "JZero compiler — AOT toolchain transforming Java into native binaries with zero GC and zero-copy semantics"
 keywords = ["compiler", "java", "aot", "zero-copy", "native"]
 categories = ["compilers", "development-tools"]
 

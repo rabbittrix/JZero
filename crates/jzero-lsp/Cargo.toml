@@ -1,9 +1,10 @@
 [package]
 name = "jzero-lsp"
-description = "Language Server Protocol for JZero (stub)"
+description = "Language Server Protocol for the JZero compiler (stub)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [[bin]]
 name = "jzero-lsp"

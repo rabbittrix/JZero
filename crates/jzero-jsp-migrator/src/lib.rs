@@ -1,4 +1,4 @@
-//! JSP migration — Phase 4 stub.
+//! JSP migration for the JZero compiler — Phase 4 stub.
 
 #[derive(Debug, Clone)]
 pub struct MigrationReport {

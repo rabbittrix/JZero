@@ -1,9 +1,10 @@
 [package]
 name = "jzero-cli"
-description = "JZero command-line compiler"
+description = "Command-line interface for the JZero compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [[bin]]
 name = "jzero"

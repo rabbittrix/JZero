@@ -1,4 +1,4 @@
-//! Cranelift object-file codegen for Phase 1 programs.
+//! Cranelift object-file codegen for the JZero compiler (Phase 1 programs).
 
 use anyhow::{anyhow, Result};
 use cranelift_codegen::ir::types;

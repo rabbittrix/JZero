@@ -1,4 +1,4 @@
-//! Lexical analysis for the JZero Phase 1 Java subset.
+//! Lexical analysis for the JZero compiler Phase 1 Java subset.
 
 use jzero_ast::Span;
 use std::fmt;

@@ -1,4 +1,6 @@
-# JZero Execution Contract
+# JZero compiler execution contract
+
+**Author:** Roberto de Souza ([rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com))
 
 ## Principles
 

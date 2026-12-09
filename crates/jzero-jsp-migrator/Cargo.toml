@@ -1,9 +1,10 @@
 [package]
 name = "jzero-jsp-migrator"
-description = "JSP business logic extraction (stub)"
+description = "JSP business logic extraction for the JZero compiler (stub)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [[bin]]
 name = "jzero-jsp"

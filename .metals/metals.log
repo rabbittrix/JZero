@@ -3,3 +3,5 @@
 2026.12.09 17:20:50 WARN  Build server is not auto-connectable.
 2026.12.09 17:20:50 WARN  no build target for: J:\JZero\examples\hello-world\HelloWorld.java
 2026.12.09 17:23:22 INFO  no build target found for J:\JZero\examples\hello-world\HelloWorld.java. Using fallback presentation compiler.
+2026.12.09 17:29:25 WARN  no build target for: J:\JZero\examples\hello-world\HelloWorld.java
+2026.12.09 17:32:25 INFO  no build target found for J:\JZero\examples\hello-world\HelloWorld.java. Using fallback presentation compiler.

@@ -1,4 +1,6 @@
-# Contributing to JZero
+# Contributing to the JZero compiler
+
+**Author / maintainer:** Roberto de Souza ([rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com))
 
 ## Requirements
 

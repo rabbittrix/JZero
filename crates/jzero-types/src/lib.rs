@@ -1,4 +1,4 @@
-//! Type checking for the Phase 1 Java subset.
+//! Type checking for the JZero compiler Phase 1 Java subset.
 
 use jzero_ast::*;
 use thiserror::Error;
@@ -66,12 +66,12 @@ mod tests {
         let src = r#"
 public class HelloWorld {
     public static void main(String[] args) {
-        System.out.println("Hello, JZero!");
+        System.out.println("Hello, JZero compiler!");
     }
 }
 "#;
         let unit = parse_source(src).unwrap();
         let typed = type_check(unit).unwrap();
-        assert_eq!(typed.println_message, "Hello, JZero!");
+        assert_eq!(typed.println_message, "Hello, JZero compiler!");
     }
 }

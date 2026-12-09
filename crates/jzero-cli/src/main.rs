@@ -9,7 +9,12 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 #[derive(Parser)]
-#[command(name = "jzero", version, about = "JZero AOT Java compiler")]
+#[command(
+    name = "jzero",
+    version,
+    author = "Roberto de Souza <rabbittrix@hotmail.com>",
+    about = "JZero compiler — AOT Java to native binaries"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,

@@ -1,4 +1,4 @@
-//! M:N scheduler — Phase 5 placeholder.
+//! M:N scheduler for the JZero compiler — Phase 5 placeholder.
 
 #[derive(Debug, Default)]
 pub struct Scheduler {

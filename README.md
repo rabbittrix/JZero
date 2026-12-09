@@ -1,8 +1,8 @@
-# JZero
+# JZero compiler
 
 **Zero GC. Zero Copy. Zero Overhead. Zero JVM.**
 
-JZero is an Ahead-of-Time (AOT) compiler written in Rust that compiles a growing subset of Java (and JSP-extracted logic) into standalone native binaries with deterministic memory behavior and no garbage collector.
+The JZero compiler is an Ahead-of-Time (AOT) compiler written in Rust that compiles a growing subset of Java (and JSP-extracted logic) into standalone native binaries with deterministic memory behavior and no garbage collector.
 
 ## Status
 
@@ -48,7 +48,14 @@ On Linux x86_64 the emitted binary prints the string literal from the compiled `
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development workflow
 - [CONTRACT.md](CONTRACT.md) — execution contract and Phase 1 Java subset
 - [CHANGELOG.md](CHANGELOG.md) — release notes
+- [AUTHORS.md](AUTHORS.md) — project author
+
+## Author
+
+Roberto de Souza — [rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com)
 
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+
+Copyright (c) 2025 Roberto de Souza.

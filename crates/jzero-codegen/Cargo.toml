@@ -1,9 +1,10 @@
 [package]
 name = "jzero-codegen"
-description = "Cranelift code generation for JZero"
+description = "Cranelift code generation for the JZero compiler"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
 jzero-ir.workspace = true

@@ -1,4 +1,6 @@
-# JZero Architecture
+# JZero compiler architecture
+
+**Author:** Roberto de Souza ([rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com))
 
 ## Pipeline
 

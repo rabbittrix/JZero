@@ -1,13 +1,22 @@
 [package]
 name = "jzero-lexer"
-description = "Java lexer for JZero"
+description = "High-performance lexer for JZero Java subset"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
-jzero-ast.workspace = true
-thiserror.workspace = true
+jzero-ast = { workspace = true }
+logos = { workspace = true }
+chumsky = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
 
 [dev-dependencies]
-proptest.workspace = true
+criterion = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[[bench]]
+name = "lexer_bench"
+harness = false

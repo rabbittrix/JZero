@@ -1,4 +1,4 @@
-//! Optimization pass pipeline (stubs for Phase 1).
+//! Optimization pass pipeline for the JZero compiler (stubs for Phase 1).
 
 use jzero_ir::Module;
 

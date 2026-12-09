@@ -1,9 +1,26 @@
 [package]
 name = "jzero-optimizer"
-description = "IR optimization passes for JZero"
+description = "Optimization passes for JZero IR (escape analysis, DCE, inlining)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
-jzero-ir.workspace = true
+jzero-ast = { workspace = true }
+jzero-types = { workspace = true }
+jzero-ir = { workspace = true }
+indexmap = { workspace = true }
+hashbrown = { workspace = true }
+smallvec = { workspace = true }
+rayon = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+criterion = { workspace = true }
+
+[[bench]]
+name = "optimizer_bench"
+harness = false

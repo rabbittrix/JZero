@@ -1,4 +1,4 @@
-//! Recursive-descent parser for the Phase 1 Java subset.
+//! Recursive-descent parser for the JZero compiler Phase 1 Java subset.
 //!
 //! A future revision may move token combinators to chumsky; the lexer is already
 //! structured for combinator composition.
@@ -222,7 +222,7 @@ mod tests {
     const HELLO: &str = r#"
 public class HelloWorld {
     public static void main(String[] args) {
-        System.out.println("Hello, JZero!");
+        System.out.println("Hello, JZero compiler!");
     }
 }
 "#;

@@ -1,4 +1,8 @@
-//! Request-scoped bump allocation (bumpalo wrapper).
+//! Request-scoped bump allocation for the JZero compiler (bumpalo wrapper).
+//!
+//! Enable `no_std` (disable default `std`) for embedded/minimal runtime builds.
+
+#![cfg_attr(not(feature = "std"), no_std)]
 
 use bumpalo::Bump;
 

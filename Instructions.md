@@ -1,8 +1,10 @@
-# JZero - Complete Project Context
+# JZero compiler — Complete Project Context
 
 ## Project Identity
 
-**JZero** is a revolutionary Ahead-of-Time (AOT) compiler written entirely in Rust from scratch, designed to transform Java code (from legacy JSP systems to modern Java 21+) into native binaries with mathematical guarantees of memory safety, zero garbage collection, and deterministic execution.
+**Author:** Roberto de Souza — `rabbittrix@hotmail.com`
+
+**The JZero compiler** is a revolutionary Ahead-of-Time (AOT) compiler written entirely in Rust from scratch, designed to transform Java code (from legacy JSP systems to modern Java 21+) into native binaries with mathematical guarantees of memory safety, zero garbage collection, and deterministic execution.
 
 **Motto**: "Zero GC. Zero Copy. Zero Overhead. Zero JVM."
 
@@ -16,7 +18,7 @@
 
 ## The Execution Contract (Core Innovation)
 
-JZero implements a strict **Execution Contract** inspired by modern bytecode design principles:
+The JZero compiler implements a strict **Execution Contract** inspired by modern bytecode design principles:
 
 ### 1. Direct Views of Owned Data (Zero-Copy)
 
@@ -57,7 +59,7 @@ JZero implements a strict **Execution Contract** inspired by modern bytecode des
 - Resistant to modernization
 - Performance bottlenecks due to runtime interpretation
 
-**JZero Solution**:
+**JZero compiler solution**:
 
 1. **JSP Logic Extraction**: Parse JSPs and separate business logic from presentation
 2. **Automatic Refactoring**: Generate clean service layers from extracted logic
@@ -73,7 +75,7 @@ JZero implements a strict **Execution Contract** inspired by modern bytecode des
 - Thread contention in high-concurrency scenarios
 - Slow cold starts in cloud environments
 
-**JZero Solution**:
+**JZero compiler solution**:
 
 - Compile-time memory layout optimization (Structural Shadow-Classing)
 - Stack allocation for short-lived objects (escape analysis)
@@ -216,7 +218,7 @@ jzero/
 - Migration report generator
 - Gradual deployment strategy
 
-**Success Criteria**: 90% of business logic automatically extractable, generated code compiles with JZero
+**Success Criteria**: 90% of business logic automatically extractable, generated code compiles with the JZero compiler
 
 ### Phase 5: Runtime and Ecosystem (Months 13-15)
 - Minimal runtime (no_std compatible)
@@ -280,7 +282,7 @@ jzero/
 
 ## Key Differentiators vs JVM
 
-| Aspect | JVM | JZero |
+| Aspect | JVM | JZero compiler |
 |--------|-----|-------|
 | Startup Time | Seconds | Milliseconds |
 | Memory Overhead | High (object headers, GC metadata) | Minimal (direct memory layout) |
@@ -307,14 +309,14 @@ java
 // HelloWorld.java
 public class HelloWorld {
 public static void main(String[] args) {
-System.out.println("Hello, JZero!");
+System.out.println("Hello, JZero compiler!");
 }
 }
 
 ```bash
 $ jzero compile HelloWorld.java -o hello
 $ ./hello
-Hello, JZero!
+Hello, JZero compiler!
 
 Kafka Consumer with Zero-Copy
 
@@ -366,7 +368,7 @@ Before (Coupled JSP):
 </body>
 </html>
 
-After (JZero Migration):
+After (JZero compiler migration):
 UserService.java (Compiled AOT):
 @JZeroService
 public class UserService {
@@ -425,5 +427,5 @@ Migration Success
 Documented 50%+ cost reduction
 Active community adoption
 Comprehensive case studies
-Note: This prompt establishes the complete context for JZero development. All code, documentation, and decisions should align with these principles and phases. The project is built from scratch in Rust, with mathematical rigor, to solve the fundamental problems that have plagued Java for 25+ years.
+Note: This prompt establishes the complete context for JZero compiler development. All code, documentation, and decisions should align with these principles and phases. The project is built from scratch in Rust, with mathematical rigor, to solve the fundamental problems that have plagued Java for 25+ years.
 

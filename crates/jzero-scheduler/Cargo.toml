@@ -1,6 +1,7 @@
 [package]
 name = "jzero-scheduler"
-description = "M:N green thread scheduler (stub)"
+description = "M:N green thread scheduler for the JZero compiler (stub)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true

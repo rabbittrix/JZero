@@ -1,9 +1,16 @@
 [package]
 name = "jzero-ast"
-description = "Abstract syntax tree definitions for JZero"
+description = "AST definitions for JZero Java subset"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
-serde.workspace = true
+serde = { workspace = true }
+smallvec = { workspace = true }
+bitflags = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

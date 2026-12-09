@@ -1,13 +1,20 @@
 [package]
 name = "jzero-types"
-description = "Type checking for JZero"
+description = "Type system, inference, and checking for JZero"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
-jzero-ast.workspace = true
-thiserror.workspace = true
+jzero-ast = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+indexmap = { workspace = true }
+hashbrown = { workspace = true }
+smallvec = { workspace = true }
+serde = { workspace = true }
 
 [dev-dependencies]
-jzero-parser.workspace = true
+jzero-parser = { workspace = true }
+pretty_assertions = { workspace = true }

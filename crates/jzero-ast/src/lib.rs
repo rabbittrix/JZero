@@ -1,4 +1,4 @@
-//! Java AST nodes for the JZero Phase 1 subset.
+//! Java AST nodes for the JZero compiler Phase 1 subset.
 
 use serde::{Deserialize, Serialize};
 

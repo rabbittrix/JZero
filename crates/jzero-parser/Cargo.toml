@@ -1,14 +1,20 @@
 [package]
 name = "jzero-parser"
-description = "Java parser for JZero (chumsky-based)"
+description = "Recursive descent parser for JZero Java subset"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
 
 [dependencies]
-jzero-ast.workspace = true
-jzero-lexer.workspace = true
-thiserror.workspace = true
+jzero-ast = { workspace = true }
+jzero-lexer = { workspace = true }
+chumsky = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+ariadne = { workspace = true }
+indexmap = { workspace = true }
 
 [dev-dependencies]
-proptest.workspace = true
+pretty_assertions = { workspace = true }
+proptest = { workspace = true }

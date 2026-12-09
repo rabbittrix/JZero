@@ -1,4 +1,4 @@
-//! SSA-style intermediate representation (Phase 1 subset).
+//! SSA-style intermediate representation for the JZero compiler (Phase 1 subset).
 
 use jzero_ast::CompilationUnit;
 use jzero_types::TypedUnit;

@@ -5,7 +5,11 @@ use std::fs;
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "jzero-jsp")]
+#[command(
+    name = "jzero-jsp",
+    author = "Roberto de Souza <rabbittrix@hotmail.com>",
+    about = "JZero compiler — JSP business-logic extraction (stub)"
+)]
 struct Cli {
     path: PathBuf,
 }

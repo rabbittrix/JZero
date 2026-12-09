@@ -8,7 +8,7 @@ use std::process::Command;
 const SOURCE: &str = r#"
 public class HelloWorld {
     public static void main(String[] args) {
-        System.out.println("Hello, JZero!");
+        System.out.println("Hello, JZero compiler!");
     }
 }
 "#;
@@ -33,5 +33,5 @@ fn compile_hello_world_smoke() {
 
     let output = Command::new(&out).output().expect("run");
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("Hello, JZero!"));
+    assert!(stdout.contains("Hello, JZero compiler!"));
 }

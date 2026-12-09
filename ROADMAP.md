@@ -1,4 +1,6 @@
-# JZero Roadmap
+# JZero compiler roadmap
+
+**Author:** Roberto de Souza ([rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com))
 
 24-month plan (summary). See `Instructions.md` for full context.
 
