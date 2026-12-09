@@ -30,7 +30,7 @@
 - Serialization frameworks
 - Null (use `Option<T>` pattern)
 - Multiple inheritance
-- Generics (use concrete types)
+- Unadmitted generic programs (see [§ Generics and Parametric Polymorphism](#generics-and-parametric-polymorphism-phase-b1)); legacy “no generics” superseded for validated subsets in Phase B.1+
 - Lambdas (use method references)
 - Exceptions (use `Result<T, E>` pattern)
 - Finalizers
@@ -151,6 +151,41 @@ Markup (JSTL, taglibs) stays out of AOT binaries; imperative Java is the extract
 - `jzero_runtime::GLOBAL_METRICS` and `HotReloadSlot` for Rust hosts
 
 **Still Phase 8+ / later**: span-level OpenTelemetry export, signed manifests, cluster-wide reload orchestration.
+
+---
+
+## Generics and Parametric Polymorphism (Phase B.1)
+
+Per the **“admit a small exact subset first”** principle: generics are admitted only where the type checker can prove a **concrete memory layout** at every codegen entry point. Phase B.1 defines admission and frontend validation only; **IR monomorphization and Cranelift lowering land in a later phase**.
+
+### Model
+
+1. **Type erasure at source, monomorphization at IR** — Source types follow Java erasure conventions for API shape, but each generic call site that qualifies for the typed path must supply type arguments that map to distinct monomorphic IR instances (Rust-style specialization), not heap-boxed type descriptors.
+2. **Bounded type parameters** — `<T extends Comparable<T>>`, `T extends Serializable`, etc. Bounds are checked at declaration and again at each call site; every actual type argument must satisfy the declared bounds using the admitted type relation below.
+3. **Wildcards** — `?`, `? extends X`, and `? super X` are parsed and checked for assignability in the **type-checking phase only**. Wildcards do not appear in codegen layouts; they must be resolved or rejected before lowering.
+
+### Admission rule (typed path)
+
+> A generic function or class use qualifies for the typed path **only when** every type parameter is instantiated with an **admitted concrete type** at that call site, and its memory layout can be statically proven.
+
+**Admitted concrete layouts (Phase B.1):** primitives, `String`, fixed primitive arrays (e.g. `int[]`), and fully parameterized class types whose type arguments are themselves admitted concrete types. Type parameters in scope inside a generic declaration are **not** concrete until instantiated.
+
+### Explicit rejections (not admitted)
+
+| Construct | When rejected |
+|-----------|----------------|
+| **Generic arrays** (`new T[]`, `new T[len]`) | Parse + type-check (no layout for `T[]`) |
+| **Reified generics / reflection on type parameters** | Unless explicitly marked `@JZeroReflectable` (**Phase B.2**) |
+| **Raw types** (`Box b`, `new Box()`) | Parse + type-check — all generic uses must be fully parameterized |
+
+When a type parameter cannot be resolved to an admitted concrete layout, the compiler reports:
+
+`Generic type parameter 'T' cannot be resolved to an admitted concrete layout. See CONTRACT.md § Generics and Parametric Polymorphism.`
+
+### Toolchain status (Phase B.1 today)
+
+- **CONTRACT.md** (this section), **AST**, **parser**, and **type checker** accept and validate bounded generics, parameterized types, and wildcards in type positions.
+- **Codegen / IR / runtime** — unchanged; programs that use generic types in executable paths are validated now and will lower in Phase B.2+.
 
 ---
 

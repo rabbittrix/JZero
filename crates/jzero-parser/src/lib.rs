@@ -119,6 +119,8 @@ impl Parser {
             }
         };
 
+        let type_params = self.parse_type_params()?;
+
         let parent = if self.check(&TokenKind::Extends) {
             self.advance();
             match self.advance() {
@@ -154,6 +156,7 @@ impl Parser {
 
         Ok(Class {
             name,
+            type_params,
             fields,
             methods,
             parent,
@@ -215,6 +218,8 @@ impl Parser {
             false
         };
 
+        let type_params = self.parse_type_params()?;
+
         let return_type = self.parse_type()?;
 
         let name = match self.advance() {
@@ -267,6 +272,7 @@ impl Parser {
 
         Ok(Function {
             name,
+            type_params,
             params,
             return_type,
             body,
@@ -745,6 +751,7 @@ impl Parser {
                         kind: ExprKind::MethodCall {
                             object: Some(Box::new(expr)),
                             method: member,
+                            type_args: Vec::new(),
                             args,
                         },
                         span: Span::new(start, end),
@@ -791,6 +798,17 @@ impl Parser {
             TokenKind::False => ExprKind::Literal(Literal::Boolean(false)),
             TokenKind::Null => ExprKind::Literal(Literal::Null),
             TokenKind::Ident(name) => {
+                let mut type_args = Vec::new();
+                if self.check(&TokenKind::Lt) {
+                    let checkpoint = self.pos;
+                    if let Ok(args) = self.try_parse_type_argument_list() {
+                        if self.check(&TokenKind::LParen) {
+                            type_args = args;
+                        } else {
+                            self.pos = checkpoint;
+                        }
+                    }
+                }
                 if self.check(&TokenKind::LParen) {
                     self.advance();
                     let args = self.parse_argument_list()?;
@@ -798,8 +816,15 @@ impl Parser {
                     ExprKind::MethodCall {
                         object: None,
                         method: name,
+                        type_args,
                         args,
                     }
+                } else if !type_args.is_empty() {
+                    return Err(ParseError::Expected {
+                        expected: "generic method call '('".to_string(),
+                        found: self.current().clone(),
+                        span: self.current_span(),
+                    });
                 } else {
                     ExprKind::Variable(name)
                 }
@@ -810,8 +835,30 @@ impl Parser {
                 return self.parse_postfix_expression(expr);
             }
             TokenKind::New => {
-                let element_type = self.parse_new_element_type()?;
-                if self.check(&TokenKind::LBracket) {
+                let parsed_type = self.parse_type()?;
+                if let Type::Array(ref elem) = parsed_type {
+                    if self.check(&TokenKind::LBrace) {
+                        self.advance();
+                        let mut elements = Vec::new();
+                        while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
+                            elements.push(self.parse_expression()?);
+                            if !self.check(&TokenKind::RBrace) {
+                                self.expect(&TokenKind::Comma)?;
+                            }
+                        }
+                        self.expect(&TokenKind::RBrace)?;
+                        ExprKind::ArrayInit {
+                            element_type: *elem.clone(),
+                            elements,
+                        }
+                    } else {
+                        return Err(ParseError::Expected {
+                            expected: "array initializer { ... } after new T[]".to_string(),
+                            found: self.current().clone(),
+                            span: self.current_span(),
+                        });
+                    }
+                } else if self.check(&TokenKind::LBracket) {
                     self.advance();
                     if self.check(&TokenKind::RBracket) {
                         self.advance();
@@ -832,20 +879,28 @@ impl Parser {
                         }
                         self.expect(&TokenKind::RBrace)?;
                         ExprKind::ArrayInit {
-                            element_type,
+                            element_type: parsed_type,
                             elements,
                         }
                     } else {
                         let length = self.parse_expression()?;
                         self.expect(&TokenKind::RBracket)?;
                         ExprKind::ArrayNew {
-                            element_type,
+                            element_type: parsed_type,
                             length: Box::new(length),
                         }
                     }
+                } else if self.check(&TokenKind::LParen) {
+                    self.advance();
+                    let args = self.parse_argument_list()?;
+                    self.expect(&TokenKind::RParen)?;
+                    ExprKind::InstanceNew {
+                        class_type: parsed_type,
+                        args,
+                    }
                 } else {
                     return Err(ParseError::Expected {
-                        expected: "array dimension [length] or [] { ... }".to_string(),
+                        expected: "array dimension [length] or [] { ... } or constructor '('".to_string(),
                         found: self.current().clone(),
                         span: self.current_span(),
                     });
@@ -882,18 +937,91 @@ impl Parser {
         Ok(args)
     }
 
-    fn parse_new_element_type(&mut self) -> Result<Type, ParseError> {
-        match self.advance() {
-            TokenKind::Int => Ok(Type::Primitive(PrimitiveType::Int)),
-            other => Err(ParseError::Expected {
-                expected: "primitive element type (int for now)".to_string(),
-                found: other,
-                span: self.previous_span(),
-            }),
+    fn parse_type_params(&mut self) -> Result<Vec<TypeParam>, ParseError> {
+        if !self.check(&TokenKind::Lt) {
+            return Ok(Vec::new());
+        }
+        self.advance();
+        let mut params = Vec::new();
+        while !self.check(&TokenKind::Gt) && !self.is_at_end() {
+            let start = self.current_span().start;
+            let name = match self.advance() {
+                TokenKind::Ident(name) => name,
+                other => {
+                    return Err(ParseError::Expected {
+                        expected: "type parameter name".to_string(),
+                        found: other,
+                        span: self.previous_span(),
+                    });
+                }
+            };
+            let mut bounds = Vec::new();
+            if self.check(&TokenKind::Extends) {
+                self.advance();
+                bounds.push(self.parse_type()?);
+            }
+            let end = self.previous_span().end;
+            params.push(TypeParam {
+                name,
+                bounds,
+                span: Span::new(start, end),
+            });
+            if self.check(&TokenKind::Comma) {
+                self.advance();
+            } else {
+                break;
+            }
+        }
+        self.expect_closing_angle()?;
+        Ok(params)
+    }
+
+    fn expect_closing_angle(&mut self) -> Result<(), ParseError> {
+        self.expect(&TokenKind::Gt)
+    }
+
+    fn try_parse_type_argument_list(&mut self) -> Result<Vec<Type>, ParseError> {
+        let checkpoint = self.pos;
+        match self.parse_type_argument_list() {
+            Ok(args) => Ok(args),
+            Err(e) => {
+                self.pos = checkpoint;
+                Err(e)
+            }
         }
     }
 
+    fn parse_type_argument_list(&mut self) -> Result<Vec<Type>, ParseError> {
+        self.expect(&TokenKind::Lt)?;
+        let mut args = Vec::new();
+        while !self.check(&TokenKind::Gt) && !self.is_at_end() {
+            args.push(self.parse_type()?);
+            if self.check(&TokenKind::Comma) {
+                self.advance();
+            } else {
+                break;
+            }
+        }
+        self.expect_closing_angle()?;
+        Ok(args)
+    }
+
     fn parse_type(&mut self) -> Result<Type, ParseError> {
+        if self.check(&TokenKind::Question) {
+            self.advance();
+            let mut bound = None;
+            let mut is_super = false;
+            if self.check(&TokenKind::Extends) {
+                self.advance();
+                bound = Some(Box::new(self.parse_type()?));
+            } else if self.check(&TokenKind::Super) {
+                self.advance();
+                is_super = true;
+                bound = Some(Box::new(self.parse_type()?));
+            }
+            return Ok(Type::Wildcard { bound, is_super });
+        }
+
         let base_type = match self.advance() {
             TokenKind::Int => Type::Primitive(PrimitiveType::Int),
             TokenKind::Long => Type::Primitive(PrimitiveType::Long),
@@ -915,13 +1043,33 @@ impl Parser {
             }
         };
 
-        if self.check(&TokenKind::LBracket) {
-            self.advance();
-            self.expect(&TokenKind::RBracket)?;
-            Ok(Type::Array(Box::new(base_type)))
-        } else {
-            Ok(base_type)
+        self.parse_type_suffix(base_type)
+    }
+
+    fn parse_type_suffix(&mut self, mut ty: Type) -> Result<Type, ParseError> {
+        loop {
+            if self.check(&TokenKind::Lt) {
+                let args = self.parse_type_argument_list()?;
+                ty = Type::Parameterized {
+                    base: Box::new(ty),
+                    args,
+                };
+                continue;
+            }
+            if self.check(&TokenKind::LBracket) {
+                let bracket = self.pos;
+                self.advance();
+                if self.check(&TokenKind::RBracket) {
+                    self.advance();
+                    ty = Type::Array(Box::new(ty));
+                    continue;
+                }
+                self.pos = bracket;
+                break;
+            }
+            break;
         }
+        Ok(ty)
     }
 
     fn parse_annotations(&mut self) -> Result<Vec<Annotation>, ParseError> {
@@ -1107,6 +1255,23 @@ public class HelloWorld {
     }
 
     #[test]
+    fn parse_generic_class_header() {
+        let src = r#"
+public class Box<T extends Serializable> {
+    public static void main(String[] args) {
+        System.out.println("ok");
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        assert_eq!(program.classes[0].type_params.len(), 1);
+        assert_eq!(program.classes[0].type_params[0].name, "T");
+        assert_eq!(
+            program.classes[0].type_params[0].bounds[0],
+            Type::Class("Serializable".to_string())
+        );
+    }
+
     fn parse_new_int_array_init() {
         use jzero_lexer::{TokenKind, lex};
         let snippet = "new int[] { 1 }";

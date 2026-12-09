@@ -37,6 +37,7 @@ pub enum TokenKind {
     Let,
     New,
     Extends,
+    Super,
     True,
     False,
     Null,
@@ -82,6 +83,7 @@ pub enum TokenKind {
     Dot,
     Colon,
     At,
+    Question,
 
     // Literals
     IntLiteral(i64),
@@ -292,6 +294,13 @@ impl<'a> Lexer<'a> {
                         position: start,
                     })
                 }
+            }
+            '?' => {
+                self.pos += 1;
+                Ok(Token {
+                    kind: TokenKind::Question,
+                    span: Span::new(start, self.pos),
+                })
             }
             '(' => {
                 self.pos += 1;
@@ -525,6 +534,7 @@ impl<'a> Lexer<'a> {
             "let" => TokenKind::Let,
             "new" => TokenKind::New,
             "extends" => TokenKind::Extends,
+            "super" => TokenKind::Super,
             "true" => TokenKind::True,
             "false" => TokenKind::False,
             "null" => TokenKind::Null,

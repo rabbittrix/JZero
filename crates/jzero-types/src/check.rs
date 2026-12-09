@@ -99,6 +99,12 @@ pub enum TypeError {
 
     #[error("`new int[length]` requires an `@ArenaScope` method")]
     ArrayNewRequiresArena,
+
+    #[error("{0}")]
+    Generics(#[from] crate::generics::GenericCheckError),
+
+    #[error("wildcard types cannot be used where a concrete layout is required")]
+    WildcardLayout,
 }
 
 /// Type-checked program ready for lowering/codegen.
@@ -118,6 +124,7 @@ impl PartialEq for CheckedProgram {
 }
 
 struct MethodSig {
+    type_params: Vec<TypeParam>,
     params: Vec<Type>,
     return_type: Type,
     is_static: bool,
@@ -131,6 +138,9 @@ struct ClassEnv {
 struct CheckContext<'a> {
     env: &'a ClassEnv,
     arena_scoped: bool,
+    class_name: &'a str,
+    class_generics: &'a crate::generics::GenericClassDecl,
+    generic_scope: HashMap<String, TypeParam>,
 }
 
 const JZERO_BUFFERS: &str = "JZeroBuffers";
@@ -163,6 +173,15 @@ pub fn type_check_with_options(
     let class = &program.classes[0];
     validate_annotations(&class.annotations)?;
 
+  let class_generics = crate::generics::GenericClassDecl {
+        type_params: class.type_params.clone(),
+    };
+    for tp in &class.type_params {
+        for bound in &tp.bounds {
+            ensure_layout_type(bound)?;
+        }
+    }
+
     let mut methods = HashMap::new();
     for m in &class.methods {
         if methods.contains_key(&m.name) {
@@ -178,12 +197,18 @@ pub fn type_check_with_options(
         methods.insert(
             m.name.clone(),
             MethodSig {
+                type_params: m.type_params.clone(),
                 params: m.params.iter().map(|p| p.type_ann.clone()).collect(),
                 return_type: m.return_type.clone(),
                 is_static: m.is_static,
                 zero_copy_params,
             },
         );
+    }
+
+    for field in &class.fields {
+        let resolved = crate::generics::resolve_in_scope(&field.type_ann, &scope_from_params(&class.type_params));
+        ensure_type_admitted(&class.name, &class_generics, &resolved)?;
     }
 
     if options.require_main && program.main_method().is_none() {
@@ -198,9 +223,16 @@ pub fn type_check_with_options(
         }
         validate_annotations(&m.annotations)?;
         let arena_scoped = m.annotations.iter().any(|a| a.name == "ArenaScope");
+        let mut generic_scope = scope_from_params(&class.type_params);
+        for tp in &m.type_params {
+            generic_scope.insert(tp.name.clone(), tp.clone());
+        }
         let ctx = CheckContext {
             env: &env,
             arena_scoped,
+            class_name: &class.name,
+            class_generics: &class_generics,
+            generic_scope,
         };
         check_function(&ctx, m)?;
     }
@@ -228,14 +260,65 @@ fn validate_annotations(anns: &[Annotation]) -> Result<(), TypeError> {
     Ok(())
 }
 
+fn scope_from_params(params: &[TypeParam]) -> HashMap<String, TypeParam> {
+    params
+        .iter()
+        .map(|p| (p.name.clone(), p.clone()))
+        .collect()
+}
+
+fn ensure_layout_type(ty: &Type) -> Result<(), TypeError> {
+    if matches!(ty, Type::Wildcard { .. }) {
+        return Err(TypeError::WildcardLayout);
+    }
+    Ok(())
+}
+
+fn ensure_type_admitted(
+    class_name: &str,
+    decl: &crate::generics::GenericClassDecl,
+    ty: &Type,
+) -> Result<(), TypeError> {
+    if crate::generics::class_type_is_raw(class_name, ty, decl) {
+        return Err(crate::generics::GenericCheckError::RawType {
+            name: class_name.to_string(),
+        }
+        .into());
+    }
+    if matches!(ty, Type::Wildcard { .. }) {
+        return Err(TypeError::WildcardLayout);
+    }
+    if let Type::Parameterized { base, args } = ty {
+        if let Type::Class(name) = base.as_ref() {
+            if name == class_name {
+                crate::generics::validate_instantiation(decl, args)?;
+            }
+        }
+    }
+    if let Type::Array(inner) = ty {
+        if crate::generics::is_generic_array_element(inner) {
+            return Err(crate::generics::GenericCheckError::GenericArray.into());
+        }
+    }
+    Ok(())
+}
+
+fn resolve_ann(ty: &Type, ctx: &CheckContext<'_>) -> Type {
+    crate::generics::resolve_in_scope(ty, &ctx.generic_scope)
+}
+
 fn check_function(ctx: &CheckContext<'_>, f: &Function) -> Result<(), TypeError> {
     validate_phase2_memory(f)?;
     let mut locals = HashMap::new();
     for p in &f.params {
         validate_annotations(&p.annotations)?;
-        locals.insert(p.name.clone(), p.type_ann.clone());
+        let resolved = resolve_ann(&p.type_ann, ctx);
+        ensure_type_admitted(ctx.class_name, ctx.class_generics, &resolved)?;
+        locals.insert(p.name.clone(), resolved);
     }
-    check_block(ctx, &mut locals, &f.body, &f.return_type, 0)?;
+    let return_resolved = resolve_ann(&f.return_type, ctx);
+    ensure_type_admitted(ctx.class_name, ctx.class_generics, &return_resolved)?;
+    check_block(ctx, &mut locals, &f.body, &return_resolved, 0)?;
     Ok(())
 }
 
@@ -287,7 +370,13 @@ fn check_stmt(
             initializer,
         } => {
             let init_ty = check_expr_type(initializer, locals, ctx)?;
-            let resolved = type_ann.clone().unwrap_or(init_ty.clone());
+            let resolved = type_ann
+                .as_ref()
+                .map(|t| resolve_ann(t, ctx))
+                .unwrap_or(init_ty.clone());
+            if type_ann.is_some() {
+                ensure_type_admitted(ctx.class_name, ctx.class_generics, &resolved)?;
+            }
             if !types_compatible(&resolved, &init_ty) {
                 return Err(TypeError::TypeMismatch {
                     expected: resolved.to_string(),
@@ -490,9 +579,31 @@ fn check_expr_type(
                 }
             }
         }
+        ExprKind::InstanceNew { class_type, args } => {
+            ensure_type_admitted(ctx.class_name, ctx.class_generics, class_type)?;
+            if crate::generics::class_type_is_raw(ctx.class_name, class_type, ctx.class_generics) {
+                return Err(crate::generics::GenericCheckError::RawType {
+                    name: ctx.class_name.to_string(),
+                }
+                .into());
+            }
+            if let Type::Parameterized { args: type_args, .. } = class_type {
+                crate::generics::validate_instantiation(ctx.class_generics, type_args)?;
+            } else if ctx.class_generics.arity() > 0 {
+                return Err(crate::generics::GenericCheckError::RawType {
+                    name: ctx.class_name.to_string(),
+                }
+                .into());
+            }
+            for arg in args {
+                let _ = check_expr_type(arg, locals, ctx)?;
+            }
+            Ok(class_type.clone())
+        }
         ExprKind::MethodCall {
             object,
             method,
+            type_args,
             args,
         } => {
             if let Some(obj) = object.as_ref() {
@@ -518,6 +629,34 @@ fn check_expr_type(
                 })?;
             if !sig.is_static {
                 return Err(TypeError::InstanceMethod);
+            }
+            if !sig.type_params.is_empty() {
+                if type_args.len() != sig.type_params.len() {
+                    return Err(crate::generics::GenericCheckError::Arity {
+                        name: method.clone(),
+                        expected: sig.type_params.len(),
+                        found: type_args.len(),
+                    }
+                    .into());
+                }
+                for (param, actual) in sig.type_params.iter().zip(type_args.iter()) {
+                    if !crate::generics::is_admitted_concrete(actual) {
+                        return Err(crate::generics::GenericCheckError::NotConcrete {
+                            param: param.name.clone(),
+                        }
+                        .into());
+                    }
+                    for bound in &param.bounds {
+                        if !crate::generics::satisfies_bound(actual, bound) {
+                            return Err(crate::generics::GenericCheckError::Bound {
+                                param: param.name.clone(),
+                                bound: bound.to_string(),
+                                found: actual.to_string(),
+                            }
+                            .into());
+                        }
+                    }
+                }
             }
             if sig.params.len() != args.len() {
                 return Err(TypeError::BadArg {
@@ -576,7 +715,11 @@ fn check_expr_type(
             element_type,
             elements,
         } => {
-            let elem = array_element_type(element_type);
+            let elem_ty = resolve_ann(element_type, ctx);
+            if crate::generics::is_generic_array_element(&elem_ty) {
+                return Err(crate::generics::GenericCheckError::GenericArray.into());
+            }
+            let elem = array_element_type(&elem_ty);
             for e in elements {
                 let t = check_expr_type(e, locals, ctx)?;
                 if !types_compatible(&elem, &t) {
@@ -592,6 +735,10 @@ fn check_expr_type(
             element_type,
             length,
         } => {
+            let elem_ty = resolve_ann(element_type, ctx);
+            if crate::generics::is_generic_array_element(&elem_ty) {
+                return Err(crate::generics::GenericCheckError::GenericArray.into());
+            }
             if !ctx.arena_scoped {
                 return Err(TypeError::ArrayNewRequiresArena);
             }
@@ -602,7 +749,7 @@ fn check_expr_type(
                     found: len_ty.to_string(),
                 });
             }
-            let elem = array_element_type(element_type);
+            let elem = array_element_type(&elem_ty);
             if elem != Type::Primitive(PrimitiveType::Int) {
                 return Err(TypeError::TypeMismatch {
                     expected: "int[]".to_string(),
@@ -823,6 +970,54 @@ public class HelloWorld {
 "#;
         let program = parse_source(src).unwrap();
         type_check(program).unwrap();
+    }
+
+    #[test]
+    fn generic_class_with_serializable_bound() {
+        let src = r#"
+public class Box<T extends Serializable> {
+    public static void main(String[] args) {
+        System.out.println("ok");
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        assert!(!program.classes[0].type_params.is_empty());
+        type_check(program).unwrap();
+    }
+
+    #[test]
+    fn reject_generic_array_new() {
+        let src = r#"
+public class Bad<T extends Serializable> {
+    public static void main(String[] args) {
+        new T[10];
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        let err = type_check(program).unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::Generics(crate::generics::GenericCheckError::GenericArray)
+        ));
+    }
+
+    #[test]
+    fn reject_raw_generic_type() {
+        let src = r#"
+public class Box<T extends Serializable> {
+    public static void main(String[] args) {
+        Box b = new Box();
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        let err = type_check(program).unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::Generics(crate::generics::GenericCheckError::RawType { .. })
+        ));
     }
 
     #[test]

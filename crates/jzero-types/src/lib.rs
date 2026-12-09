@@ -1,6 +1,7 @@
 //! Type checking for the JZero compiler Phase 1 Java subset.
 
 mod check;
+mod generics;
 mod memory;
 
 pub use check::{CheckedProgram, TypeCheckOptions, TypeError, type_check, type_check_with_options};

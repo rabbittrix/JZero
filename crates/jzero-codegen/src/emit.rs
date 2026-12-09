@@ -657,6 +657,7 @@ impl<'a, 'b> Emit<'a, 'b> {
             ExprKind::MethodCall {
                 object,
                 method,
+                type_args: _,
                 args,
             } => {
                 if let Some(obj) = object.as_ref() {
@@ -734,6 +735,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                 Err(compile_err("array allocation only in let initializer"))
             }
             ExprKind::Cast { .. } => Err(compile_err("casts not supported")),
+            ExprKind::InstanceNew { .. } => Err(compile_err("instance construction not supported")),
         }
     }
 

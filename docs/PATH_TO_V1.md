@@ -17,7 +17,7 @@ Version **0.2.0**, CHANGELOG, CI (`.github/workflows/ci.yml`), releases (`releas
 
 ## Phase B — Full Java parity (roadmap)
 
-- **B.1 Generics:** erasure at frontend, monomorphization in IR; admission rules in CONTRACT.
+- **B.1 Generics:** ✅ CONTRACT admission + AST/parser/type-check (monomorphization in IR deferred).
 - **B.2 Reflection:** `@JZeroReflectable` + compile-time metadata; no unchecked dynamic reflection on the typed path.
 - **B.3 Stdlib (staged):** `java.lang` core → collections on arenas → I/O as zero-copy views → concurrency via scheduler.
 - **B.4 Annotations:** parse-time processor for metadata tables.

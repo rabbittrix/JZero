@@ -59,6 +59,14 @@ impl fmt::Display for PrimitiveType {
     }
 }
 
+/// Formal type parameter on a class or method (`T extends Serializable`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TypeParam {
+    pub name: String,
+    pub bounds: Vec<Type>,
+    pub span: Span,
+}
+
 /// Type representation
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Type {
@@ -69,6 +77,21 @@ pub enum Type {
     Void,
     Option(Box<Type>),
     Result(Box<Type>, Box<Type>),
+    /// Type parameter reference in generic scope (`T`).
+    Generic {
+        name: String,
+        bounds: Vec<Type>,
+    },
+    /// Instantiated generic (`List<String>`).
+    Parameterized {
+        base: Box<Type>,
+        args: Vec<Type>,
+    },
+    /// Wildcard (`?`, `? extends X`, `? super X`) — type-check only.
+    Wildcard {
+        bound: Option<Box<Type>>,
+        is_super: bool,
+    },
 }
 
 impl fmt::Display for Type {
@@ -81,6 +104,29 @@ impl fmt::Display for Type {
             Self::Void => write!(f, "void"),
             Self::Option(inner) => write!(f, "Option<{}>", inner),
             Self::Result(ok, err) => write!(f, "Result<{}, {}>", ok, err),
+            Self::Generic { name, bounds } => {
+                write!(f, "{name}")?;
+                if !bounds.is_empty() {
+                    write!(f, " extends {}", bounds.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" & "))?;
+                }
+                Ok(())
+            }
+            Self::Parameterized { base, args } => {
+                write!(
+                    f,
+                    "{}<{}>",
+                    base,
+                    args.iter()
+                        .map(|a| a.to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+            Self::Wildcard { bound, is_super } => match (bound.as_deref(), is_super) {
+                (None, _) => write!(f, "?"),
+                (Some(b), false) => write!(f, "? extends {b}"),
+                (Some(b), true) => write!(f, "? super {b}"),
+            },
         }
     }
 }
@@ -144,6 +190,12 @@ pub enum ExprKind {
     MethodCall {
         object: Option<Box<Expr>>,
         method: String,
+        type_args: Vec<Type>,
+        args: Vec<Expr>,
+    },
+    /// `new Box<String>(...)` — validated in Phase B.1; lowering deferred.
+    InstanceNew {
+        class_type: Type,
         args: Vec<Expr>,
     },
     FieldAccess {
@@ -229,6 +281,7 @@ pub struct Param {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Function {
     pub name: String,
+    pub type_params: Vec<TypeParam>,
     pub params: Vec<Param>,
     pub return_type: Type,
     pub body: Block,
@@ -257,6 +310,7 @@ pub struct Annotation {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Class {
     pub name: String,
+    pub type_params: Vec<TypeParam>,
     pub fields: Vec<Field>,
     pub methods: Vec<Function>,
     pub parent: Option<String>,
@@ -305,5 +359,38 @@ mod tests {
     fn test_type_display() {
         let arr = Type::Array(Box::new(Type::Primitive(PrimitiveType::Int)));
         assert_eq!(arr.to_string(), "int[]");
+    }
+
+    #[test]
+    fn generic_and_parameterized_display() {
+        let serializable = Type::Class("Serializable".to_string());
+        let t = Type::Generic {
+            name: "T".to_string(),
+            bounds: vec![serializable],
+        };
+        assert_eq!(t.to_string(), "T extends Serializable");
+
+        let parameterized = Type::Parameterized {
+            base: Box::new(Type::Class("Box".to_string())),
+            args: vec![Type::String],
+        };
+        assert_eq!(parameterized.to_string(), "Box<String>");
+    }
+
+    #[test]
+    fn wildcard_display() {
+        let w = Type::Wildcard {
+            bound: Some(Box::new(Type::Class("Number".to_string()))),
+            is_super: false,
+        };
+        assert_eq!(w.to_string(), "? extends Number");
+        assert_eq!(
+            Type::Wildcard {
+                bound: None,
+                is_super: false,
+            }
+            .to_string(),
+            "?"
+        );
     }
 }
