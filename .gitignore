@@ -9,6 +9,7 @@
 /hello.exe
 /*.obj
 /*.o
+Instructions.md
 
 # Windows debug symbols from host linking outside target/
 *.pdb
