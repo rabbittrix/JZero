@@ -1,0 +1,64 @@
+//! SSA-style intermediate representation (Phase 1 subset).
+
+use jzero_ast::CompilationUnit;
+use jzero_types::TypedUnit;
+use thiserror::Error;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Module {
+    pub name: String,
+    pub functions: Vec<Function>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Function {
+    pub name: String,
+    pub blocks: Vec<BasicBlock>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BasicBlock {
+    pub name: String,
+    pub insts: Vec<Inst>,
+    pub terminator: Terminator,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Inst {
+    Nop,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Terminator {
+    PrintlnStr { value: String },
+    Return,
+}
+
+#[derive(Debug, Error)]
+pub enum IrError {
+    #[error("lowering failed: {0}")]
+    Lowering(String),
+}
+
+pub fn lower(typed: TypedUnit) -> Result<Module, IrError> {
+    let class = typed.unit.class.name.clone();
+    let entry = BasicBlock {
+        name: "entry".to_string(),
+        insts: vec![Inst::Nop],
+        terminator: Terminator::PrintlnStr {
+            value: typed.println_message,
+        },
+    };
+    Ok(Module {
+        name: class,
+        functions: vec![Function {
+            name: "main".to_string(),
+            blocks: vec![entry],
+        }],
+    })
+}
+
+pub fn lower_checked(unit: CompilationUnit, typed: TypedUnit) -> Result<Module, IrError> {
+    let _ = &unit;
+    lower(typed)
+}

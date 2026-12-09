@@ -1,0 +1,19 @@
+[package]
+name = "jzero-cli"
+description = "JZero command-line compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "jzero"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+jzero-codegen.workspace = true
+jzero-ir.workspace = true
+jzero-optimizer.workspace = true
+jzero-parser.workspace = true
+jzero-types.workspace = true

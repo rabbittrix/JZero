@@ -1,0 +1,11 @@
+[package]
+name = "jzero-ir"
+description = "SSA IR for JZero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jzero-ast.workspace = true
+jzero-types.workspace = true
+thiserror.workspace = true

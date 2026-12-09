@@ -1,0 +1,9 @@
+[package]
+name = "jzero-arena"
+description = "Bump allocator for JZero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bumpalo.workspace = true

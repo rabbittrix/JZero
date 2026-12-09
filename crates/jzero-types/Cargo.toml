@@ -1,0 +1,13 @@
+[package]
+name = "jzero-types"
+description = "Type checking for JZero"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jzero-ast.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+jzero-parser.workspace = true

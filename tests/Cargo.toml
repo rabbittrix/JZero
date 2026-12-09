@@ -1,0 +1,23 @@
+[package]
+name = "jzero-workspace-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[test]]
+name = "hello_world"
+path = "integration/hello_world.rs"
+
+[[test]]
+name = "lexer"
+path = "unit/lexer.rs"
+
+[dev-dependencies]
+jzero-codegen.workspace = true
+jzero-ir.workspace = true
+jzero-lexer.workspace = true
+jzero-optimizer.workspace = true
+jzero-parser.workspace = true
+jzero-types.workspace = true
+tempfile.workspace = true

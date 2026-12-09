@@ -1,0 +1,6 @@
+[package]
+name = "jzero-runtime"
+description = "Minimal JZero runtime (Phase 1 stubs)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
