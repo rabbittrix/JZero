@@ -173,7 +173,7 @@ pub fn type_check_with_options(
     let class = &program.classes[0];
     validate_annotations(&class.annotations)?;
 
-  let class_generics = crate::generics::GenericClassDecl {
+    let class_generics = crate::generics::GenericClassDecl {
         type_params: class.type_params.clone(),
     };
     for tp in &class.type_params {
@@ -207,7 +207,10 @@ pub fn type_check_with_options(
     }
 
     for field in &class.fields {
-        let resolved = crate::generics::resolve_in_scope(&field.type_ann, &scope_from_params(&class.type_params));
+        let resolved = crate::generics::resolve_in_scope(
+            &field.type_ann,
+            &scope_from_params(&class.type_params),
+        );
         ensure_type_admitted(&class.name, &class_generics, &resolved)?;
     }
 
@@ -261,10 +264,7 @@ fn validate_annotations(anns: &[Annotation]) -> Result<(), TypeError> {
 }
 
 fn scope_from_params(params: &[TypeParam]) -> HashMap<String, TypeParam> {
-    params
-        .iter()
-        .map(|p| (p.name.clone(), p.clone()))
-        .collect()
+    params.iter().map(|p| (p.name.clone(), p.clone())).collect()
 }
 
 fn ensure_layout_type(ty: &Type) -> Result<(), TypeError> {
@@ -587,7 +587,10 @@ fn check_expr_type(
                 }
                 .into());
             }
-            if let Type::Parameterized { args: type_args, .. } = class_type {
+            if let Type::Parameterized {
+                args: type_args, ..
+            } = class_type
+            {
                 crate::generics::validate_instantiation(ctx.class_generics, type_args)?;
             } else if ctx.class_generics.arity() > 0 {
                 return Err(crate::generics::GenericCheckError::RawType {

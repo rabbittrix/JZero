@@ -107,7 +107,15 @@ impl fmt::Display for Type {
             Self::Generic { name, bounds } => {
                 write!(f, "{name}")?;
                 if !bounds.is_empty() {
-                    write!(f, " extends {}", bounds.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(" & "))?;
+                    write!(
+                        f,
+                        " extends {}",
+                        bounds
+                            .iter()
+                            .map(|b| b.to_string())
+                            .collect::<Vec<_>>()
+                            .join(" & ")
+                    )?;
                 }
                 Ok(())
             }

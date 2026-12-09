@@ -900,7 +900,8 @@ impl Parser {
                     }
                 } else {
                     return Err(ParseError::Expected {
-                        expected: "array dimension [length] or [] { ... } or constructor '('".to_string(),
+                        expected: "array dimension [length] or [] { ... } or constructor '('"
+                            .to_string(),
                         found: self.current().clone(),
                         span: self.current_span(),
                     });

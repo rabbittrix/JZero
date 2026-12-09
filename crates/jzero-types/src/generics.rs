@@ -5,8 +5,7 @@ use std::collections::HashMap;
 use thiserror::Error;
 
 /// Cited in diagnostics when a type parameter is not concrete.
-pub const CONTRACT_GENERICS_SECTION: &str =
-    "CONTRACT.md § Generics and Parametric Polymorphism";
+pub const CONTRACT_GENERICS_SECTION: &str = "CONTRACT.md § Generics and Parametric Polymorphism";
 
 /// Admitted bound / marker types for `extends` clauses in Phase B.1.
 pub const ADMITTED_BOUND_NAMES: &[&str] = &["Serializable", "Comparable"];
@@ -54,7 +53,6 @@ impl GenericClassDecl {
     pub fn arity(&self) -> usize {
         self.type_params.len()
     }
-
 }
 
 /// Map a parsed type into generic scope (`T` → `Type::Generic`).
@@ -126,10 +124,15 @@ fn comparable_with(actual: &Type, bound_param: Option<&Type>) -> bool {
         Type::Class(n) if n == name => true,
         Type::Parameterized { base, args } => {
             if let Type::Class(n) = base.as_ref() {
-                n == name && args.len() == 1 && types_same_erasure(&args[0], &Type::Generic {
-                    name: name.clone(),
-                    bounds: vec![],
-                })
+                n == name
+                    && args.len() == 1
+                    && types_same_erasure(
+                        &args[0],
+                        &Type::Generic {
+                            name: name.clone(),
+                            bounds: vec![],
+                        },
+                    )
             } else {
                 false
             }
@@ -181,7 +184,9 @@ pub enum GenericCheckError {
         expected: usize,
         found: usize,
     },
-    #[error("Generic type parameter '{param}' cannot be resolved to an admitted concrete layout. See {CONTRACT_GENERICS_SECTION}.")]
+    #[error(
+        "Generic type parameter '{param}' cannot be resolved to an admitted concrete layout. See {CONTRACT_GENERICS_SECTION}."
+    )]
     NotConcrete { param: String },
     #[error("type argument for `{param}` must satisfy `{bound}`, found `{found}`")]
     Bound {
@@ -189,11 +194,15 @@ pub enum GenericCheckError {
         bound: String,
         found: String,
     },
-    #[error("raw type `{name}` is not admitted; use fully parameterized generic types (see {CONTRACT_GENERICS_SECTION})")]
+    #[error(
+        "raw type `{name}` is not admitted; use fully parameterized generic types (see {CONTRACT_GENERICS_SECTION})"
+    )]
     RawType { name: String },
     #[error("generic arrays (`new T[]`) are not admitted (see {CONTRACT_GENERICS_SECTION})")]
     GenericArray,
-    #[error("wildcard types cannot be used where a concrete layout is required (see {CONTRACT_GENERICS_SECTION})")]
+    #[error(
+        "wildcard types cannot be used where a concrete layout is required (see {CONTRACT_GENERICS_SECTION})"
+    )]
     WildcardLayout,
 }
 
@@ -217,6 +226,8 @@ mod tests {
             name: "T".into(),
             bounds: vec![],
         }));
-        assert!(!is_generic_array_element(&Type::Primitive(PrimitiveType::Int)));
+        assert!(!is_generic_array_element(&Type::Primitive(
+            PrimitiveType::Int
+        )));
     }
 }
