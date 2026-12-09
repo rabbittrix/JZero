@@ -26,7 +26,7 @@ authors = ["Roberto de Souza <rabbittrix@hotmail.com>"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/rabbittrix/jzero"
 readme = "README.md"
-description = "JZero compiler — AOT toolchain transforming Java into native binaries with zero GC and zero-copy semantics"
+description = "JZero - AOT compiler transforming Java into native binaries with zero GC and zero-copy semantics"
 keywords = ["compiler", "java", "aot", "zero-copy", "native"]
 categories = ["compilers", "development-tools"]
 
@@ -97,6 +97,7 @@ rayon = "1.10"
 tempfile = "3.14"
 walkdir = "2.5"
 glob = "0.3"
+dashmap = "6.1"
 
 # === Testing ===
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -110,6 +111,7 @@ ariadne = "0.4"
 lol_html = "2.2"
 
 [profile.release]
+# Maximum optimization for the compiler itself
 lto = "fat"
 codegen-units = 1
 panic = "abort"
@@ -117,15 +119,18 @@ strip = "symbols"
 opt-level = 3
 
 [profile.release-fast]
+# Fast compilation during development, still optimized
 inherits = "release"
 lto = "thin"
 codegen-units = 16
 opt-level = 2
 
 [profile.dev]
+# Fast compilation for development
 opt-level = 0
 debug = true
 split-debuginfo = "unpacked"
 
 [profile.bench]
+# Profiling-friendly
 debug = true

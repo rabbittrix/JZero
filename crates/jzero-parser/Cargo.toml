@@ -9,12 +9,7 @@ authors.workspace = true
 [dependencies]
 jzero-ast = { workspace = true }
 jzero-lexer = { workspace = true }
-chumsky = { workspace = true }
 thiserror = { workspace = true }
-tracing = { workspace = true }
-ariadne = { workspace = true }
-indexmap = { workspace = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
-proptest = { workspace = true }

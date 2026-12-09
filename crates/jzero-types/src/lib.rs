@@ -14,46 +14,54 @@ pub enum TypeError {
 }
 
 pub struct TypedUnit {
-    pub unit: CompilationUnit,
+    pub program: Program,
     pub println_message: String,
 }
 
-pub fn type_check(unit: CompilationUnit) -> Result<TypedUnit, TypeError> {
-    let main = unit.main_method().ok_or(TypeError::MissingMain)?;
-    if main.body.statements.len() != 1 {
+pub fn type_check(program: Program) -> Result<TypedUnit, TypeError> {
+    let main = program.main_method().ok_or(TypeError::MissingMain)?;
+    if main.body.stmts.len() != 1 {
         return Err(TypeError::UnsupportedMainBody);
     }
-    let Stmt::Expr(stmt) = &main.body.statements[0];
-    let msg = extract_println_string(&stmt.expr).ok_or(TypeError::UnsupportedPrintln)?;
+    let StmtKind::Expr(expr) = &main.body.stmts[0].kind else {
+        return Err(TypeError::UnsupportedMainBody);
+    };
+    let msg = extract_println_string(expr).ok_or(TypeError::UnsupportedPrintln)?;
     Ok(TypedUnit {
-        unit,
+        program,
         println_message: msg,
     })
 }
 
 fn extract_println_string(expr: &Expr) -> Option<String> {
-    let Expr::MethodCall(call) = expr else {
+    let ExprKind::MethodCall {
+        object,
+        method,
+        args,
+        ..
+    } = &expr.kind
+    else {
         return None;
     };
-    if call.name != "println" || call.args.len() != 1 {
+    if method != "println" || args.len() != 1 {
         return None;
     }
-    let Expr::FieldAccess(out) = call.receiver.as_deref()? else {
+    let ExprKind::FieldAccess { object: out, field } = &object.as_deref()?.kind else {
         return None;
     };
-    if out.name != "out" {
+    if field != "out" {
         return None;
     }
-    let Expr::Name(system) = out.receiver.as_ref() else {
+    let ExprKind::Variable(system) = &out.kind else {
         return None;
     };
-    if system.name != "System" {
+    if system != "System" {
         return None;
     }
-    let Expr::StringLit(lit) = &call.args[0] else {
+    let ExprKind::Literal(Literal::String(lit)) = &args[0].kind else {
         return None;
     };
-    Some(lit.value.clone())
+    Some(lit.clone())
 }
 
 #[cfg(test)]
@@ -70,8 +78,8 @@ public class HelloWorld {
     }
 }
 "#;
-        let unit = parse_source(src).unwrap();
-        let typed = type_check(unit).unwrap();
+        let program = parse_source(src).unwrap();
+        let typed = type_check(program).unwrap();
         assert_eq!(typed.println_message, "Hello, JZero compiler!");
     }
 }

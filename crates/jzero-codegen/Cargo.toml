@@ -22,6 +22,7 @@ tracing = { workspace = true }
 tempfile = { workspace = true }
 
 [dev-dependencies]
+jzero-parser = { workspace = true }
 pretty_assertions = { workspace = true }
 criterion = { workspace = true }
 

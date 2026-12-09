@@ -1,237 +1,928 @@
-//! Recursive-descent parser for the JZero compiler Phase 1 Java subset.
+//! JZero Parser - Recursive descent parser for Java subset
 //!
-//! A future revision may move token combinators to chumsky; the lexer is already
-//! structured for combinator composition.
+//! Converts token stream into AST.
 
 use jzero_ast::*;
-use jzero_lexer::{lex, Token, TokenKind};
+use jzero_lexer::{lex, LexerError, Token, TokenKind};
 use thiserror::Error;
 
-#[derive(Debug, Error)]
+#[derive(Error, Debug)]
 pub enum ParseError {
-    #[error(transparent)]
-    Lex(#[from] jzero_lexer::LexError),
-    #[error("{message} at byte {pos}")]
-    Syntax { message: String, pos: usize },
+    #[error("Unexpected token {token:?} at {span}")]
+    UnexpectedToken { token: TokenKind, span: Span },
+
+    #[error("Expected {expected} but found {found:?} at {span}")]
+    Expected {
+        expected: String,
+        found: TokenKind,
+        span: Span,
+    },
+
+    #[error("Lexer error: {0}")]
+    Lexer(#[from] LexerError),
 }
 
-pub fn parse_source(source: &str) -> Result<CompilationUnit, ParseError> {
+pub fn parse_source(source: &str) -> Result<Program, ParseError> {
     let tokens = lex(source)?;
-    Parser::new(&tokens).parse_compilation_unit()
+    Parser::new(tokens).parse_program()
 }
 
-struct Parser<'a> {
-    tokens: &'a [Token],
+/// Parser
+pub struct Parser {
+    tokens: Vec<Token>,
     pos: usize,
 }
 
-impl<'a> Parser<'a> {
-    fn new(tokens: &'a [Token]) -> Self {
+impl Parser {
+    pub fn new(tokens: Vec<Token>) -> Self {
         Self { tokens, pos: 0 }
     }
 
-    fn peek(&self) -> &Token {
-        &self.tokens[self.pos]
-    }
+    pub fn parse_program(&mut self) -> Result<Program, ParseError> {
+        let mut classes = Vec::new();
+        let mut functions = Vec::new();
 
-    fn bump(&mut self) -> &Token {
-        let t = &self.tokens[self.pos];
-        if t.kind != TokenKind::Eof {
-            self.pos += 1;
+        while !self.is_at_end() {
+            if self.starts_class() {
+                classes.push(self.parse_class()?);
+            } else {
+                functions.push(self.parse_function()?);
+            }
         }
-        t
+
+        Ok(Program { classes, functions })
     }
 
-    fn expect(&mut self, kind: TokenKind, msg: &str) -> Result<Token, ParseError> {
-        let t = self.bump().clone();
-        if t.kind != kind {
-            return Err(ParseError::Syntax {
-                message: format!("expected {msg}, found {:?}", t.kind),
-                pos: t.span.start,
-            });
+    fn starts_class(&self) -> bool {
+        if self.check(&TokenKind::Class) {
+            return true;
         }
-        Ok(t)
+        let mut i = self.pos;
+        while i < self.tokens.len() {
+            match self.tokens[i].kind {
+                TokenKind::Public | TokenKind::Private | TokenKind::Protected => i += 1,
+                TokenKind::Class => return true,
+                _ => return false,
+            }
+        }
+        false
     }
 
-    fn parse_compilation_unit(mut self) -> Result<CompilationUnit, ParseError> {
-        let start = self.peek().span.start;
-        self.expect(TokenKind::Public, "public")?;
-        self.expect(TokenKind::Class, "class")?;
-        let name_tok = self.expect(TokenKind::Ident, "class name")?;
-        let name = name_tok.lexeme.clone();
-        self.expect(TokenKind::LBrace, "{")?;
+    fn parse_class(&mut self) -> Result<Class, ParseError> {
+        let start = self.current_span().start;
+
+        let annotations = self.parse_annotations()?;
+
+        if self.check(&TokenKind::Public) {
+            self.advance();
+        }
+
+        self.expect(&TokenKind::Class)?;
+
+        let name = match self.advance() {
+            TokenKind::Ident(name) => name,
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "class name".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        let parent = if self.check(&TokenKind::Extends) {
+            self.advance();
+            match self.advance() {
+                TokenKind::Ident(name) => Some(name),
+                other => {
+                    return Err(ParseError::Expected {
+                        expected: "parent class name".to_string(),
+                        found: other,
+                        span: self.previous_span(),
+                    });
+                }
+            }
+        } else {
+            None
+        };
+
+        self.expect(&TokenKind::LBrace)?;
+
+        let mut fields = Vec::new();
         let mut methods = Vec::new();
-        while self.peek().kind != TokenKind::RBrace {
-            methods.push(self.parse_method()?);
+
+        while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
+            if self.is_field_declaration() {
+                fields.push(self.parse_field()?);
+            } else {
+                methods.push(self.parse_function()?);
+            }
         }
-        let end_tok = self.expect(TokenKind::RBrace, "}")?;
-        Ok(CompilationUnit {
-            span: Span::new(start, end_tok.span.end),
-            class: ClassDecl {
-                span: Span::new(name_tok.span.start, end_tok.span.end),
-                name,
-                methods,
-            },
+
+        self.expect(&TokenKind::RBrace)?;
+
+        let end = self.previous_span().end;
+
+        Ok(Class {
+            name,
+            fields,
+            methods,
+            parent,
+            annotations,
+            span: Span::new(start, end),
         })
     }
 
-    fn parse_method(&mut self) -> Result<MethodDecl, ParseError> {
-        let start = self.peek().span.start;
-        self.expect(TokenKind::Public, "public")?;
-        let is_static = if self.peek().kind == TokenKind::Static {
-            self.bump();
+    fn parse_field(&mut self) -> Result<Field, ParseError> {
+        let start = self.current_span().start;
+
+        while self.check(&TokenKind::Public)
+            || self.check(&TokenKind::Private)
+            || self.check(&TokenKind::Protected)
+        {
+            self.advance();
+        }
+
+        let type_ann = self.parse_type()?;
+
+        let name = match self.advance() {
+            TokenKind::Ident(name) => name,
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "field name".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        self.expect(&TokenKind::Semicolon)?;
+
+        let end = self.previous_span().end;
+
+        Ok(Field {
+            name,
+            type_ann,
+            span: Span::new(start, end),
+        })
+    }
+
+    fn parse_function(&mut self) -> Result<Function, ParseError> {
+        let start = self.current_span().start;
+
+        let annotations = self.parse_annotations()?;
+
+        while self.check(&TokenKind::Public)
+            || self.check(&TokenKind::Private)
+            || self.check(&TokenKind::Protected)
+        {
+            self.advance();
+        }
+
+        let is_static = if self.check(&TokenKind::Static) {
+            self.advance();
             true
         } else {
             false
         };
-        self.expect(TokenKind::Void, "void")?;
-        let name_tok = self.expect(TokenKind::Ident, "method name")?;
-        self.expect(TokenKind::LParen, "(")?;
-        let mut parameters = Vec::new();
-        if self.peek().kind != TokenKind::RParen {
-            parameters.push(self.parse_parameter()?);
-        }
-        self.expect(TokenKind::RParen, ")")?;
-        let body = self.parse_block()?;
-        Ok(MethodDecl {
-            span: Span::new(start, body.span.end),
-            name: name_tok.lexeme,
-            is_static,
-            return_type: TypeName::Void(Span::new(start, start)),
-            parameters,
-            body,
-        })
-    }
 
-    fn parse_parameter(&mut self) -> Result<Parameter, ParseError> {
-        let start = self.peek().span.start;
-        self.expect(TokenKind::String, "String")?;
-        self.expect(TokenKind::LBracket, "[")?;
-        self.expect(TokenKind::RBracket, "]")?;
-        let name_tok = self.expect(TokenKind::Ident, "parameter name")?;
-        Ok(Parameter {
-            span: Span::new(start, name_tok.span.end),
-            ty: TypeName::StringArray(Span::new(start, name_tok.span.start)),
-            name: name_tok.lexeme,
+        let return_type = self.parse_type()?;
+
+        let name = match self.advance() {
+            TokenKind::Ident(name) => name,
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "function name".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        self.expect(&TokenKind::LParen)?;
+
+        let mut params = Vec::new();
+        while !self.check(&TokenKind::RParen) && !self.is_at_end() {
+            let param_start = self.current_span().start;
+            let type_ann = self.parse_type()?;
+            let param_name = match self.advance() {
+                TokenKind::Ident(name) => name,
+                other => {
+                    return Err(ParseError::Expected {
+                        expected: "parameter name".to_string(),
+                        found: other,
+                        span: self.previous_span(),
+                    });
+                }
+            };
+            let param_end = self.previous_span().end;
+
+            params.push(Param {
+                name: param_name,
+                type_ann,
+                span: Span::new(param_start, param_end),
+            });
+
+            if !self.check(&TokenKind::RParen) {
+                self.expect(&TokenKind::Comma)?;
+            }
+        }
+
+        self.expect(&TokenKind::RParen)?;
+
+        let body = self.parse_block()?;
+
+        let end = self.previous_span().end;
+
+        Ok(Function {
+            name,
+            params,
+            return_type,
+            body,
+            is_static,
+            annotations,
+            span: Span::new(start, end),
         })
     }
 
     fn parse_block(&mut self) -> Result<Block, ParseError> {
-        let start = self.expect(TokenKind::LBrace, "{")?.span.start;
-        let mut statements = Vec::new();
-        while self.peek().kind != TokenKind::RBrace {
-            statements.push(self.parse_statement()?);
+        let start = self.current_span().start;
+
+        self.expect(&TokenKind::LBrace)?;
+
+        let mut stmts = Vec::new();
+
+        while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
+            stmts.push(self.parse_statement()?);
         }
-        let end = self.expect(TokenKind::RBrace, "}")?.span.end;
+
+        self.expect(&TokenKind::RBrace)?;
+
+        let end = self.previous_span().end;
+
         Ok(Block {
+            stmts,
             span: Span::new(start, end),
-            statements,
         })
     }
 
     fn parse_statement(&mut self) -> Result<Stmt, ParseError> {
-        let expr = self.parse_expr()?;
-        let semi = self.expect(TokenKind::Semicolon, ";")?;
-        Ok(Stmt::Expr(ExprStmt {
-            span: Span::new(expr.span().start, semi.span.end),
-            expr,
-        }))
+        let start = self.current_span().start;
+
+        let kind = if self.check(&TokenKind::Let) {
+            self.advance();
+            self.parse_let_statement()?
+        } else if self.check(&TokenKind::Return) {
+            self.advance();
+            self.parse_return_statement()?
+        } else if self.check(&TokenKind::If) {
+            self.advance();
+            self.parse_if_statement()?
+        } else if self.check(&TokenKind::While) {
+            self.advance();
+            self.parse_while_statement()?
+        } else if self.check(&TokenKind::For) {
+            self.advance();
+            self.parse_for_statement()?
+        } else if self.check(&TokenKind::Break) {
+            self.advance();
+            self.expect(&TokenKind::Semicolon)?;
+            StmtKind::Break
+        } else if self.check(&TokenKind::Continue) {
+            self.advance();
+            self.expect(&TokenKind::Semicolon)?;
+            StmtKind::Continue
+        } else if self.check(&TokenKind::LBrace) {
+            let block = self.parse_block()?;
+            StmtKind::Block(block)
+        } else {
+            let expr = self.parse_expression()?;
+
+            if self.check(&TokenKind::Assign) {
+                self.advance();
+                let value = self.parse_expression()?;
+                self.expect(&TokenKind::Semicolon)?;
+                StmtKind::Assignment { target: expr, value }
+            } else {
+                self.expect(&TokenKind::Semicolon)?;
+                StmtKind::Expr(expr)
+            }
+        };
+
+        let end = self.previous_span().end;
+
+        Ok(Stmt {
+            kind,
+            span: Span::new(start, end),
+        })
     }
 
-    fn parse_expr(&mut self) -> Result<Expr, ParseError> {
-        self.parse_postfix()
+    fn parse_let_statement(&mut self) -> Result<StmtKind, ParseError> {
+        let name = match self.advance() {
+            TokenKind::Ident(name) => name,
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "variable name".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        let type_ann = if self.check(&TokenKind::Colon) {
+            self.advance();
+            Some(self.parse_type()?)
+        } else {
+            None
+        };
+
+        self.expect(&TokenKind::Assign)?;
+
+        let initializer = self.parse_expression()?;
+        self.expect(&TokenKind::Semicolon)?;
+
+        Ok(StmtKind::Let {
+            name,
+            type_ann,
+            initializer,
+        })
     }
 
-    fn parse_postfix(&mut self) -> Result<Expr, ParseError> {
-        let mut expr = self.parse_primary()?;
+    fn parse_return_statement(&mut self) -> Result<StmtKind, ParseError> {
+        let expr = if self.check(&TokenKind::Semicolon) {
+            None
+        } else {
+            Some(self.parse_expression()?)
+        };
+
+        self.expect(&TokenKind::Semicolon)?;
+
+        Ok(StmtKind::Return(expr))
+    }
+
+    fn parse_if_statement(&mut self) -> Result<StmtKind, ParseError> {
+        self.expect(&TokenKind::LParen)?;
+        let condition = self.parse_expression()?;
+        self.expect(&TokenKind::RParen)?;
+
+        let then_branch = self.parse_block()?;
+
+        let else_branch = if self.check(&TokenKind::Else) {
+            self.advance();
+            Some(self.parse_block()?)
+        } else {
+            None
+        };
+
+        Ok(StmtKind::If {
+            condition,
+            then_branch,
+            else_branch,
+        })
+    }
+
+    fn parse_while_statement(&mut self) -> Result<StmtKind, ParseError> {
+        self.expect(&TokenKind::LParen)?;
+        let condition = self.parse_expression()?;
+        self.expect(&TokenKind::RParen)?;
+
+        let body = self.parse_block()?;
+
+        Ok(StmtKind::While { condition, body })
+    }
+
+    fn parse_for_statement(&mut self) -> Result<StmtKind, ParseError> {
+        self.expect(&TokenKind::LParen)?;
+
+        let init = Box::new(self.parse_statement()?);
+
+        let condition = self.parse_expression()?;
+        self.expect(&TokenKind::Semicolon)?;
+
+        let update = Box::new(self.parse_statement()?);
+
+        self.expect(&TokenKind::RParen)?;
+
+        let body = self.parse_block()?;
+
+        Ok(StmtKind::For {
+            init,
+            condition,
+            update,
+            body,
+        })
+    }
+
+    fn parse_expression(&mut self) -> Result<Expr, ParseError> {
+        self.parse_or_expression()
+    }
+
+    fn parse_or_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_and_expression()?;
+
+        while self.check(&TokenKind::Or) {
+            self.advance();
+            let right = self.parse_and_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op: BinOp::Or,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_and_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_equality_expression()?;
+
+        while self.check(&TokenKind::And) {
+            self.advance();
+            let right = self.parse_equality_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op: BinOp::And,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_equality_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_comparison_expression()?;
+
+        while self.check(&TokenKind::EqEq) || self.check(&TokenKind::BangEq) {
+            let op = if self.check(&TokenKind::EqEq) {
+                self.advance();
+                BinOp::Eq
+            } else {
+                self.advance();
+                BinOp::Neq
+            };
+
+            let right = self.parse_comparison_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_comparison_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_additive_expression()?;
+
+        while self.check(&TokenKind::Lt)
+            || self.check(&TokenKind::Gt)
+            || self.check(&TokenKind::Le)
+            || self.check(&TokenKind::Ge)
+        {
+            let op = match self.advance() {
+                TokenKind::Lt => BinOp::Lt,
+                TokenKind::Gt => BinOp::Gt,
+                TokenKind::Le => BinOp::Le,
+                TokenKind::Ge => BinOp::Ge,
+                _ => unreachable!(),
+            };
+
+            let right = self.parse_additive_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_additive_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_multiplicative_expression()?;
+
+        while self.check(&TokenKind::Plus) || self.check(&TokenKind::Minus) {
+            let op = if self.check(&TokenKind::Plus) {
+                self.advance();
+                BinOp::Add
+            } else {
+                self.advance();
+                BinOp::Sub
+            };
+
+            let right = self.parse_multiplicative_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_multiplicative_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_unary_expression()?;
+
+        while self.check(&TokenKind::Star)
+            || self.check(&TokenKind::Slash)
+            || self.check(&TokenKind::Percent)
+        {
+            let op = match self.advance() {
+                TokenKind::Star => BinOp::Mul,
+                TokenKind::Slash => BinOp::Div,
+                TokenKind::Percent => BinOp::Mod,
+                _ => unreachable!(),
+            };
+
+            let right = self.parse_unary_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_unary_expression(&mut self) -> Result<Expr, ParseError> {
+        if self.check(&TokenKind::Minus) {
+            let start = self.current_span().start;
+            self.advance();
+            let operand = self.parse_unary_expression()?;
+            let span = Span::new(start, operand.span.end);
+            Ok(Expr {
+                kind: ExprKind::UnaryOp {
+                    op: UnOp::Neg,
+                    operand: Box::new(operand),
+                },
+                span,
+            })
+        } else if self.check(&TokenKind::Not) {
+            let start = self.current_span().start;
+            self.advance();
+            let operand = self.parse_unary_expression()?;
+            let span = Span::new(start, operand.span.end);
+            Ok(Expr {
+                kind: ExprKind::UnaryOp {
+                    op: UnOp::Not,
+                    operand: Box::new(operand),
+                },
+                span,
+            })
+        } else {
+            let expr = self.parse_primary_expression()?;
+            self.parse_postfix_expression(expr)
+        }
+    }
+
+    fn parse_postfix_expression(&mut self, mut expr: Expr) -> Result<Expr, ParseError> {
         loop {
-            match self.peek().kind {
-                TokenKind::Dot => {
-                    self.bump();
-                    let name_tok = self.expect(TokenKind::Ident, "field or method")?;
-                    let span = expr.span().merge(name_tok.span);
-                    if self.peek().kind == TokenKind::LParen {
-                        self.bump();
-                        let mut args = Vec::new();
-                        if self.peek().kind != TokenKind::RParen {
-                            args.push(self.parse_expr()?);
-                            while self.peek().kind == TokenKind::Dot {
-                                // only single-arg println for phase 1
-                                break;
-                            }
-                        }
-                        self.expect(TokenKind::RParen, ")")?;
-                        expr = Expr::MethodCall(MethodCall {
-                            span,
-                            receiver: Some(Box::new(expr)),
-                            name: name_tok.lexeme,
-                            args,
-                        });
-                    } else {
-                        expr = Expr::FieldAccess(FieldAccess {
-                            span,
-                            receiver: Box::new(expr),
-                            name: name_tok.lexeme,
+            if self.check(&TokenKind::Dot) {
+                self.advance();
+                let start = expr.span.start;
+                let member = match self.advance() {
+                    TokenKind::Ident(name) => name,
+                    other => {
+                        return Err(ParseError::Expected {
+                            expected: "field or method name".to_string(),
+                            found: other,
+                            span: self.previous_span(),
                         });
                     }
+                };
+                if self.check(&TokenKind::LParen) {
+                    self.advance();
+                    let args = self.parse_argument_list()?;
+                    self.expect(&TokenKind::RParen)?;
+                    let end = self.previous_span().end;
+                    expr = Expr {
+                        kind: ExprKind::MethodCall {
+                            object: Some(Box::new(expr)),
+                            method: member,
+                            args,
+                        },
+                        span: Span::new(start, end),
+                    };
+                } else {
+                    let end = self.previous_span().end;
+                    expr = Expr {
+                        kind: ExprKind::FieldAccess {
+                            object: Box::new(expr),
+                            field: member,
+                        },
+                        span: Span::new(start, end),
+                    };
                 }
-                _ => break,
+            } else if self.check(&TokenKind::LBracket) {
+                self.advance();
+                let index = self.parse_expression()?;
+                self.expect(&TokenKind::RBracket)?;
+                let end = self.previous_span().end;
+                let start = expr.span.start;
+                expr = Expr {
+                    kind: ExprKind::ArrayAccess {
+                        array: Box::new(expr),
+                        index: Box::new(index),
+                    },
+                    span: Span::new(start, end),
+                };
+            } else {
+                break;
             }
         }
         Ok(expr)
     }
 
-    fn parse_primary(&mut self) -> Result<Expr, ParseError> {
-        let t = self.bump();
-        match t.kind {
-            TokenKind::StringLiteral => Ok(Expr::StringLit(StringLit {
-                span: t.span,
-                value: t.lexeme.clone(),
-            })),
-            TokenKind::Ident => Ok(Expr::Name(NameRef {
-                span: t.span,
-                name: t.lexeme.clone(),
-            })),
-            _ => Err(ParseError::Syntax {
-                message: format!("unexpected token {:?}", t.kind),
-                pos: t.span.start,
-            }),
+    fn parse_primary_expression(&mut self) -> Result<Expr, ParseError> {
+        let start = self.current_span().start;
+
+        let kind = match self.advance() {
+            TokenKind::IntLiteral(val) => ExprKind::Literal(Literal::Int(val)),
+            TokenKind::FloatLiteral(val) => ExprKind::Literal(Literal::Float(val)),
+            TokenKind::StringLiteral(val) => ExprKind::Literal(Literal::String(val)),
+            TokenKind::CharLiteral(val) => ExprKind::Literal(Literal::Char(val)),
+            TokenKind::True => ExprKind::Literal(Literal::Boolean(true)),
+            TokenKind::False => ExprKind::Literal(Literal::Boolean(false)),
+            TokenKind::Null => ExprKind::Literal(Literal::Null),
+            TokenKind::Ident(name) => {
+                if self.check(&TokenKind::LParen) {
+                    self.advance();
+                    let args = self.parse_argument_list()?;
+                    self.expect(&TokenKind::RParen)?;
+                    ExprKind::MethodCall {
+                        object: None,
+                        method: name,
+                        args,
+                    }
+                } else {
+                    ExprKind::Variable(name)
+                }
+            }
+            TokenKind::LParen => {
+                let expr = self.parse_expression()?;
+                self.expect(&TokenKind::RParen)?;
+                return self.parse_postfix_expression(expr);
+            }
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "expression".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        let end = self.previous_span().end;
+
+        Ok(Expr {
+            kind,
+            span: Span::new(start, end),
+        })
+    }
+
+    fn parse_argument_list(&mut self) -> Result<Vec<Expr>, ParseError> {
+        let mut args = Vec::new();
+
+        while !self.check(&TokenKind::RParen) && !self.is_at_end() {
+            args.push(self.parse_expression()?);
+
+            if !self.check(&TokenKind::RParen) {
+                self.expect(&TokenKind::Comma)?;
+            }
+        }
+
+        Ok(args)
+    }
+
+    fn parse_type(&mut self) -> Result<Type, ParseError> {
+        let base_type = match self.advance() {
+            TokenKind::Int => Type::Primitive(PrimitiveType::Int),
+            TokenKind::Long => Type::Primitive(PrimitiveType::Long),
+            TokenKind::Float => Type::Primitive(PrimitiveType::Float),
+            TokenKind::Double => Type::Primitive(PrimitiveType::Double),
+            TokenKind::Boolean => Type::Primitive(PrimitiveType::Boolean),
+            TokenKind::Char => Type::Primitive(PrimitiveType::Char),
+            TokenKind::Byte => Type::Primitive(PrimitiveType::Byte),
+            TokenKind::Short => Type::Primitive(PrimitiveType::Short),
+            TokenKind::String => Type::String,
+            TokenKind::Void => Type::Void,
+            TokenKind::Ident(name) => Type::Class(name),
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "type".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+
+        if self.check(&TokenKind::LBracket) {
+            self.advance();
+            self.expect(&TokenKind::RBracket)?;
+            Ok(Type::Array(Box::new(base_type)))
+        } else {
+            Ok(base_type)
         }
     }
-}
 
-trait SpanExt {
-    fn span(&self) -> Span;
-}
+    fn parse_annotations(&mut self) -> Result<Vec<Annotation>, ParseError> {
+        let mut annotations = Vec::new();
 
-impl SpanExt for Expr {
-    fn span(&self) -> Span {
-        match self {
-            Expr::Name(n) => n.span,
-            Expr::StringLit(s) => s.span,
-            Expr::FieldAccess(f) => f.span,
-            Expr::MethodCall(m) => m.span,
+        while self.check(&TokenKind::At) {
+            let start = self.current_span().start;
+            self.advance();
+
+            let name = match self.advance() {
+                TokenKind::Ident(name) => name,
+                other => {
+                    return Err(ParseError::Expected {
+                        expected: "annotation name".to_string(),
+                        found: other,
+                        span: self.previous_span(),
+                    });
+                }
+            };
+
+            let args = if self.check(&TokenKind::LParen) {
+                self.advance();
+                let args = self.parse_argument_list()?;
+                self.expect(&TokenKind::RParen)?;
+                args
+            } else {
+                Vec::new()
+            };
+
+            let end = self.previous_span().end;
+
+            annotations.push(Annotation {
+                name,
+                args,
+                span: Span::new(start, end),
+            });
         }
+
+        Ok(annotations)
+    }
+
+    fn is_field_declaration(&self) -> bool {
+        let mut lookahead = self.pos;
+
+        while lookahead < self.tokens.len() {
+            match self.tokens[lookahead].kind {
+                TokenKind::Public | TokenKind::Private | TokenKind::Protected => {
+                    lookahead += 1;
+                }
+                _ => break,
+            }
+        }
+
+        if lookahead < self.tokens.len() && self.tokens[lookahead].kind == TokenKind::Static {
+            return false;
+        }
+
+        if lookahead + 2 < self.tokens.len() {
+            matches!(self.tokens[lookahead + 2].kind, TokenKind::Semicolon)
+        } else {
+            false
+        }
+    }
+
+    fn current(&self) -> &TokenKind {
+        if self.pos < self.tokens.len() {
+            &self.tokens[self.pos].kind
+        } else {
+            &TokenKind::Eof
+        }
+    }
+
+    fn current_span(&self) -> Span {
+        if self.pos < self.tokens.len() {
+            self.tokens[self.pos].span
+        } else {
+            self.previous_span()
+        }
+    }
+
+    fn previous_span(&self) -> Span {
+        if self.pos == 0 {
+            return Span::new(0, 0);
+        }
+        self.tokens[self.pos - 1].span
+    }
+
+    fn advance(&mut self) -> TokenKind {
+        let kind = self.current().clone();
+        if self.pos < self.tokens.len() && self.current() != &TokenKind::Eof {
+            self.pos += 1;
+        }
+        kind
+    }
+
+    fn check(&self, expected: &TokenKind) -> bool {
+        std::mem::discriminant(self.current()) == std::mem::discriminant(expected)
+    }
+
+    fn expect(&mut self, expected: &TokenKind) -> Result<(), ParseError> {
+        if self.check(expected) {
+            self.advance();
+            Ok(())
+        } else {
+            Err(ParseError::Expected {
+                expected: format!("{expected:?}"),
+                found: self.current().clone(),
+                span: self.current_span(),
+            })
+        }
+    }
+
+    fn is_at_end(&self) -> bool {
+        self.pos >= self.tokens.len() || self.current() == &TokenKind::Eof
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use jzero_lexer::Lexer;
 
-    const HELLO: &str = r#"
+    #[test]
+    fn test_parse_hello_world() {
+        let source = r#"
+            public class HelloWorld {
+                public static void main(String[] args) {
+                    System.out.println("Hello, JZero!");
+                }
+            }
+        "#;
+
+        let mut lexer = Lexer::new(source);
+        let tokens = lexer.tokenize().unwrap();
+
+        let mut parser = Parser::new(tokens);
+        let program = parser.parse_program().unwrap();
+
+        assert_eq!(program.classes.len(), 1);
+        assert_eq!(program.classes[0].name, "HelloWorld");
+        assert_eq!(program.classes[0].methods.len(), 1);
+        assert!(program.main_method().is_some());
+    }
+
+    #[test]
+    fn test_parse_function() {
+        let source = r#"
+            public static int add(int a, int b) {
+                return a + b;
+            }
+        "#;
+
+        let mut lexer = Lexer::new(source);
+        let tokens = lexer.tokenize().unwrap();
+
+        let mut parser = Parser::new(tokens);
+        let program = parser.parse_program().unwrap();
+
+        assert_eq!(program.functions.len(), 1);
+        assert_eq!(program.functions[0].name, "add");
+        assert_eq!(program.functions[0].params.len(), 2);
+    }
+
+    #[test]
+    fn parse_source_integration() {
+        let src = r#"
 public class HelloWorld {
     public static void main(String[] args) {
         System.out.println("Hello, JZero compiler!");
     }
 }
 "#;
-
-    #[test]
-    fn parse_hello_world() {
-        let unit = parse_source(HELLO).unwrap();
-        assert_eq!(unit.class.name, "HelloWorld");
-        let main = unit.main_method().expect("main");
-        assert_eq!(main.body.statements.len(), 1);
+        let program = parse_source(src).unwrap();
+        assert_eq!(program.classes[0].name, "HelloWorld");
     }
 }

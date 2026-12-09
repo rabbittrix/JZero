@@ -1,5 +1,21 @@
+# Cargo
 /target/
+
+# rust-analyzer
 **/*.rs.bk
+
+# Local `jzero compile -o …` artifacts at repo root
+/hello
+/hello.exe
+/*.obj
+/*.o
+
+# Windows debug symbols from host linking outside target/
 *.pdb
-hello
-hello.exe
+
+# Metals (Java/Scala IDE index — not project source)
+**/.metals/
+
+# Secrets
+.env
+.env.*

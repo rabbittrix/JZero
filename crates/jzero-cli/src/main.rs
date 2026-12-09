@@ -86,12 +86,17 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
         tokens = lex(&source).map(|t| t.len()).unwrap_or(0),
         "lexed input"
     );
-    let unit = parse_source(&source).map_err(|e| {
+    let program = parse_source(&source).map_err(|e| {
         print_parse_error(&file_id, &source, &e);
         anyhow::anyhow!("parse failed")
     })?;
-    tracing::debug!(class = %unit.class.name, "parsed compilation unit");
-    let typed = type_check(unit).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let class_name = program
+        .classes
+        .first()
+        .map(|c| c.name.as_str())
+        .unwrap_or("<unknown>");
+    tracing::debug!(class = %class_name, "parsed program");
+    let typed = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     let ir = lower(typed).map_err(|e| anyhow::anyhow!(e.to_string()))?;
 
     if let Some(obj) = object {
@@ -123,11 +128,11 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
 fn check_file(path: &Path) -> Result<()> {
     let source = std::fs::read_to_string(path).context("read source")?;
     let file_id = path.display().to_string();
-    let unit = parse_source(&source).map_err(|e| {
+    let program = parse_source(&source).map_err(|e| {
         print_parse_error(&file_id, &source, &e);
         anyhow::anyhow!("parse failed")
     })?;
-    let typed = type_check(unit).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let typed = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     println!("OK: {}", typed.println_message);
     Ok(())
 }
@@ -173,29 +178,32 @@ fn jsp_command(path: &Path, scan: bool, json: bool) -> Result<()> {
 
 fn print_parse_error(file_id: &str, source: &str, err: &ParseError) {
     let (offset, message) = match err {
-        ParseError::Lex(e) => {
+        ParseError::Lexer(e) => {
             let pos = match e {
-                jzero_lexer::LexError::UnexpectedChar { pos, .. }
-                | jzero_lexer::LexError::UnterminatedString { start: pos } => *pos,
+                jzero_lexer::LexerError::UnexpectedChar { position, .. }
+                | jzero_lexer::LexerError::UnterminatedString { position }
+                | jzero_lexer::LexerError::InvalidNumber { position } => *position,
             };
             (pos, e.to_string())
         }
-        ParseError::Syntax { message, pos } => (*pos, message.clone()),
+        ParseError::UnexpectedToken { span, .. } => (span.start, err.to_string()),
+        ParseError::Expected { span, .. } => (span.start, err.to_string()),
     };
     let len = source.len().max(1);
     let start = offset.min(len.saturating_sub(1));
     let end = (start + 1).min(len);
 
-    let _ = Report::build(ReportKind::Error, file_id, start)
+    let file = file_id.to_string();
+    let _ = Report::build(ReportKind::Error, file.clone(), start)
         .with_code("jzero-parser")
         .with_message(message)
         .with_label(
-            Label::new((file_id, start..end))
+            Label::new((file.clone(), start..end))
                 .with_message("here")
                 .with_color(Color::Red),
         )
         .finish()
-        .print((file_id, Source::from(source)));
+        .eprint((file, Source::from(source)));
 }
 
 #[allow(dead_code)]

@@ -1,6 +1,6 @@
 //! SSA-style intermediate representation for the JZero compiler (Phase 1 subset).
 
-use jzero_ast::CompilationUnit;
+use jzero_ast::Program;
 use jzero_types::TypedUnit;
 use thiserror::Error;
 
@@ -41,7 +41,12 @@ pub enum IrError {
 }
 
 pub fn lower(typed: TypedUnit) -> Result<Module, IrError> {
-    let class = typed.unit.class.name.clone();
+    let class = typed
+        .program
+        .classes
+        .first()
+        .map(|c| c.name.clone())
+        .unwrap_or_else(|| "module".to_string());
     let entry = BasicBlock {
         name: "entry".to_string(),
         insts: vec![Inst::Nop],
@@ -58,7 +63,7 @@ pub fn lower(typed: TypedUnit) -> Result<Module, IrError> {
     })
 }
 
-pub fn lower_checked(unit: CompilationUnit, typed: TypedUnit) -> Result<Module, IrError> {
-    let _ = &unit;
+pub fn lower_checked(program: Program, typed: TypedUnit) -> Result<Module, IrError> {
+    let _ = &program;
     lower(typed)
 }
