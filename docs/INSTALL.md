@@ -24,7 +24,7 @@ jzero-aot check path\to\HelloWorld.java
 ## Rust developers (crates.io)
 
 ```bash
-rustup update stable   # Rust 1.85+ required (edition 2024)
+rustup update stable   # Rust 1.88+ required (edition 2024)
 cargo install jzero-aot-cli
 jzero-aot --version
 ```

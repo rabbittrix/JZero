@@ -49,7 +49,7 @@ Verify `.sha256` checksums next to each archive. Full steps: [docs/INSTALL.md](d
 Crates use the **`jzero-aot-*`** prefix (plain `jzero-*` on crates.io is a different project).
 
 ```bash
-rustup update stable   # Rust 1.85+ (edition 2024)
+rustup update stable   # Rust 1.88+ (edition 2024)
 cargo install jzero-aot-cli
 jzero-aot --version
 ```

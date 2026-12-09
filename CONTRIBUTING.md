@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Rust **1.85+** (see `rust-version` in the workspace `Cargo.toml`; edition 2024)
+- Rust **1.88+** (see `rust-version` in the workspace `Cargo.toml`; edition 2024)
 - `cargo test --workspace`, `cargo fmt --all`, and `cargo clippy --workspace -- -D warnings` before submitting changes
 - CI runs the same checks on Ubuntu, Windows, and macOS (see `.github/workflows/ci.yml`)
 
