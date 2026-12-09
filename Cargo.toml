@@ -16,6 +16,7 @@ members = [
     "crates/jzero-cli",
     "tests",
 ]
+exclude = ["examples/kafka-consumer/host"]
 default-members = ["crates/jzero-cli"]
 
 [workspace.package]

@@ -1,40 +1,23 @@
 //! Type checking for the JZero compiler Phase 1 Java subset.
 
-use jzero_ast::*;
-use thiserror::Error;
+mod check;
 
-#[derive(Debug, Error)]
-pub enum TypeError {
-    #[error("program must define public static void main(String[] args)")]
-    MissingMain,
-    #[error("main body must contain exactly one statement in Phase 1")]
-    UnsupportedMainBody,
-    #[error("only System.out.println with one string literal is supported")]
-    UnsupportedPrintln,
-}
+pub use check::{type_check, CheckedProgram, TypeError};
 
-pub struct TypedUnit {
-    pub program: Program,
-    pub println_message: String,
-}
-
-pub fn type_check(program: Program) -> Result<TypedUnit, TypeError> {
-    let main = program.main_method().ok_or(TypeError::MissingMain)?;
+/// Bootstrap IR path: extract the string printed by `main` when it is a single println.
+pub fn main_println_literal(program: &jzero_ast::Program) -> Option<String> {
+    let main = program.main_method()?;
     if main.body.stmts.len() != 1 {
-        return Err(TypeError::UnsupportedMainBody);
+        return None;
     }
-    let StmtKind::Expr(expr) = &main.body.stmts[0].kind else {
-        return Err(TypeError::UnsupportedMainBody);
+    let jzero_ast::StmtKind::Expr(expr) = &main.body.stmts[0].kind else {
+        return None;
     };
-    let msg = extract_println_string(expr).ok_or(TypeError::UnsupportedPrintln)?;
-    Ok(TypedUnit {
-        program,
-        println_message: msg,
-    })
+    extract_println_string(expr)
 }
 
-fn extract_println_string(expr: &Expr) -> Option<String> {
-    let ExprKind::MethodCall {
+fn extract_println_string(expr: &jzero_ast::Expr) -> Option<String> {
+    let jzero_ast::ExprKind::MethodCall {
         object,
         method,
         args,
@@ -46,23 +29,26 @@ fn extract_println_string(expr: &Expr) -> Option<String> {
     if method != "println" || args.len() != 1 {
         return None;
     }
-    let ExprKind::FieldAccess { object: out, field } = &object.as_deref()?.kind else {
+    let jzero_ast::ExprKind::FieldAccess { object: out, field } = &object.as_deref()?.kind else {
         return None;
     };
     if field != "out" {
         return None;
     }
-    let ExprKind::Variable(system) = &out.kind else {
+    let jzero_ast::ExprKind::Variable(system) = &out.kind else {
         return None;
     };
     if system != "System" {
         return None;
     }
-    let ExprKind::Literal(Literal::String(lit)) = &args[0].kind else {
+    let jzero_ast::ExprKind::Literal(jzero_ast::Literal::String(lit)) = &args[0].kind else {
         return None;
     };
     Some(lit.clone())
 }
+
+/// Legacy alias used by the bootstrap IR crate.
+pub type TypedUnit = CheckedProgram;
 
 #[cfg(test)]
 mod tests {
@@ -79,7 +65,6 @@ public class HelloWorld {
 }
 "#;
         let program = parse_source(src).unwrap();
-        let typed = type_check(program).unwrap();
-        assert_eq!(typed.println_message, "Hello, JZero compiler!");
+        type_check(program).unwrap();
     }
 }

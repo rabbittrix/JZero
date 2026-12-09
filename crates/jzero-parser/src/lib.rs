@@ -54,18 +54,47 @@ impl Parser {
     }
 
     fn starts_class(&self) -> bool {
-        if self.check(&TokenKind::Class) {
+        let i = self.skip_annotation_prefix(self.pos);
+        if i < self.tokens.len() && self.tokens[i].kind == TokenKind::Class {
             return true;
         }
-        let mut i = self.pos;
-        while i < self.tokens.len() {
-            match self.tokens[i].kind {
-                TokenKind::Public | TokenKind::Private | TokenKind::Protected => i += 1,
+        let mut j = i;
+        while j < self.tokens.len() {
+            match self.tokens[j].kind {
+                TokenKind::Public | TokenKind::Private | TokenKind::Protected => j += 1,
                 TokenKind::Class => return true,
                 _ => return false,
             }
         }
         false
+    }
+
+    /// Skips `@Anno` / `@Anno(...)` tokens at `start` without advancing `self.pos`.
+    fn skip_annotation_prefix(&self, start: usize) -> usize {
+        let mut i = start;
+        while i < self.tokens.len() && self.tokens[i].kind == TokenKind::At {
+            i += 1;
+            while i < self.tokens.len() {
+                match self.tokens[i].kind {
+                    TokenKind::Ident(_) => i += 1,
+                    TokenKind::LParen => {
+                        i += 1;
+                        let mut depth = 1usize;
+                        while i < self.tokens.len() && depth > 0 {
+                            match self.tokens[i].kind {
+                                TokenKind::LParen => depth += 1,
+                                TokenKind::RParen => depth -= 1,
+                                _ => {}
+                            }
+                            i += 1;
+                        }
+                        break;
+                    }
+                    _ => break,
+                }
+            }
+        }
+        i
     }
 
     fn parse_class(&mut self) -> Result<Class, ParseError> {
@@ -272,6 +301,8 @@ impl Parser {
         let kind = if self.check(&TokenKind::Let) {
             self.advance();
             self.parse_let_statement()?
+        } else if self.starts_typed_local_declaration() {
+            self.parse_typed_local_statement()?
         } else if self.check(&TokenKind::Return) {
             self.advance();
             self.parse_return_statement()?
@@ -314,6 +345,69 @@ impl Parser {
         Ok(Stmt {
             kind,
             span: Span::new(start, end),
+        })
+    }
+
+    fn starts_typed_local_declaration(&self) -> bool {
+        if !Self::token_starts_type(self.current()) {
+            return false;
+        }
+        let saved = self.pos;
+        let mut p = Parser {
+            tokens: self.tokens.clone(),
+            pos: saved,
+        };
+        let Ok(ty) = p.parse_type() else {
+            return false;
+        };
+        let _ = ty;
+        matches!(p.current(), TokenKind::Ident(_))
+    }
+
+    fn token_starts_type(kind: &TokenKind) -> bool {
+        matches!(
+            kind,
+            TokenKind::Int
+                | TokenKind::Long
+                | TokenKind::Float
+                | TokenKind::Double
+                | TokenKind::Boolean
+                | TokenKind::Char
+                | TokenKind::Byte
+                | TokenKind::Short
+                | TokenKind::String
+                | TokenKind::Void
+                | TokenKind::Ident(_)
+        )
+    }
+
+    fn parse_typed_local_statement(&mut self) -> Result<StmtKind, ParseError> {
+        let type_ann = self.parse_type()?;
+        let name = match self.advance() {
+            TokenKind::Ident(name) => name,
+            other => {
+                return Err(ParseError::Expected {
+                    expected: "variable name".to_string(),
+                    found: other,
+                    span: self.previous_span(),
+                });
+            }
+        };
+        let initializer = if self.check(&TokenKind::Assign) {
+            self.advance();
+            self.parse_expression()?
+        } else {
+            return Err(ParseError::Expected {
+                expected: "initializer (= ...)".to_string(),
+                found: self.current().clone(),
+                span: self.current_span(),
+            });
+        };
+        self.expect(&TokenKind::Semicolon)?;
+        Ok(StmtKind::Let {
+            name,
+            type_ann: Some(type_ann),
+            initializer,
         })
     }
 
@@ -391,6 +485,23 @@ impl Parser {
         Ok(StmtKind::While { condition, body })
     }
 
+    fn parse_for_update(&mut self) -> Result<Stmt, ParseError> {
+        let start = self.current_span().start;
+        let expr = self.parse_expression()?;
+        let kind = if self.check(&TokenKind::Assign) {
+            self.advance();
+            let value = self.parse_expression()?;
+            StmtKind::Assignment { target: expr, value }
+        } else {
+            StmtKind::Expr(expr)
+        };
+        let end = self.previous_span().end;
+        Ok(Stmt {
+            kind,
+            span: Span::new(start, end),
+        })
+    }
+
     fn parse_for_statement(&mut self) -> Result<StmtKind, ParseError> {
         self.expect(&TokenKind::LParen)?;
 
@@ -399,7 +510,7 @@ impl Parser {
         let condition = self.parse_expression()?;
         self.expect(&TokenKind::Semicolon)?;
 
-        let update = Box::new(self.parse_statement()?);
+        let update = Box::new(self.parse_for_update()?);
 
         self.expect(&TokenKind::RParen)?;
 
@@ -690,6 +801,29 @@ impl Parser {
                 self.expect(&TokenKind::RParen)?;
                 return self.parse_postfix_expression(expr);
             }
+            TokenKind::New => {
+                let element_type = self.parse_type()?;
+                if !self.check(&TokenKind::LBrace) {
+                    return Err(ParseError::Expected {
+                        expected: "array initializer { ... }".to_string(),
+                        found: self.current().clone(),
+                        span: self.current_span(),
+                    });
+                }
+                self.advance();
+                let mut elements = Vec::new();
+                while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
+                    elements.push(self.parse_expression()?);
+                    if !self.check(&TokenKind::RBrace) {
+                        self.expect(&TokenKind::Comma)?;
+                    }
+                }
+                self.expect(&TokenKind::RBrace)?;
+                ExprKind::ArrayInit {
+                    element_type,
+                    elements,
+                }
+            }
             other => {
                 return Err(ParseError::Expected {
                     expected: "expression".to_string(),
@@ -924,5 +1058,39 @@ public class HelloWorld {
 "#;
         let program = parse_source(src).unwrap();
         assert_eq!(program.classes[0].name, "HelloWorld");
+    }
+
+    #[test]
+    fn parse_phase1_demo() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/phase1-demo/Phase1Demo.java");
+        let src = std::fs::read_to_string(path).expect("read demo");
+        parse_source(&src).expect("parse phase1 demo");
+    }
+
+    #[test]
+    fn parse_new_int_array_init() {
+        use jzero_lexer::{lex, TokenKind};
+        let snippet = "new int[] { 1 }";
+        let kinds: Vec<_> = lex(snippet)
+            .unwrap()
+            .into_iter()
+            .map(|t| t.kind)
+            .filter(|k| *k != TokenKind::Eof)
+            .collect();
+        assert_eq!(
+            kinds,
+            vec![
+                TokenKind::New,
+                TokenKind::Int,
+                TokenKind::LBracket,
+                TokenKind::RBracket,
+                TokenKind::LBrace,
+                TokenKind::IntLiteral(1),
+                TokenKind::RBrace,
+            ]
+        );
+        let src = r#"public class C { static void main() { int[] a = new int[] { 1 }; } }"#;
+        parse_source(src).expect("new int[] init");
     }
 }

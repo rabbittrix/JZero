@@ -1,0 +1,881 @@
+//! AST → Cranelift emission for Phase 1b.
+
+use crate::{build_isa, compile_err, CodegenError, Result};
+use cranelift_codegen::ir::condcodes::IntCC;
+use cranelift_codegen::ir::types as clif_types;
+use cranelift_codegen::ir::{
+    AbiParam, Function, InstBuilder, MemFlags, StackSlotData, StackSlotKind, UserFuncName,
+};
+use cranelift_codegen::ir::Block as ClifBlock;
+use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext, Variable};
+use cranelift_module::{Linkage, Module};
+use cranelift_object::{ObjectBuilder, ObjectModule};
+use hashbrown::HashMap;
+use jzero_ast::{
+    BinOp, Block as AstBlock, Expr, ExprKind, Function as AstFunction, Literal, PrimitiveType,
+    Program, Stmt, StmtKind, Type, UnOp,
+};
+use std::path::Path;
+use target_lexicon::Triple;
+
+const ARRAY_HEADER_BYTES: i32 = 8;
+
+struct ArrayStorage {
+    ptr: Variable,
+    elem_clif: cranelift_codegen::ir::Type,
+    elem_size: u32,
+}
+
+enum LocalSlot {
+    Scalar(Variable),
+    Array(ArrayStorage),
+}
+
+struct LoopLabels {
+    exit: ClifBlock,
+    continue_target: ClifBlock,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Control {
+    None,
+    Returned,
+    Abrupt,
+}
+
+struct Emit<'a, 'b> {
+    builder: FunctionBuilder<'a>,
+    module: &'b mut ObjectModule,
+    symbol_id: &'b mut usize,
+    class_name: Option<&'b str>,
+    locals: HashMap<String, LocalSlot>,
+    loops: Vec<LoopLabels>,
+    func_ids: &'b HashMap<String, cranelift_module::FuncId>,
+    next_var: u32,
+}
+
+pub fn compile_program_ast(program: &Program, output_path: &Path, triple: &Triple) -> Result<()> {
+    let isa = build_isa(triple)?;
+    let builder = ObjectBuilder::new(isa, "jzero_program", cranelift_module::default_libcall_names())
+        .map_err(|e| compile_err(e.to_string()))?;
+    let mut module = ObjectModule::new(builder);
+
+    let class_name = program.classes.first().map(|c| c.name.as_str());
+    let mut methods: Vec<&AstFunction> = Vec::new();
+    for f in &program.functions {
+        methods.push(f);
+    }
+    if let Some(class) = program.classes.first() {
+        for m in &class.methods {
+            methods.push(m);
+        }
+    }
+
+    let mut symbol_id = 0usize;
+    let mut func_ids = HashMap::new();
+    let emitter = AstEmitter;
+
+    for function in &methods {
+        let link = emitter.link_name(class_name, function);
+        let func_id = emitter.declare_function(&mut module, function, &link)?;
+        func_ids.insert(link, func_id);
+    }
+
+    for function in methods {
+        emitter.define_function(
+            &mut module,
+            function,
+            class_name,
+            &func_ids,
+            &mut symbol_id,
+        )?;
+    }
+
+    let product = module.finish();
+    let bytes = product
+        .emit()
+        .map_err(|e| CodegenError::Linking(e.to_string()))?;
+    std::fs::write(output_path, bytes)?;
+    Ok(())
+}
+
+struct AstEmitter;
+
+impl AstEmitter {
+    fn link_name(&self, class_name: Option<&str>, function: &AstFunction) -> String {
+        let is_c_main = function.name == "main"
+            && function.is_static
+            && function.return_type == Type::Void;
+        if is_c_main {
+            return "main".to_string();
+        }
+        match class_name {
+            Some(c) => format!("{c}_{}", function.name),
+            None => function.name.clone(),
+        }
+    }
+
+    fn declare_function(
+        &self,
+        module: &mut ObjectModule,
+        function: &AstFunction,
+        link: &str,
+    ) -> Result<cranelift_module::FuncId> {
+        let is_c_main = link == "main";
+        let mut sig = module.make_signature();
+        if is_c_main {
+            sig.returns.push(AbiParam::new(clif_types::I32));
+        } else {
+            for param in &function.params {
+                sig.params
+                    .push(AbiParam::new(type_to_clif(&param.type_ann)));
+            }
+            if function.return_type != Type::Void {
+                sig.returns.push(AbiParam::new(type_to_clif(&function.return_type)));
+            }
+        }
+        module
+            .declare_function(link, Linkage::Export, &sig)
+            .map_err(|e| compile_err(e.to_string()))
+    }
+
+    fn define_function(
+        &self,
+        module: &mut ObjectModule,
+        function: &AstFunction,
+        class_name: Option<&str>,
+        func_ids: &HashMap<String, cranelift_module::FuncId>,
+        symbol_id: &mut usize,
+    ) -> Result<()> {
+        let link = self.link_name(class_name, function);
+        let func_id = func_ids.get(&link).copied().ok_or_else(|| {
+            compile_err(format!("missing func id for {link}"))
+        })?;
+
+        let is_c_main = link == "main";
+        let mut sig = module.make_signature();
+        if is_c_main {
+            sig.returns.push(AbiParam::new(clif_types::I32));
+        } else {
+            for param in &function.params {
+                sig.params
+                    .push(AbiParam::new(type_to_clif(&param.type_ann)));
+            }
+            if function.return_type != Type::Void {
+                sig.returns.push(AbiParam::new(type_to_clif(&function.return_type)));
+            }
+        }
+
+        let mut ctx = cranelift_codegen::Context::new();
+        ctx.func = Function::with_name_signature(
+            UserFuncName::user(0, func_id.as_u32()),
+            sig.clone(),
+        );
+
+        let mut func_ctx = FunctionBuilderContext::new();
+        let mut builder = FunctionBuilder::new(&mut ctx.func, &mut func_ctx);
+        let entry = builder.create_block();
+        builder.append_block_params_for_function_params(entry);
+        builder.switch_to_block(entry);
+
+        let mut locals = HashMap::new();
+        let mut next_var = 0u32;
+        if !is_c_main {
+            for (i, param) in function.params.iter().enumerate() {
+                let val = builder.block_params(entry)[i];
+                if let Type::Array(elem) = &param.type_ann {
+                    bind_array_param(
+                        &mut builder,
+                        &mut locals,
+                        &param.name,
+                        val,
+                        elem.as_ref(),
+                        &mut next_var,
+                    )?;
+                } else {
+                    bind_local(
+                        &mut builder,
+                        &mut locals,
+                        &param.name,
+                        &param.type_ann,
+                        val,
+                        &mut next_var,
+                    )?;
+                }
+            }
+        }
+
+        let mut emit = Emit {
+            builder,
+            module,
+            symbol_id,
+            class_name,
+            locals,
+            loops: Vec::new(),
+            func_ids,
+            next_var,
+        };
+
+        let flow = emit.compile_ast_block(&function.body)?;
+
+        if is_c_main {
+            if flow != Control::Returned {
+                let zero = emit.builder.ins().iconst(clif_types::I32, 0);
+                emit.builder.ins().return_(&[zero]);
+            }
+        } else if function.return_type == Type::Void && flow != Control::Returned {
+            emit.builder.ins().return_(&[]);
+        }
+
+        emit.builder.seal_all_blocks();
+        emit.builder.finalize();
+
+        module
+            .define_function(func_id, &mut ctx)
+            .map_err(|e| compile_err(e.to_string()))?;
+        Ok(())
+    }
+}
+
+impl<'a, 'b> Emit<'a, 'b> {
+    fn alloc_var(&mut self, ty: cranelift_codegen::ir::Type) -> Variable {
+        let var = Variable::from_u32(self.next_var);
+        self.next_var += 1;
+        self.builder.declare_var(var, ty);
+        var
+    }
+
+    fn compile_ast_block(&mut self, block: &AstBlock) -> Result<Control> {
+        let mut flow = Control::None;
+        for stmt in &block.stmts {
+            flow = self.compile_stmt(stmt)?;
+            if flow != Control::None {
+                break;
+            }
+        }
+        Ok(flow)
+    }
+
+    fn compile_stmt(&mut self, stmt: &Stmt) -> Result<Control> {
+        match &stmt.kind {
+            StmtKind::Let {
+                name,
+                type_ann,
+                initializer,
+            } => {
+                if let ExprKind::ArrayInit {
+                    element_type,
+                    elements,
+                } = &initializer.kind
+                {
+                    let elem_ty = array_element_type(element_type);
+                    let (slot, elem_clif, elem_size) =
+                        self.alloc_array_storage(&elem_ty, elements.len())?;
+                    let ptr_ty = self.module.target_config().pointer_type();
+                    let base = self.builder.ins().stack_addr(ptr_ty, slot, 0);
+                    let len_v = self
+                        .builder
+                        .ins()
+                        .iconst(clif_types::I64, elements.len() as i64);
+                    self.builder
+                        .ins()
+                        .store(MemFlags::trusted(), len_v, base, 0);
+                    for (i, el) in elements.iter().enumerate() {
+                        let val = self.compile_expr(el)?;
+                        let offset = ARRAY_HEADER_BYTES + (i as i32) * elem_size as i32;
+                        let addr = self.builder.ins().iadd_imm(base, i64::from(offset));
+                        self.builder
+                            .ins()
+                            .store(MemFlags::trusted(), val, addr, 0);
+                    }
+                    let ptr_var = self.alloc_var(ptr_ty);
+                    self.builder.def_var(ptr_var, base);
+                    self.locals.insert(
+                        name.clone(),
+                        LocalSlot::Array(ArrayStorage {
+                            ptr: ptr_var,
+                            elem_clif,
+                            elem_size,
+                        }),
+                    );
+                    let _ = type_ann;
+                } else {
+                    let val = self.compile_expr(initializer)?;
+                    let ty = type_ann.clone().unwrap_or(Type::Primitive(PrimitiveType::Int));
+                    bind_local(
+                        &mut self.builder,
+                        &mut self.locals,
+                        name,
+                        &ty,
+                        val,
+                        &mut self.next_var,
+                    )?;
+                }
+            }
+            StmtKind::Assignment { target, value } => {
+                let val = self.compile_expr(value)?;
+                self.assign_target(target, val)?;
+            }
+            StmtKind::Expr(expr) => {
+                let _ = self.compile_expr(expr)?;
+            }
+            StmtKind::Return(expr) => {
+                if let Some(expr) = expr {
+                    let val = self.compile_expr(expr)?;
+                    self.builder.ins().return_(&[val]);
+                } else {
+                    self.builder.ins().return_(&[]);
+                }
+                return Ok(Control::Returned);
+            }
+            StmtKind::If {
+                condition,
+                then_branch,
+                else_branch,
+            } => {
+                let cond_val = self.compile_expr(condition)?;
+                let cond = self.as_i1(cond_val);
+                let then_block = self.builder.create_block();
+                let else_block = self.builder.create_block();
+                let merge = self.builder.create_block();
+                self.builder
+                    .ins()
+                    .brif(cond, then_block, &[], else_block, &[]);
+
+                self.builder.switch_to_block(then_block);
+                let t_ret = self.compile_ast_block(then_branch)?;
+                if t_ret == Control::None {
+                    self.builder.ins().jump(merge, &[]);
+                }
+
+                self.builder.switch_to_block(else_block);
+                let e_ret = if let Some(else_b) = else_branch {
+                    self.compile_ast_block(else_b)?
+                } else {
+                    Control::None
+                };
+                if e_ret == Control::None {
+                    self.builder.ins().jump(merge, &[]);
+                }
+
+                self.builder.switch_to_block(merge);
+            }
+            StmtKind::While { condition, body } => {
+                let header = self.builder.create_block();
+                let body_block = self.builder.create_block();
+                let exit = self.builder.create_block();
+                self.builder.ins().jump(header, &[]);
+                self.builder.switch_to_block(header);
+                let cond_val = self.compile_expr(condition)?;
+                let cond = self.as_i1(cond_val);
+                self.builder
+                    .ins()
+                    .brif(cond, body_block, &[], exit, &[]);
+                self.loops.push(LoopLabels {
+                    exit,
+                    continue_target: header,
+                });
+                self.builder.switch_to_block(body_block);
+                let b_ret = self.compile_ast_block(body)?;
+                if b_ret == Control::None {
+                    self.builder.ins().jump(header, &[]);
+                }
+                self.loops.pop();
+                self.builder.switch_to_block(exit);
+            }
+            StmtKind::For {
+                init,
+                condition,
+                update,
+                body,
+            } => {
+                let init_flow = self.compile_stmt(init)?;
+                if init_flow != Control::None {
+                    return Ok(init_flow);
+                }
+                let header = self.builder.create_block();
+                let body_block = self.builder.create_block();
+                let update_block = self.builder.create_block();
+                let exit = self.builder.create_block();
+                self.builder.ins().jump(header, &[]);
+
+                self.builder.switch_to_block(header);
+                let cond_val = self.compile_expr(condition)?;
+                let cond = self.as_i1(cond_val);
+                self.builder
+                    .ins()
+                    .brif(cond, body_block, &[], exit, &[]);
+
+                self.loops.push(LoopLabels {
+                    exit,
+                    continue_target: update_block,
+                });
+                self.builder.switch_to_block(body_block);
+                let b_ret = self.compile_ast_block(body)?;
+                if b_ret == Control::None {
+                    self.builder.ins().jump(update_block, &[]);
+                }
+
+                self.builder.switch_to_block(update_block);
+                let u_ret = self.compile_stmt(update)?;
+                if u_ret == Control::None {
+                    self.builder.ins().jump(header, &[]);
+                }
+                self.loops.pop();
+                self.builder.switch_to_block(exit);
+            }
+            StmtKind::Break => {
+                let exit = self
+                    .loops
+                    .last()
+                    .ok_or_else(|| compile_err("break outside loop"))?
+                    .exit;
+                self.builder.ins().jump(exit, &[]);
+                return Ok(Control::Abrupt);
+            }
+            StmtKind::Continue => {
+                let target = self
+                    .loops
+                    .last()
+                    .ok_or_else(|| compile_err("continue outside loop"))?
+                    .continue_target;
+                self.builder.ins().jump(target, &[]);
+                return Ok(Control::Abrupt);
+            }
+            StmtKind::Block(inner) => return self.compile_ast_block(inner),
+        }
+        Ok(Control::None)
+    }
+
+    fn assign_target(&mut self, target: &Expr, value: cranelift_codegen::ir::Value) -> Result<()> {
+        match &target.kind {
+            ExprKind::Variable(name) => {
+                let slot = self.locals.get(name).ok_or_else(|| {
+                    compile_err(format!("unknown variable {name}"))
+                })?;
+                match slot {
+                    LocalSlot::Scalar(var) => {
+                        self.builder.def_var(*var, value);
+                    }
+                    LocalSlot::Array(_) => {
+                        return Err(compile_err("cannot assign whole array variable"));
+                    }
+                }
+            }
+            ExprKind::ArrayAccess { array, index } => {
+                let (base, storage) = self.resolve_array(array)?;
+                let idx = self.compile_expr(index)?;
+                let len = self
+                    .builder
+                    .ins()
+                    .load(clif_types::I64, MemFlags::trusted(), base, 0);
+                self.bounds_check(idx, len)?;
+                let offset = self
+                    .builder
+                    .ins()
+                    .imul_imm(idx, i64::from(storage.elem_size));
+                let addr = self.builder.ins().iadd_imm(
+                    base,
+                    i64::from(ARRAY_HEADER_BYTES),
+                );
+                let addr = self.builder.ins().iadd(addr, offset);
+                self.builder
+                    .ins()
+                    .store(MemFlags::trusted(), value, addr, 0);
+            }
+            _ => return Err(compile_err("invalid assignment target")),
+        }
+        Ok(())
+    }
+
+    fn compile_expr(&mut self, expr: &Expr) -> Result<cranelift_codegen::ir::Value> {
+        match &expr.kind {
+            ExprKind::Literal(lit) => match lit {
+                Literal::Int(v) => Ok(self.builder.ins().iconst(clif_types::I64, *v)),
+                Literal::Boolean(v) => Ok(self.builder.ins().iconst(clif_types::I8, i64::from(*v))),
+                Literal::String(_) => Err(compile_err("string literal only in println")),
+                _ => Err(compile_err("unsupported literal")),
+            },
+            ExprKind::Variable(name) => {
+                let slot = self
+                    .locals
+                    .get(name)
+                    .ok_or_else(|| compile_err(format!("unknown {name}")))?;
+                match slot {
+                    LocalSlot::Scalar(var) => Ok(self.builder.use_var(*var)),
+                    LocalSlot::Array(storage) => Ok(self.builder.use_var(storage.ptr)),
+                }
+            }
+            ExprKind::BinaryOp { left, op, right } => {
+                let l = self.compile_expr(left)?;
+                let r = self.compile_expr(right)?;
+                Ok(match op {
+                    BinOp::Add => self.builder.ins().iadd(l, r),
+                    BinOp::Sub => self.builder.ins().isub(l, r),
+                    BinOp::Mul => self.builder.ins().imul(l, r),
+                    BinOp::Div => self.builder.ins().sdiv(l, r),
+                    BinOp::Mod => self.builder.ins().srem(l, r),
+                    BinOp::Eq => self.bool_cmp(IntCC::Equal, l, r),
+                    BinOp::Neq => self.bool_cmp(IntCC::NotEqual, l, r),
+                    BinOp::Lt => self.bool_cmp(IntCC::SignedLessThan, l, r),
+                    BinOp::Gt => self.bool_cmp(IntCC::SignedGreaterThan, l, r),
+                    BinOp::Le => self.bool_cmp(IntCC::SignedLessThanOrEqual, l, r),
+                    BinOp::Ge => self.bool_cmp(IntCC::SignedGreaterThanOrEqual, l, r),
+                    BinOp::And => self.builder.ins().band(l, r),
+                    BinOp::Or => self.builder.ins().bor(l, r),
+                })
+            }
+            ExprKind::UnaryOp { op, operand } => {
+                let o = self.compile_expr(operand)?;
+                Ok(match op {
+                    UnOp::Neg => self.builder.ins().ineg(o),
+                    UnOp::Not => {
+                        let one = self.builder.ins().iconst(clif_types::I8, 1);
+                        self.builder.ins().bxor(o, one)
+                    }
+                })
+            }
+            ExprKind::MethodCall { object, method, args } => {
+                if let Some(obj) = object {
+                    if method == "println" {
+                        return self.emit_println(obj, args);
+                    }
+                }
+                if object.is_some() {
+                    return Err(compile_err("only System.out.println supported"));
+                }
+                let class = self.class_name.ok_or_else(|| {
+                    compile_err("static call without class context")
+                })?;
+                let link = format!("{class}_{method}");
+                let func_id = self
+                    .func_ids
+                    .get(&link)
+                    .copied()
+                    .ok_or_else(|| compile_err(format!("unknown method {method}")))?;
+                let mut arg_vals = Vec::new();
+                for a in args {
+                    arg_vals.push(self.compile_expr(a)?);
+                }
+                let ref_func = self
+                    .module
+                    .declare_func_in_func(func_id, &mut self.builder.func);
+                let results = self.builder.ins().call(ref_func, &arg_vals);
+                let ret = self.builder.inst_results(results);
+                if ret.is_empty() {
+                    Ok(self.builder.ins().iconst(clif_types::I64, 0))
+                } else {
+                    Ok(ret[0])
+                }
+            }
+            ExprKind::FieldAccess { object, field } => {
+                if field == "length" {
+                    let (base, _) = self.resolve_array(object)?;
+                    return Ok(self
+                        .builder
+                        .ins()
+                        .load(clif_types::I64, MemFlags::trusted(), base, 0));
+                }
+                Err(compile_err("unknown field access"))
+            }
+            ExprKind::ArrayAccess { array, index } => {
+                let (base, storage) = self.resolve_array(array)?;
+                let idx = self.compile_expr(index)?;
+                let len = self
+                    .builder
+                    .ins()
+                    .load(clif_types::I64, MemFlags::trusted(), base, 0);
+                self.bounds_check(idx, len)?;
+                let offset = self
+                    .builder
+                    .ins()
+                    .imul_imm(idx, i64::from(storage.elem_size));
+                let addr = self.builder.ins().iadd_imm(
+                    base,
+                    i64::from(ARRAY_HEADER_BYTES),
+                );
+                let addr = self.builder.ins().iadd(addr, offset);
+                Ok(self
+                    .builder
+                    .ins()
+                    .load(storage.elem_clif, MemFlags::trusted(), addr, 0))
+            }
+            ExprKind::ArrayInit { .. } => {
+                Err(compile_err("array init only in let initializer"))
+            }
+            ExprKind::Cast { .. } => Err(compile_err("casts not supported")),
+        }
+    }
+
+    fn emit_println(
+        &mut self,
+        object: &Expr,
+        args: &[Expr],
+    ) -> Result<cranelift_codegen::ir::Value> {
+        if !is_system_out(object) {
+            return Err(compile_err("only System.out.println"));
+        }
+        if args.len() != 1 {
+            return Err(compile_err("println argc"));
+        }
+        match &args[0].kind {
+            ExprKind::Literal(Literal::String(msg)) => {
+                self.emit_puts(msg)?;
+            }
+            _ => {
+                let val = self.compile_expr(&args[0])?;
+                self.emit_printf_int(val)?;
+            }
+        }
+        Ok(self.builder.ins().iconst(clif_types::I8, 0))
+    }
+
+    fn emit_puts(&mut self, message: &str) -> Result<()> {
+        let ptr_ty = self.module.target_config().pointer_type();
+        let mut puts_sig = self.module.make_signature();
+        puts_sig.params.push(AbiParam::new(ptr_ty));
+        puts_sig.returns.push(AbiParam::new(clif_types::I32));
+        let puts_id = self
+            .module
+            .declare_function("puts", Linkage::Import, &puts_sig)
+            .map_err(|e| compile_err(e.to_string()))?;
+
+        let data_name = format!("println_str_{}", *self.symbol_id);
+        let data_id = self
+            .module
+            .declare_data(&data_name, Linkage::Local, false, false)
+            .map_err(|e| compile_err(e.to_string()))?;
+
+        let mut body = message.to_string();
+        body.push('\n');
+        body.push('\0');
+        let mut data_desc = cranelift_module::DataDescription::new();
+        data_desc.define(body.into_bytes().into_boxed_slice());
+        self.module
+            .define_data(data_id, &data_desc)
+            .map_err(|e| compile_err(e.to_string()))?;
+
+        let global = self
+            .module
+            .declare_data_in_func(data_id, &mut self.builder.func);
+        let ptr = self.builder.ins().global_value(ptr_ty, global);
+        let puts_ref = self
+            .module
+            .declare_func_in_func(puts_id, &mut self.builder.func);
+        self.builder.ins().call(puts_ref, &[ptr]);
+        *self.symbol_id += 1;
+        Ok(())
+    }
+
+    fn emit_printf_int(&mut self, value: cranelift_codegen::ir::Value) -> Result<()> {
+        let ptr_ty = self.module.target_config().pointer_type();
+        let mut sig = self.module.make_signature();
+        sig.params.push(AbiParam::new(ptr_ty));
+        sig.params.push(AbiParam::new(clif_types::I64));
+        sig.returns.push(AbiParam::new(clif_types::I32));
+        let printf_id = self
+            .module
+            .declare_function("printf", Linkage::Import, &sig)
+            .map_err(|e| compile_err(e.to_string()))?;
+
+        let data_name = format!("printf_fmt_{}", *self.symbol_id);
+        let data_id = self
+            .module
+            .declare_data(&data_name, Linkage::Local, false, false)
+            .map_err(|e| compile_err(e.to_string()))?;
+        let mut data_desc = cranelift_module::DataDescription::new();
+        data_desc.define(b"%d\n\0".to_vec().into_boxed_slice());
+        self.module
+            .define_data(data_id, &data_desc)
+            .map_err(|e| compile_err(e.to_string()))?;
+
+        let global = self
+            .module
+            .declare_data_in_func(data_id, &mut self.builder.func);
+        let fmt = self.builder.ins().global_value(ptr_ty, global);
+        let printf_ref = self
+            .module
+            .declare_func_in_func(printf_id, &mut self.builder.func);
+        self.builder.ins().call(printf_ref, &[fmt, value]);
+        *self.symbol_id += 1;
+        Ok(())
+    }
+
+    fn resolve_array(&mut self, array: &Expr) -> Result<(cranelift_codegen::ir::Value, ArrayStorage)> {
+        match &array.kind {
+            ExprKind::Variable(name) => {
+                let slot = self.locals.get(name).ok_or_else(|| {
+                    compile_err(format!("unknown array {name}"))
+                })?;
+                let LocalSlot::Array(storage) = slot else {
+                    return Err(compile_err("not an array"));
+                };
+                let base = self.builder.use_var(storage.ptr);
+                Ok((
+                    base,
+                    ArrayStorage {
+                        ptr: storage.ptr,
+                        elem_clif: storage.elem_clif,
+                        elem_size: storage.elem_size,
+                    },
+                ))
+            }
+            _ => Err(compile_err("array expression must be variable")),
+        }
+    }
+
+    fn bounds_check(
+        &mut self,
+        index: cranelift_codegen::ir::Value,
+        len: cranelift_codegen::ir::Value,
+    ) -> Result<()> {
+        let zero = self.builder.ins().iconst(clif_types::I64, 0);
+        let ge_zero = self
+            .builder
+            .ins()
+            .icmp(IntCC::SignedGreaterThanOrEqual, index, zero);
+        let lt_len = self
+            .builder
+            .ins()
+            .icmp(IntCC::SignedLessThan, index, len);
+        let ok_i8 = self.builder.ins().band(ge_zero, lt_len);
+        let ok_i1 = self.as_i1(ok_i8);
+        let trap_block = self.builder.create_block();
+        let ok_block = self.builder.create_block();
+        self.builder.ins().brif(ok_i1, ok_block, &[], trap_block, &[]);
+        self.builder.switch_to_block(trap_block);
+        self.builder
+            .ins()
+            .trap(cranelift_codegen::ir::TrapCode::INTEGER_OVERFLOW);
+        self.builder.switch_to_block(ok_block);
+        Ok(())
+    }
+
+    fn alloc_array_storage(
+        &mut self,
+        elem_ty: &Type,
+        len: usize,
+    ) -> Result<(
+        cranelift_codegen::ir::StackSlot,
+        cranelift_codegen::ir::Type,
+        u32,
+    )> {
+        let elem_clif = type_to_clif(elem_ty);
+        let elem_size = clif_type_size(elem_clif);
+        let size = ARRAY_HEADER_BYTES as u32 + elem_size * len as u32;
+        let slot = self.builder.create_sized_stack_slot(StackSlotData::new(
+            StackSlotKind::ExplicitSlot,
+            size,
+            3,
+        ));
+        Ok((slot, elem_clif, elem_size))
+    }
+
+    fn bool_cmp(
+        &mut self,
+        cc: IntCC,
+        l: cranelift_codegen::ir::Value,
+        r: cranelift_codegen::ir::Value,
+    ) -> cranelift_codegen::ir::Value {
+        self.builder.ins().icmp(cc, l, r)
+    }
+
+    fn as_i1(&mut self, value: cranelift_codegen::ir::Value) -> cranelift_codegen::ir::Value {
+        let ty = self.builder.func.dfg.value_type(value);
+        if ty == clif_types::I8 {
+            value
+        } else {
+            let zero = self.builder.ins().iconst(ty, 0);
+            self.builder.ins().icmp(IntCC::NotEqual, value, zero)
+        }
+    }
+}
+
+fn bind_array_param(
+    builder: &mut FunctionBuilder,
+    locals: &mut HashMap<String, LocalSlot>,
+    name: &str,
+    ptr: cranelift_codegen::ir::Value,
+    elem: &Type,
+    next_var: &mut u32,
+) -> Result<()> {
+    let ptr_ty = cranelift_codegen::ir::types::I64;
+    let ptr_var = Variable::from_u32(*next_var);
+    *next_var += 1;
+    builder.declare_var(ptr_var, ptr_ty);
+    builder.def_var(ptr_var, ptr);
+    let elem_ty = array_element_type(elem);
+    let elem_clif = type_to_clif(&elem_ty);
+    let elem_size = clif_type_size(elem_clif);
+    locals.insert(
+        name.to_string(),
+        LocalSlot::Array(ArrayStorage {
+            ptr: ptr_var,
+            elem_clif,
+            elem_size,
+        }),
+    );
+    Ok(())
+}
+
+fn bind_local(
+    builder: &mut FunctionBuilder,
+    locals: &mut HashMap<String, LocalSlot>,
+    name: &str,
+    ty: &Type,
+    value: cranelift_codegen::ir::Value,
+    next_var: &mut u32,
+) -> Result<()> {
+    let clif_ty = type_to_clif(ty);
+    let var = Variable::from_u32(*next_var);
+    *next_var += 1;
+    builder.declare_var(var, clif_ty);
+    builder.def_var(var, value);
+    locals.insert(name.to_string(), LocalSlot::Scalar(var));
+    Ok(())
+}
+
+fn array_element_type(ty: &Type) -> Type {
+    match ty {
+        Type::Array(inner) => *inner.clone(),
+        other => other.clone(),
+    }
+}
+
+fn type_to_clif(ty: &Type) -> cranelift_codegen::ir::Type {
+    match ty {
+        Type::Primitive(PrimitiveType::Int) | Type::Primitive(PrimitiveType::Long) => clif_types::I64,
+        Type::Primitive(PrimitiveType::Byte)
+        | Type::Primitive(PrimitiveType::Short)
+        | Type::Primitive(PrimitiveType::Boolean)
+        | Type::Primitive(PrimitiveType::Char) => clif_types::I8,
+        Type::Primitive(PrimitiveType::Float) => clif_types::F32,
+        Type::Primitive(PrimitiveType::Double) => clif_types::F64,
+        Type::String | Type::Array(_) | Type::Class(_) => clif_types::I64,
+        Type::Void => clif_types::I32,
+        _ => clif_types::I64,
+    }
+}
+
+fn clif_type_size(ty: cranelift_codegen::ir::Type) -> u32 {
+    match ty {
+        clif_types::I8 => 1,
+        clif_types::I32 => 4,
+        clif_types::I64 | clif_types::F64 => 8,
+        clif_types::F32 => 4,
+        _ => 8,
+    }
+}
+
+fn is_system_out(expr: &Expr) -> bool {
+    let ExprKind::FieldAccess { object, field } = &expr.kind else {
+        return false;
+    };
+    if field != "out" {
+        return false;
+    }
+    let ExprKind::Variable(system) = &object.kind else {
+        return false;
+    };
+    system == "System"
+}

@@ -56,18 +56,21 @@
 
 ---
 
-## Bootstrap subset (toolchain v0.1 today)
+## Bootstrap subset (Phase 1a — done)
 
-The compiler pipeline currently implements a minimal path to native code while the Phase 1 language above is expanded crate by crate.
+Minimal Hello World path: one class, `main`, single `System.out.println("…")`. Still uses the fast IR → `puts` pipeline when `main` is exactly that shape.
 
-**Compiles today:**
+## Phase 1b subset (toolchain today)
 
-- One `public class` per file, file name matches class name
-- `public static void main(String[] args)` entry
-- `System.out.println` with a single string literal argument
-- UTF-8 source on disk
+**Compiles via AST → Cranelift** ([`examples/phase1-demo/Phase1Demo.java`](../examples/phase1-demo/Phase1Demo.java)):
 
-**Not wired in the toolchain yet** (listed in the Phase 1 target above): primitives in expressions, control flow, arrays, annotations, full method bodies, arena/runtime integration in codegen.
+- One `public class` per file; `@JZeroService`, `@ZeroCopy`, `@ArenaScope` on classes/methods (metadata only)
+- Primitives, `if` / `while` / `for`, `break` / `continue`, Java-style locals (`int x = …`)
+- Fixed `new int[] { … }` arrays with bounds checks and `.length`
+- Static methods on the same class (no overloading); `System.out.println` (string literal or `int`)
+- Rejects `null` literals at type check
+
+**Still Phase 2+** (per PDF §5.1–5.2): zero-copy views in codegen, arenas, inheritance layout, instance methods, strings beyond println, `Result`/`Option` types, green threads.
 
 JSP extraction is a separate tool (`jzero-jsp`); see [docs/migration-guide/README.md](docs/migration-guide/README.md).
 

@@ -135,14 +135,7 @@ welcome.jsp          →  WelcomeService.java (extracted logic)
 
 **4. Example JSP** (demo only—not compiled as JSP):
 
-```jsp
-<%-- examples/jsp-migration-demo/welcome.jsp --%>
-<h1>Welcome</h1>
-<%
-  String user = request.getParameter("user");
-  out.println("Hello, " + user);
-%>
-```
+See [`examples/jsp-migration-demo/welcome.jsp`](examples/jsp-migration-demo/welcome.jsp) for a **tightly coupled** legacy page (includes, taglib, scriptlets + EL, session beans). The migrator extracts scriptlets into plain Java for `jzero-aot compile`; markup stays out of the binary.
 
 Manual step today: move the scriptlet body into a `public class` method in the JZero subset, then `compile`.
 
@@ -190,7 +183,7 @@ jzero-aot compile src/main/java/com/example/OrderController.java -o order-svc
 
 **4. Kafka / high-throughput consumers**
 
-Planned pattern: `@ZeroCopy` listeners over direct buffers ([`examples/kafka-consumer/README.md`](examples/kafka-consumer/README.md)). Not compilable yet; tracks Phase 5 runtime work.
+Planned pattern: `@ZeroCopy` listeners over direct buffers — see the [KRaft Kafka ingest demo](examples/kafka-consumer/README.md) (`IngestHotPath.java` compiles with `jzero-aot` today; Rust host + transactions track Phase 5 linking).
 
 **5. Practical order for a Spring monolith**
 
@@ -223,8 +216,8 @@ Anything else may **parse** in the frontend but will fail **type-check** or **co
 |------|-------------|
 | [`crates/`](crates/) | Compiler crates (`jzero-aot-*` on crates.io) |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal AOT sample |
-| [`examples/jsp-migration-demo/`](examples/jsp-migration-demo/) | JSP scan demo |
-| [`examples/kafka-consumer/`](examples/kafka-consumer/) | Future zero-copy consumer sketch |
+| [`examples/jsp-migration-demo/`](examples/jsp-migration-demo/) | Legacy JSP coupling + `jzero jsp --scan` metrics |
+| [`examples/kafka-consumer/`](examples/kafka-consumer/) | KRaft Kafka ingest demo (transactions, fixed layout, AOT scoring) |
 | [`docs/`](docs/) | Setup, migration, publishing |
 | [`scripts/`](scripts/) | Workspace init, crates.io publish helpers |
 

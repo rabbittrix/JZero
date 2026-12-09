@@ -14,6 +14,14 @@ path = "integration/hello_world.rs"
 name = "lexer"
 path = "unit/lexer.rs"
 
+[[test]]
+name = "phase1_demo"
+path = "integration/phase1_demo.rs"
+
+[[test]]
+name = "kafka_ingest_hotpath"
+path = "integration/kafka_ingest_hotpath.rs"
+
 [dev-dependencies]
 jzero-codegen.workspace = true
 jzero-ir.workspace = true

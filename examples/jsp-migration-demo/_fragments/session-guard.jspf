@@ -1,0 +1,11 @@
+<%--
+  Static include (translation unit merge): shares page-scope with welcome.jsp.
+  JZero extracts this into WelcomeService.guardSession(...) — not left inline in HTML.
+--%>
+<%
+  if (session == null || !session.isNew() && session.getAttribute("csrf") == null) {
+    session.setAttribute("csrf", java.util.UUID.randomUUID().toString());
+  }
+  String csrf = (String) session.getAttribute("csrf");
+  request.setAttribute("csrfToken", csrf);
+%>

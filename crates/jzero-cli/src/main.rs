@@ -1,8 +1,9 @@
 use anyhow::{Context, Result};
 use ariadne::{Color, Label, Report, ReportKind, Source};
 use clap::{Parser, Subcommand};
-use jzero_codegen::compile_and_link;
+use jzero_codegen::{compile_and_link, compile_program_and_link};
 use jzero_ir::lower;
+use jzero_types::main_println_literal;
 use jzero_jsp_migrator::{extract_business_logic, report_to_json, scan_jsp_directory};
 use jzero_lexer::lex;
 use jzero_optimizer::OptPipeline;
@@ -96,25 +97,53 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
         .map(|c| c.name.as_str())
         .unwrap_or("<unknown>");
     tracing::debug!(class = %class_name, "parsed program");
-    let typed = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
-    let ir = lower(typed).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let checked = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+
+    let use_ir_bootstrap = main_println_literal(&checked.program).is_some()
+        && checked.program.classes.first().is_some_and(|c| {
+            c.methods
+                .iter()
+                .find(|m| m.name == "main")
+                .is_some_and(|m| m.body.stmts.len() == 1)
+        });
 
     if let Some(obj) = object {
-        let ir = OptPipeline::phase1().run(ir);
-        jzero_codegen::compile_to_object(
-            &ir,
-            obj,
-            &jzero_codegen::CodegenOptions::default(),
-        )
-        .context("codegen object")?;
+        if use_ir_bootstrap {
+            let ir = lower(checked.clone()).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+            let ir = OptPipeline::phase1().run(ir);
+            jzero_codegen::compile_to_object(
+                &ir,
+                obj,
+                &jzero_codegen::CodegenOptions::default(),
+            )
+            .context("codegen object")?;
+        } else {
+            let suffix = if cfg!(windows) { ".obj" } else { ".o" };
+            let tmp = tempfile::Builder::new()
+                .suffix(suffix)
+                .tempfile_in(obj.parent().unwrap_or(Path::new(".")))?;
+            jzero_codegen::CodeGenerator::new()?
+                .compile_program(&checked.program, tmp.path())
+                .context("codegen object")?;
+            std::fs::copy(tmp.path(), obj).context("copy object")?;
+        }
         eprintln!(
             "compiled {} -> {} ({:.2?})",
             path.display(),
             obj.display(),
             start.elapsed()
         );
-    } else {
+    } else if use_ir_bootstrap {
+        let ir = lower(checked).map_err(|e| anyhow::anyhow!(e.to_string()))?;
         compile_and_link(&ir, output).context("codegen and link")?;
+        eprintln!(
+            "compiled {} -> {} ({:.2?})",
+            path.display(),
+            output.display(),
+            start.elapsed()
+        );
+    } else {
+        compile_program_and_link(&checked.program, output).context("codegen and link")?;
         eprintln!(
             "compiled {} -> {} ({:.2?})",
             path.display(),
@@ -132,8 +161,14 @@ fn check_file(path: &Path) -> Result<()> {
         print_parse_error(&file_id, &source, &e);
         anyhow::anyhow!("parse failed")
     })?;
-    let typed = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
-    println!("OK: {}", typed.println_message);
+    let checked = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let class = checked
+        .program
+        .classes
+        .first()
+        .map(|c| c.name.as_str())
+        .unwrap_or("<unknown>");
+    println!("OK: {class}");
     Ok(())
 }
 

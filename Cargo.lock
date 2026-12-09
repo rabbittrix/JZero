@@ -998,6 +998,7 @@ dependencies = [
  "cranelift-native",
  "cranelift-object",
  "criterion",
+ "hashbrown 0.15.5",
  "jzero-aot-ast",
  "jzero-aot-ir",
  "jzero-aot-optimizer",

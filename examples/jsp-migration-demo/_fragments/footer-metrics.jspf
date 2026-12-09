@@ -1,0 +1,6 @@
+<footer>
+  <small>
+    csrf=${csrfToken} —
+    rendered for <%= user.getName() %> at <%= new java.util.Date() %>
+  </small>
+</footer>

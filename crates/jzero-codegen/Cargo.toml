@@ -29,6 +29,7 @@ target-lexicon = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 tempfile = { workspace = true }
+hashbrown = { workspace = true }
 
 [dev-dependencies]
 jzero-parser = { workspace = true }
