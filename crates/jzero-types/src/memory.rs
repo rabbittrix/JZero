@@ -74,10 +74,7 @@ fn method_plan(function: &Function) -> MethodMemory {
     }
 }
 
-fn has_ann(
-    anns: &[jzero_ast::Annotation],
-    name: &str,
-) -> bool {
+fn has_ann(anns: &[jzero_ast::Annotation], name: &str) -> bool {
     anns.iter().any(|a| a.name == name)
 }
 

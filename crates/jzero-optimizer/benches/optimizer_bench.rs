@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use jzero_ir::{BasicBlock, Function, Inst, Module, Terminator};
 use jzero_optimizer::OptPipeline;
 

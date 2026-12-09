@@ -1,7 +1,7 @@
-use jzero_codegen::{CodegenOptions, CodeGenerator, compile_program_and_link};
+use jzero_codegen::{CodeGenerator, CodegenOptions, compile_program_and_link};
 use jzero_parser::parse_source;
-use jzero_runtime::{backend_name, RequestLine};
-use jzero_types::{type_check, type_check_with_options, TypeCheckOptions};
+use jzero_runtime::{RequestLine, backend_name};
+use jzero_types::{TypeCheckOptions, type_check, type_check_with_options};
 use std::path::PathBuf;
 
 const MAGIC: i32 = 0x4A5A3031;

@@ -5,7 +5,7 @@ mod backend;
 mod diagnostics;
 mod features;
 
-pub use analysis::{check_source, parse_program, AnalysisError};
+pub use analysis::{AnalysisError, check_source, parse_program};
 pub use backend::JzeroLanguageServer;
 pub use backend::LspError;
 pub use diagnostics::diagnostics_for_source;

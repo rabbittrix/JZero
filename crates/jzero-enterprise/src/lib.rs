@@ -4,6 +4,8 @@ mod audit;
 mod manifest;
 mod sbom;
 
-pub use audit::{append_audit_event, AuditEvent, AuditKind};
-pub use manifest::{build_enterprise_manifest, EnterpriseManifest, EnterprisePolicy, ObservabilityHints};
-pub use sbom::{build_compile_sbom, CompileSbom, SbomComponent};
+pub use audit::{AuditEvent, AuditKind, append_audit_event};
+pub use manifest::{
+    EnterpriseManifest, EnterprisePolicy, ObservabilityHints, build_enterprise_manifest,
+};
+pub use sbom::{CompileSbom, SbomComponent, build_compile_sbom};

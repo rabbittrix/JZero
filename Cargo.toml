@@ -22,7 +22,7 @@ exclude = ["examples/kafka-consumer/host", "examples/http-demo/host"]
 default-members = ["crates/jzero-cli"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.85"
 authors = ["Roberto de Souza <rabbittrix@hotmail.com>"]
@@ -36,20 +36,20 @@ categories = ["compilers", "development-tools"]
 
 [workspace.dependencies]
 # === Internal Crates (path + version required for crates.io publish) ===
-jzero-lexer = { path = "crates/jzero-lexer", version = "0.1.0", package = "jzero-aot-lexer" }
-jzero-parser = { path = "crates/jzero-parser", version = "0.1.0", package = "jzero-aot-parser" }
-jzero-ast = { path = "crates/jzero-ast", version = "0.1.0", package = "jzero-aot-ast" }
-jzero-types = { path = "crates/jzero-types", version = "0.1.0", package = "jzero-aot-types" }
-jzero-ir = { path = "crates/jzero-ir", version = "0.1.0", package = "jzero-aot-ir" }
-jzero-optimizer = { path = "crates/jzero-optimizer", version = "0.1.0", package = "jzero-aot-optimizer" }
-jzero-codegen = { path = "crates/jzero-codegen", version = "0.1.0", package = "jzero-aot-codegen" }
-jzero-runtime = { path = "crates/jzero-runtime", version = "0.1.0", package = "jzero-aot-runtime" }
-jzero-arena = { path = "crates/jzero-arena", version = "0.1.0", package = "jzero-aot-arena" }
-jzero-scheduler = { path = "crates/jzero-scheduler", version = "0.1.0", package = "jzero-aot-scheduler" }
-jzero-lsp = { path = "crates/jzero-lsp", version = "0.1.0", package = "jzero-aot-lsp" }
-jzero-jsp-migrator = { path = "crates/jzero-jsp-migrator", version = "0.1.0", package = "jzero-aot-jsp-migrator" }
-jzero-verify = { path = "crates/jzero-verify", version = "0.1.0", package = "jzero-aot-verify" }
-jzero-enterprise = { path = "crates/jzero-enterprise", version = "0.1.0", package = "jzero-aot-enterprise" }
+jzero-lexer = { path = "crates/jzero-lexer", version = "0.2.0", package = "jzero-aot-lexer" }
+jzero-parser = { path = "crates/jzero-parser", version = "0.2.0", package = "jzero-aot-parser" }
+jzero-ast = { path = "crates/jzero-ast", version = "0.2.0", package = "jzero-aot-ast" }
+jzero-types = { path = "crates/jzero-types", version = "0.2.0", package = "jzero-aot-types" }
+jzero-ir = { path = "crates/jzero-ir", version = "0.2.0", package = "jzero-aot-ir" }
+jzero-optimizer = { path = "crates/jzero-optimizer", version = "0.2.0", package = "jzero-aot-optimizer" }
+jzero-codegen = { path = "crates/jzero-codegen", version = "0.2.0", package = "jzero-aot-codegen" }
+jzero-runtime = { path = "crates/jzero-runtime", version = "0.2.0", package = "jzero-aot-runtime" }
+jzero-arena = { path = "crates/jzero-arena", version = "0.2.0", package = "jzero-aot-arena" }
+jzero-scheduler = { path = "crates/jzero-scheduler", version = "0.2.0", package = "jzero-aot-scheduler" }
+jzero-lsp = { path = "crates/jzero-lsp", version = "0.2.0", package = "jzero-aot-lsp" }
+jzero-jsp-migrator = { path = "crates/jzero-jsp-migrator", version = "0.2.0", package = "jzero-aot-jsp-migrator" }
+jzero-verify = { path = "crates/jzero-verify", version = "0.2.0", package = "jzero-aot-verify" }
+jzero-enterprise = { path = "crates/jzero-enterprise", version = "0.2.0", package = "jzero-aot-enterprise" }
 
 # === Parsing & Lexing ===
 chumsky = "0.10"

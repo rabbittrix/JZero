@@ -1,19 +1,19 @@
 //! AST → Cranelift emission for Phase 1b.
 
 use crate::simd;
-use crate::{build_isa, compile_err, CodegenError, CodegenOptions, Result};
-use cranelift_codegen::isa::OwnedTargetIsa;
+use crate::{CodegenError, CodegenOptions, Result, build_isa, compile_err};
+use cranelift_codegen::ir::Block as ClifBlock;
 use cranelift_codegen::ir::condcodes::IntCC;
 use cranelift_codegen::ir::types as clif_types;
 use cranelift_codegen::ir::{
     AbiParam, Function, InstBuilder, MemFlags, StackSlotData, StackSlotKind, UserFuncName,
 };
-use cranelift_codegen::ir::Block as ClifBlock;
+use cranelift_codegen::isa::OwnedTargetIsa;
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext, Variable};
 use cranelift_module::{Linkage, Module};
 use cranelift_object::{ObjectBuilder, ObjectModule};
 use hashbrown::HashMap;
-use jzero_arena::{ARRAY_HEADER_BYTES, ARENA_SCOPE_BYTES};
+use jzero_arena::{ARENA_SCOPE_BYTES, ARRAY_HEADER_BYTES};
 use jzero_ast::{
     BinOp, Block as AstBlock, Expr, ExprKind, Function as AstFunction, Literal, PrimitiveType,
     Program, Stmt, StmtKind, Type, UnOp,
@@ -72,7 +72,7 @@ pub fn compile_program_ast(
         "jzero_program",
         cranelift_module::default_libcall_names(),
     )
-        .map_err(|e| compile_err(e.to_string()))?;
+    .map_err(|e| compile_err(e.to_string()))?;
     let mut module = ObjectModule::new(builder);
 
     let class_name = program.classes.first().map(|c| c.name.as_str());
@@ -137,9 +137,8 @@ struct AstEmitter;
 
 impl AstEmitter {
     fn link_name(&self, class_name: Option<&str>, function: &AstFunction) -> String {
-        let is_c_main = function.name == "main"
-            && function.is_static
-            && function.return_type == Type::Void;
+        let is_c_main =
+            function.name == "main" && function.is_static && function.return_type == Type::Void;
         if is_c_main {
             return "main".to_string();
         }
@@ -165,7 +164,8 @@ impl AstEmitter {
                     .push(AbiParam::new(type_to_clif(&param.type_ann)));
             }
             if function.return_type != Type::Void {
-                sig.returns.push(AbiParam::new(type_to_clif(&function.return_type)));
+                sig.returns
+                    .push(AbiParam::new(type_to_clif(&function.return_type)));
             }
         }
         module
@@ -173,6 +173,7 @@ impl AstEmitter {
             .map_err(|e| compile_err(e.to_string()))
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn define_function(
         &self,
         module: &mut ObjectModule,
@@ -187,9 +188,10 @@ impl AstEmitter {
         let link = self.link_name(class_name, function);
         let method_mem = memory.methods.get(&link);
         let arena_scoped = method_mem.is_some_and(|m| m.arena_scoped);
-        let func_id = func_ids.get(&link).copied().ok_or_else(|| {
-            compile_err(format!("missing func id for {link}"))
-        })?;
+        let func_id = func_ids
+            .get(&link)
+            .copied()
+            .ok_or_else(|| compile_err(format!("missing func id for {link}")))?;
 
         let is_c_main = link == "main";
         let mut sig = module.make_signature();
@@ -201,15 +203,14 @@ impl AstEmitter {
                     .push(AbiParam::new(type_to_clif(&param.type_ann)));
             }
             if function.return_type != Type::Void {
-                sig.returns.push(AbiParam::new(type_to_clif(&function.return_type)));
+                sig.returns
+                    .push(AbiParam::new(type_to_clif(&function.return_type)));
             }
         }
 
         let mut ctx = cranelift_codegen::Context::new();
-        ctx.func = Function::with_name_signature(
-            UserFuncName::user(0, func_id.as_u32()),
-            sig.clone(),
-        );
+        ctx.func =
+            Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig.clone());
 
         let mut func_ctx = FunctionBuilderContext::new();
         let mut builder = FunctionBuilder::new(&mut ctx.func, &mut func_ctx);
@@ -256,14 +257,11 @@ impl AstEmitter {
             let start = builder
                 .ins()
                 .iconst(clif_types::I64, i64::from(ARRAY_HEADER_I32));
-            builder
-                .ins()
-                .store(MemFlags::trusted(), start, base, 0);
+            builder.ins().store(MemFlags::trusted(), start, base, 0);
             arena_base = Some(base);
         }
 
-        let enable_simd =
-            options.simd && simd::target_supports_i32x4_simd(&options.triple);
+        let enable_simd = options.simd && simd::target_supports_i32x4_simd(&options.triple);
         let mut emit = Emit {
             builder,
             module,
@@ -344,9 +342,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                     let base = if let Some(arena_base) = self.arena_base {
                         self.bump_alloc_array_dyn(arena_base, elem_size, len_v)?
                     } else {
-                        return Err(compile_err(
-                            "new int[n] requires @ArenaScope in Phase 3",
-                        ));
+                        return Err(compile_err("new int[n] requires @ArenaScope in Phase 3"));
                     };
                     self.builder
                         .ins()
@@ -375,8 +371,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                     let base = if let Some(arena_base) = self.arena_base {
                         self.bump_alloc_array(arena_base, elem_size, elements.len())?
                     } else {
-                        let (slot, _, _) =
-                            self.alloc_array_storage(&elem_ty, elements.len())?;
+                        let (slot, _, _) = self.alloc_array_storage(&elem_ty, elements.len())?;
                         self.builder.ins().stack_addr(ptr_ty, slot, 0)
                     };
                     let len_v = self
@@ -424,8 +419,9 @@ impl<'a, 'b> Emit<'a, 'b> {
                             }),
                         );
                     } else {
-                        let ty =
-                            type_ann.clone().unwrap_or(Type::Primitive(PrimitiveType::Int));
+                        let ty = type_ann
+                            .clone()
+                            .unwrap_or(Type::Primitive(PrimitiveType::Int));
                         bind_local(
                             &mut self.builder,
                             &mut self.locals,
@@ -493,9 +489,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                 self.builder.switch_to_block(header);
                 let cond_val = self.compile_expr(condition)?;
                 let cond = self.as_i1(cond_val);
-                self.builder
-                    .ins()
-                    .brif(cond, body_block, &[], exit, &[]);
+                self.builder.ins().brif(cond, body_block, &[], exit, &[]);
                 self.loops.push(LoopLabels {
                     exit,
                     continue_target: header,
@@ -527,9 +521,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                 self.builder.switch_to_block(header);
                 let cond_val = self.compile_expr(condition)?;
                 let cond = self.as_i1(cond_val);
-                self.builder
-                    .ins()
-                    .brif(cond, body_block, &[], exit, &[]);
+                self.builder.ins().brif(cond, body_block, &[], exit, &[]);
 
                 self.loops.push(LoopLabels {
                     exit,
@@ -575,9 +567,10 @@ impl<'a, 'b> Emit<'a, 'b> {
     fn assign_target(&mut self, target: &Expr, value: cranelift_codegen::ir::Value) -> Result<()> {
         match &target.kind {
             ExprKind::Variable(name) => {
-                let slot = self.locals.get(name).ok_or_else(|| {
-                    compile_err(format!("unknown variable {name}"))
-                })?;
+                let slot = self
+                    .locals
+                    .get(name)
+                    .ok_or_else(|| compile_err(format!("unknown variable {name}")))?;
                 match slot {
                     LocalSlot::Scalar(var) => {
                         self.builder.def_var(*var, value);
@@ -599,10 +592,10 @@ impl<'a, 'b> Emit<'a, 'b> {
                     .builder
                     .ins()
                     .imul_imm(idx, i64::from(storage.elem_size));
-                let addr = self.builder.ins().iadd_imm(
-                    base,
-                    i64::from(ARRAY_HEADER_I32),
-                );
+                let addr = self
+                    .builder
+                    .ins()
+                    .iadd_imm(base, i64::from(ARRAY_HEADER_I32));
                 let addr = self.builder.ins().iadd(addr, offset);
                 let stored = self.narrow_for_array_store(value, storage.elem_clif);
                 self.builder
@@ -661,7 +654,11 @@ impl<'a, 'b> Emit<'a, 'b> {
                     }
                 })
             }
-            ExprKind::MethodCall { object, method, args } => {
+            ExprKind::MethodCall {
+                object,
+                method,
+                args,
+            } => {
                 if let Some(obj) = object.as_ref() {
                     if let ExprKind::Variable(class) = &obj.kind {
                         if class == "JZeroBuffers" {
@@ -676,9 +673,9 @@ impl<'a, 'b> Emit<'a, 'b> {
                     }
                     return Err(compile_err("only System.out.println supported"));
                 }
-                let class = self.class_name.ok_or_else(|| {
-                    compile_err("static call without class context")
-                })?;
+                let class = self
+                    .class_name
+                    .ok_or_else(|| compile_err("static call without class context"))?;
                 let link = format!("{class}_{method}");
                 let func_id = self
                     .func_ids
@@ -689,9 +686,7 @@ impl<'a, 'b> Emit<'a, 'b> {
                 for a in args {
                     arg_vals.push(self.compile_expr(a)?);
                 }
-                let ref_func = self
-                    .module
-                    .declare_func_in_func(func_id, &mut self.builder.func);
+                let ref_func = self.module.declare_func_in_func(func_id, self.builder.func);
                 let results = self.builder.ins().call(ref_func, &arg_vals);
                 let ret = self.builder.inst_results(results);
                 if ret.is_empty() {
@@ -703,10 +698,12 @@ impl<'a, 'b> Emit<'a, 'b> {
             ExprKind::FieldAccess { object, field } => {
                 if field == "length" {
                     let (base, _) = self.resolve_array(object)?;
-                    return Ok(self
-                        .builder
-                        .ins()
-                        .load(clif_types::I64, MemFlags::trusted(), base, 0));
+                    return Ok(self.builder.ins().load(
+                        clif_types::I64,
+                        MemFlags::trusted(),
+                        base,
+                        0,
+                    ));
                 }
                 Err(compile_err("unknown field access"))
             }
@@ -722,15 +719,15 @@ impl<'a, 'b> Emit<'a, 'b> {
                     .builder
                     .ins()
                     .imul_imm(idx, i64::from(storage.elem_size));
-                let addr = self.builder.ins().iadd_imm(
-                    base,
-                    i64::from(ARRAY_HEADER_I32),
-                );
-                let addr = self.builder.ins().iadd(addr, offset);
-                let loaded = self
+                let addr = self
                     .builder
                     .ins()
-                    .load(storage.elem_clif, MemFlags::trusted(), addr, 0);
+                    .iadd_imm(base, i64::from(ARRAY_HEADER_I32));
+                let addr = self.builder.ins().iadd(addr, offset);
+                let loaded =
+                    self.builder
+                        .ins()
+                        .load(storage.elem_clif, MemFlags::trusted(), addr, 0);
                 Ok(self.widen_array_element(loaded, storage.elem_clif))
             }
             ExprKind::ArrayInit { .. } | ExprKind::ArrayNew { .. } => {
@@ -788,13 +785,9 @@ impl<'a, 'b> Emit<'a, 'b> {
             .define_data(data_id, &data_desc)
             .map_err(|e| compile_err(e.to_string()))?;
 
-        let global = self
-            .module
-            .declare_data_in_func(data_id, &mut self.builder.func);
+        let global = self.module.declare_data_in_func(data_id, self.builder.func);
         let ptr = self.builder.ins().global_value(ptr_ty, global);
-        let puts_ref = self
-            .module
-            .declare_func_in_func(puts_id, &mut self.builder.func);
+        let puts_ref = self.module.declare_func_in_func(puts_id, self.builder.func);
         self.builder.ins().call(puts_ref, &[ptr]);
         *self.symbol_id += 1;
         Ok(())
@@ -822,24 +815,26 @@ impl<'a, 'b> Emit<'a, 'b> {
             .define_data(data_id, &data_desc)
             .map_err(|e| compile_err(e.to_string()))?;
 
-        let global = self
-            .module
-            .declare_data_in_func(data_id, &mut self.builder.func);
+        let global = self.module.declare_data_in_func(data_id, self.builder.func);
         let fmt = self.builder.ins().global_value(ptr_ty, global);
         let printf_ref = self
             .module
-            .declare_func_in_func(printf_id, &mut self.builder.func);
+            .declare_func_in_func(printf_id, self.builder.func);
         self.builder.ins().call(printf_ref, &[fmt, value]);
         *self.symbol_id += 1;
         Ok(())
     }
 
-    fn resolve_array(&mut self, array: &Expr) -> Result<(cranelift_codegen::ir::Value, ArrayStorage)> {
+    fn resolve_array(
+        &mut self,
+        array: &Expr,
+    ) -> Result<(cranelift_codegen::ir::Value, ArrayStorage)> {
         match &array.kind {
             ExprKind::Variable(name) => {
-                let slot = self.locals.get(name).ok_or_else(|| {
-                    compile_err(format!("unknown array {name}"))
-                })?;
+                let slot = self
+                    .locals
+                    .get(name)
+                    .ok_or_else(|| compile_err(format!("unknown array {name}")))?;
                 let LocalSlot::Array(storage) = slot else {
                     return Err(compile_err("not an array"));
                 };
@@ -867,15 +862,14 @@ impl<'a, 'b> Emit<'a, 'b> {
             .builder
             .ins()
             .icmp(IntCC::SignedGreaterThanOrEqual, index, zero);
-        let lt_len = self
-            .builder
-            .ins()
-            .icmp(IntCC::SignedLessThan, index, len);
+        let lt_len = self.builder.ins().icmp(IntCC::SignedLessThan, index, len);
         let ok_i8 = self.builder.ins().band(ge_zero, lt_len);
         let ok_i1 = self.as_i1(ok_i8);
         let trap_block = self.builder.create_block();
         let ok_block = self.builder.create_block();
-        self.builder.ins().brif(ok_i1, ok_block, &[], trap_block, &[]);
+        self.builder
+            .ins()
+            .brif(ok_i1, ok_block, &[], trap_block, &[]);
         self.builder.switch_to_block(trap_block);
         self.builder
             .ins()
@@ -947,7 +941,10 @@ impl<'a, 'b> Emit<'a, 'b> {
         self.builder
             .ins()
             .store(MemFlags::trusted(), word_len, arr_ptr, 0);
-        let dest = self.builder.ins().iadd_imm(arr_ptr, i64::from(ARRAY_HEADER_I32));
+        let dest = self
+            .builder
+            .ins()
+            .iadd_imm(arr_ptr, i64::from(ARRAY_HEADER_I32));
         self.copy_i32_words(dest, address, word_len)?;
         Ok(arr_ptr)
     }
@@ -973,9 +970,7 @@ impl<'a, 'b> Emit<'a, 'b> {
             .ins()
             .icmp(IntCC::UnsignedGreaterThanOrEqual, i, words);
         let done_i1 = self.as_i1(done);
-        self.builder
-            .ins()
-            .brif(done_i1, exit, &[], body, &[]);
+        self.builder.ins().brif(done_i1, exit, &[], body, &[]);
 
         self.builder.switch_to_block(body);
         let i_body = self.builder.use_var(idx);
@@ -989,9 +984,7 @@ impl<'a, 'b> Emit<'a, 'b> {
             .builder
             .ins()
             .load(clif_types::I32, MemFlags::trusted(), from, 0);
-        self.builder
-            .ins()
-            .store(MemFlags::trusted(), v, to, 0);
+        self.builder.ins().store(MemFlags::trusted(), v, to, 0);
         let next = self.builder.ins().iadd_imm(i_body, 1);
         self.builder.def_var(idx, next);
         self.builder.ins().jump(header, &[]);
@@ -1005,12 +998,10 @@ impl<'a, 'b> Emit<'a, 'b> {
         arena_base: cranelift_codegen::ir::Value,
         need: cranelift_codegen::ir::Value,
     ) -> Result<cranelift_codegen::ir::Value> {
-        let off = self.builder.ins().load(
-            clif_types::I64,
-            MemFlags::trusted(),
-            arena_base,
-            0,
-        );
+        let off = self
+            .builder
+            .ins()
+            .load(clif_types::I64, MemFlags::trusted(), arena_base, 0);
         let end = self.builder.ins().iadd(off, need);
         let cap = self
             .builder
@@ -1047,16 +1038,11 @@ impl<'a, 'b> Emit<'a, 'b> {
         let need = (ARRAY_HEADER_BYTES as u32)
             .checked_add(elem_size * len as u32)
             .ok_or_else(|| compile_err("array too large for arena"))?;
-        let off = self.builder.ins().load(
-            clif_types::I64,
-            MemFlags::trusted(),
-            arena_base,
-            0,
-        );
-        let need_v = self
+        let off = self
             .builder
             .ins()
-            .iconst(clif_types::I64, i64::from(need));
+            .load(clif_types::I64, MemFlags::trusted(), arena_base, 0);
+        let need_v = self.builder.ins().iconst(clif_types::I64, i64::from(need));
         let end = self.builder.ins().iadd(off, need_v);
         let cap = self
             .builder
@@ -1137,9 +1123,7 @@ impl<'a, 'b> Emit<'a, 'b> {
             .ins()
             .icmp(IntCC::UnsignedGreaterThanOrEqual, i, len);
         let done_i1 = self.as_i1(done);
-        self.builder
-            .ins()
-            .brif(done_i1, exit, &[], body, &[]);
+        self.builder.ins().brif(done_i1, exit, &[], body, &[]);
 
         self.builder.switch_to_block(body);
         let i_body = self.builder.use_var(idx);
@@ -1148,9 +1132,7 @@ impl<'a, 'b> Emit<'a, 'b> {
             .ins()
             .imul_imm(i_body, i64::from(clif_type_size(elem_clif)));
         let addr = self.builder.ins().iadd(data, off);
-        self.builder
-            .ins()
-            .store(MemFlags::trusted(), zero, addr, 0);
+        self.builder.ins().store(MemFlags::trusted(), zero, addr, 0);
         let next = self.builder.ins().iadd_imm(i_body, 1);
         self.builder.def_var(idx, next);
         self.builder.ins().jump(header, &[]);
@@ -1292,7 +1274,9 @@ fn array_elem_to_clif(ty: &Type) -> cranelift_codegen::ir::Type {
 
 fn type_to_clif(ty: &Type) -> cranelift_codegen::ir::Type {
     match ty {
-        Type::Primitive(PrimitiveType::Int) | Type::Primitive(PrimitiveType::Long) => clif_types::I64,
+        Type::Primitive(PrimitiveType::Int) | Type::Primitive(PrimitiveType::Long) => {
+            clif_types::I64
+        }
         Type::Primitive(PrimitiveType::Byte)
         | Type::Primitive(PrimitiveType::Short)
         | Type::Primitive(PrimitiveType::Boolean)

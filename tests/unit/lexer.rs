@@ -1,4 +1,4 @@
-use jzero_lexer::{lex, TokenKind};
+use jzero_lexer::{TokenKind, lex};
 
 #[test]
 fn keywords() {

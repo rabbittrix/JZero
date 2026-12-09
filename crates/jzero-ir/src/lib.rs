@@ -1,7 +1,7 @@
 //! SSA-style intermediate representation for the JZero compiler (Phase 1 subset).
 
 use jzero_ast::Program;
-use jzero_types::{main_println_literal, CheckedProgram};
+use jzero_types::{CheckedProgram, main_println_literal};
 use thiserror::Error;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,9 +52,7 @@ pub fn lower(typed: CheckedProgram) -> Result<Module, IrError> {
     let entry = BasicBlock {
         name: "entry".to_string(),
         insts: vec![Inst::Nop],
-        terminator: Terminator::PrintlnStr {
-            value: message,
-        },
+        terminator: Terminator::PrintlnStr { value: message },
     };
     Ok(Module {
         name: class,

@@ -3,7 +3,7 @@
 //! Converts token stream into AST.
 
 use jzero_ast::*;
-use jzero_lexer::{lex, LexerError, Token, TokenKind};
+use jzero_lexer::{LexerError, Token, TokenKind, lex};
 use thiserror::Error;
 
 #[derive(Error, Debug)]
@@ -335,7 +335,10 @@ impl Parser {
                 self.advance();
                 let value = self.parse_expression()?;
                 self.expect(&TokenKind::Semicolon)?;
-                StmtKind::Assignment { target: expr, value }
+                StmtKind::Assignment {
+                    target: expr,
+                    value,
+                }
             } else {
                 self.expect(&TokenKind::Semicolon)?;
                 StmtKind::Expr(expr)
@@ -493,7 +496,10 @@ impl Parser {
         let kind = if self.check(&TokenKind::Assign) {
             self.advance();
             let value = self.parse_expression()?;
-            StmtKind::Assignment { target: expr, value }
+            StmtKind::Assignment {
+                target: expr,
+                value,
+            }
         } else {
             StmtKind::Expr(expr)
         };
@@ -1102,7 +1108,7 @@ public class HelloWorld {
 
     #[test]
     fn parse_new_int_array_init() {
-        use jzero_lexer::{lex, TokenKind};
+        use jzero_lexer::{TokenKind, lex};
         let snippet = "new int[] { 1 }";
         let kinds: Vec<_> = lex(snippet)
             .unwrap()

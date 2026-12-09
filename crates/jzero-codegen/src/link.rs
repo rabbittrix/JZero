@@ -52,10 +52,10 @@ pub fn clang_link_extra_args(opts: &LinkOptions, output: &Path) -> Vec<String> {
         PgoMode::None => {}
         PgoMode::Instrument { raw_profile } => {
             let path = raw_profile.clone().unwrap_or_else(|| {
-                output
-                    .parent()
-                    .unwrap_or(Path::new("."))
-                    .join(format!("{}.profraw", output.file_stem().unwrap_or_default().to_string_lossy()))
+                output.parent().unwrap_or(Path::new(".")).join(format!(
+                    "{}.profraw",
+                    output.file_stem().unwrap_or_default().to_string_lossy()
+                ))
             });
             args.push(format!(
                 "-fprofile-instr-generate={}",
@@ -89,7 +89,9 @@ pub fn dylib_export_link_args(symbols: &[String]) -> Vec<String> {
         } else if cfg!(target_os = "macos") {
             args.push(format!("-Wl,-exported_symbol,_${sym}"));
         } else {
-            args.push(format!("-Wl,--export-dynamic,-Wl,--export-dynamic-symbol,{sym}"));
+            args.push(format!(
+                "-Wl,--export-dynamic,-Wl,--export-dynamic-symbol,{sym}"
+            ));
         }
     }
     args

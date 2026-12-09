@@ -35,7 +35,10 @@ pub fn write_response(
 }
 
 /// Accept one connection, read headers until blank line, invoke `handler`, then close.
-pub fn serve_one(listener: TcpListener, handler: impl Fn(&RequestLine) -> (u16, String, Vec<u8>)) -> std::io::Result<()> {
+pub fn serve_one(
+    listener: TcpListener,
+    handler: impl Fn(&RequestLine) -> (u16, String, Vec<u8>),
+) -> std::io::Result<()> {
     let (mut stream, _) = listener.accept()?;
     let mut buf = [0u8; 4096];
     let n = stream.read(&mut buf)?;
@@ -55,7 +58,10 @@ pub fn serve_one(listener: TcpListener, handler: impl Fn(&RequestLine) -> (u16, 
 }
 
 /// Bind `addr` and handle a single HTTP request (demo / smoke tests).
-pub fn listen_once(addr: &str, handler: impl Fn(&RequestLine) -> (u16, String, Vec<u8>)) -> std::io::Result<()> {
+pub fn listen_once(
+    addr: &str,
+    handler: impl Fn(&RequestLine) -> (u16, String, Vec<u8>),
+) -> std::io::Result<()> {
     let listener = TcpListener::bind(addr)?;
     serve_one(listener, handler)
 }

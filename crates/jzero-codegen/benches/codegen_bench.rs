@@ -1,5 +1,5 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use jzero_codegen::{compile_to_object, CodegenOptions};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use jzero_codegen::{CodegenOptions, compile_to_object};
 use jzero_ir::{BasicBlock, Function, Inst, Module, Terminator};
 use std::path::Path;
 
@@ -27,8 +27,12 @@ fn bench_compile_object(c: &mut Criterion) {
 
     c.bench_function("compile_to_object", |b| {
         b.iter(|| {
-            compile_to_object(black_box(&ir), black_box(Path::new(&object)), black_box(&opts))
-                .expect("codegen")
+            compile_to_object(
+                black_box(&ir),
+                black_box(Path::new(&object)),
+                black_box(&opts),
+            )
+            .expect("codegen")
         });
     });
 }

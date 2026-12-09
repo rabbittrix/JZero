@@ -14,16 +14,28 @@ The names `jzero-ast`, `jzero-lexer`, `jzero-parser`, and similar are already us
 .\scripts\sync-publish-assets.ps1
 ```
 
-## Dry run
+## Dry run (default)
 
 ```powershell
-.\scripts\publish-crates.ps1 -DryRun
+.\scripts\publish.ps1
+# or: .\scripts\publish-crates.ps1 -DryRun
 ```
 
-## Publish (dependency order)
+```bash
+./scripts/publish.sh              # dry-run
+./scripts/publish.sh --publish    # upload (see rate limits below)
+./scripts/publish.sh --publish --from jzero-aot-verify   # resume after 429
+```
+
+Asset sync on Linux/macOS uses [`scripts/sync-publish-assets.sh`](../scripts/sync-publish-assets.sh) (no PowerShell required).
+
+## Publish (dependency order, maintainer only)
+
+Run after the GitHub Release workflow for the matching tag is green.
 
 ```powershell
-.\scripts\publish-crates.ps1
+.\scripts\publish.ps1 -Publish
+# or: .\scripts\publish-crates.ps1
 ```
 
 Crates.io rate-limits new crate uploads. The script waits 15 seconds between crates; if you get HTTP 429, wait until the time shown in the error ([rate limits](https://crates.io/docs/rate-limits)), then resume from the first crate that is not on [crates.io](https://crates.io) yet:

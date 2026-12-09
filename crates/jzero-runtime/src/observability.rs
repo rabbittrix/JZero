@@ -57,17 +57,18 @@ pub struct MetricsSnapshot {
     pub counters: BTreeMap<String, u64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CompileTraceEvent {
     pub schema: String,
     pub phase: String,
-    pub duration_ms: f64,
+    /// Whole milliseconds (floats are not `Eq`, so traces use integers).
+    pub duration_ms: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub class: Option<String>,
 }
 
 impl CompileTraceEvent {
-    pub fn new(phase: impl Into<String>, duration_ms: f64) -> Self {
+    pub fn new(phase: impl Into<String>, duration_ms: u64) -> Self {
         Self {
             schema: "jzero/trace/1".into(),
             phase: phase.into(),

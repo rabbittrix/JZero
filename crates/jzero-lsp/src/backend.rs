@@ -76,7 +76,6 @@ impl LanguageServer for JzeroLanguageServer {
                 name: super::server_name().to_string(),
                 version: Some(env!("CARGO_PKG_VERSION").to_string()),
             }),
-            ..Default::default()
         })
     }
 
@@ -140,10 +139,7 @@ impl LanguageServer for JzeroLanguageServer {
         let Some(source) = self.source_at(&uri) else {
             return Ok(None);
         };
-        let line = source
-            .lines()
-            .nth(pos.line as usize)
-            .unwrap_or("");
+        let line = source.lines().nth(pos.line as usize).unwrap_or("");
         let items = completion_items(line, pos.character as usize);
         Ok(Some(CompletionResponse::Array(items)))
     }

@@ -1,5 +1,5 @@
 use clap::Parser;
-use jzero_jsp_migrator::{extract_business_logic, report_to_json, MigratorError};
+use jzero_jsp_migrator::{MigratorError, extract_business_logic, report_to_json};
 use std::fs;
 use std::path::PathBuf;
 

@@ -1,4 +1,4 @@
-use jzero_codegen::{compile_program_and_link_with, CodegenOptions};
+use jzero_codegen::{CodegenOptions, compile_program_and_link_with};
 use jzero_parser::parse_source;
 use jzero_types::type_check;
 use std::path::PathBuf;
@@ -18,7 +18,8 @@ fn compile_phase3_sum_bench() {
     #[cfg(not(windows))]
     let out = dir.path().join("phase3");
 
-    compile_program_and_link_with(&checked, &out, &CodegenOptions::phase3()).expect("compile and link");
+    compile_program_and_link_with(&checked, &out, &CodegenOptions::phase3())
+        .expect("compile and link");
 
     let output = Command::new(&out).output().expect("run");
     let stdout = String::from_utf8_lossy(&output.stdout);

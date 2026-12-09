@@ -51,7 +51,7 @@ fn method_detail(m: &jzero_ast::Function) -> String {
     let params: Vec<String> = m
         .params
         .iter()
-        .map(|p| format!("{}", type_ann_string(&p.type_ann)))
+        .map(|p| type_ann_string(&p.type_ann).to_string())
         .collect();
     format!(
         "{} {}({})",
@@ -95,9 +95,13 @@ pub fn hover_at(source: &str, offset: usize) -> Option<MarkupContent> {
     let key = word.trim_start_matches('@');
     let body = match key {
         "JZeroService" => "@JZeroService — marks a compilable JZero AOT service class.",
-        "ZeroCopy" => "@ZeroCopy — on `int[]` parameters: pass array header pointer through the ABI.",
+        "ZeroCopy" => {
+            "@ZeroCopy — on `int[]` parameters: pass array header pointer through the ABI."
+        }
         "ArenaScope" => "@ArenaScope — bump-allocate arrays in a 4 KiB stack slab for the call.",
-        "JZeroBuffers" => "Stub: `addressOfElements(int[])` / `bindFromAddress(long, int)` for wire payloads.",
+        "JZeroBuffers" => {
+            "Stub: `addressOfElements(int[])` / `bindFromAddress(long, int)` for wire payloads."
+        }
         "JZeroSimd" => "Stub: `vectorSum(int[])` — SIMD-accelerated reduction (Phase 3).",
         "int" | "void" | "public" | "static" | "class" | "return" | "if" | "else" | "while"
         | "for" | "break" | "continue" => return Some(markup(&format!("JZero keyword `{word}`"))),
@@ -209,9 +213,7 @@ pub fn completion_items(line: &str, character: usize) -> Vec<CompletionItem> {
             label: "main".into(),
             kind: Some(CompletionItemKind::SNIPPET),
             detail: Some("JZero entrypoint".into()),
-            insert_text: Some(
-                "public static void main(String[] args) {\n\t$0\n}".into(),
-            ),
+            insert_text: Some("public static void main(String[] args) {\n\t$0\n}".into()),
             insert_text_format: Some(InsertTextFormat::SNIPPET),
             ..CompletionItem::default()
         });

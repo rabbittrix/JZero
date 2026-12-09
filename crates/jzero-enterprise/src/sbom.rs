@@ -23,11 +23,7 @@ pub struct CompileSbom {
     pub content_digest_sha256: String,
 }
 
-pub fn build_compile_sbom(
-    source_path: &Path,
-    class_name: &str,
-    runtime_abi: u32,
-) -> CompileSbom {
+pub fn build_compile_sbom(source_path: &Path, class_name: &str, runtime_abi: u32) -> CompileSbom {
     let path_label = source_path.display().to_string();
     let primary = SbomComponent {
         name: class_name.to_string(),

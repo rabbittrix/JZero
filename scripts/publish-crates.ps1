@@ -1,4 +1,6 @@
-# Publish JZero workspace crates to crates.io in dependency order.
+# Low-level crates.io publish loop. Prefer:
+#   .\scripts\publish.ps1          # dry-run (default)
+#   .\scripts\publish.ps1 -Publish
 # Prereqs: cargo login <token>, and crate names must be available on your account.
 param(
     [switch]$DryRun,

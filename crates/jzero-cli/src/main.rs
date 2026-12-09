@@ -2,27 +2,26 @@ use anyhow::{Context, Result};
 use ariadne::{Color, Label, Report, ReportKind, Source};
 use clap::{Parser, Subcommand};
 use jzero_codegen::{
-    compile_and_link_with, compile_program_to_shared, exported_method_symbols,
-    link_shared_library_with, CodegenOptions, CodeGenerator, LinkOptions, LtoMode, OptLevel,
-    PgoMode,
+    CodeGenerator, CodegenOptions, LinkOptions, LtoMode, OptLevel, PgoMode, compile_and_link_with,
+    compile_program_to_shared, exported_method_symbols, link_shared_library_with,
 };
 use jzero_enterprise::{
-    append_audit_event, build_compile_sbom, build_enterprise_manifest, AuditEvent, AuditKind,
-    EnterprisePolicy,
+    AuditEvent, AuditKind, EnterprisePolicy, append_audit_event, build_compile_sbom,
+    build_enterprise_manifest,
 };
-use jzero_runtime::{CompileTraceEvent, GLOBAL_METRICS, RUNTIME_ABI};
-use jzero_verify::verify_checked_program;
 use jzero_ir::lower;
-use jzero_types::main_println_literal;
 use jzero_jsp_migrator::{
     extract_business_logic_at, report_to_json, scan_jsp_directory, scan_jsp_directory_json,
     write_extracted_java,
 };
 use jzero_lexer::lex;
 use jzero_optimizer::OptPipeline;
-use jzero_parser::parse_source;
 use jzero_parser::ParseError;
-use jzero_types::{type_check, type_check_with_options, TypeCheckOptions};
+use jzero_parser::parse_source;
+use jzero_runtime::{CompileTraceEvent, GLOBAL_METRICS, RUNTIME_ABI};
+use jzero_types::main_println_literal;
+use jzero_types::{TypeCheckOptions, type_check, type_check_with_options};
+use jzero_verify::verify_checked_program;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
@@ -204,13 +203,7 @@ fn main() -> Result<()> {
             library,
             debounce_ms,
             audit_log,
-        } => watch_shared_library(
-            &path,
-            &output,
-            library,
-            debounce_ms,
-            audit_log.as_deref(),
-        ),
+        } => watch_shared_library(&path, &output, library, debounce_ms, audit_log.as_deref()),
         Commands::Sbom { path, out } => sbom_file(&path, out.as_deref()),
         Commands::Metrics => {
             println!("{}", GLOBAL_METRICS.export_json());
@@ -238,9 +231,7 @@ fn link_options_from_cli(
     };
     let pgo = match (pgo_instrument, pgo_use) {
         (true, Some(_)) => anyhow::bail!("use only one of --pgo-instrument or --pgo-use"),
-        (true, None) => PgoMode::Instrument {
-            raw_profile: None,
-        },
+        (true, None) => PgoMode::Instrument { raw_profile: None },
         (false, Some(path)) => PgoMode::Use {
             profdata: path.to_path_buf(),
         },
@@ -249,6 +240,7 @@ fn link_options_from_cli(
     Ok(LinkOptions { lto: lto_mode, pgo })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn compile_file(
     path: &Path,
     output: &Path,
@@ -276,10 +268,10 @@ fn compile_file(
     codegen_opts.simd = simd;
     codegen_opts.link = link_options_from_cli(lto, pgo_instrument, pgo_use)?;
     let start = Instant::now();
-    let source = std::fs::read_to_string(path)
-        .with_context(|| format!("read {}", path.display()))?;
+    let source =
+        std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
     let file_id = path.display().to_string();
-  tracing::debug!(
+    tracing::debug!(
         tokens = lex(&source).map(|t| t.len()).unwrap_or(0),
         "lexed input"
     );
@@ -299,10 +291,14 @@ fn compile_file(
     let checked =
         type_check_with_options(program, check_opts).map_err(|e| anyhow::anyhow!(e.to_string()))?;
     if shared && !library {
-        anyhow::bail!("--shared requires --library (hot-reload dylibs export service symbols only)");
+        anyhow::bail!(
+            "--shared requires --library (hot-reload dylibs export service symbols only)"
+        );
     }
     if library && object.is_none() && !shared {
-        anyhow::bail!("--library requires --object or --shared (emit object for static host link, or --shared dylib)");
+        anyhow::bail!(
+            "--library requires --object or --shared (emit object for static host link, or --shared dylib)"
+        );
     }
 
     let verify_snapshot = if emit_verify && object.is_none() {
@@ -322,8 +318,11 @@ fn compile_file(
     let parse_done = Instant::now();
     append_trace_event(
         trace_json,
-        CompileTraceEvent::new("parse_typecheck", parse_done.duration_since(start).as_secs_f64())
-            .with_class(&class_name),
+        CompileTraceEvent::new(
+            "parse_typecheck",
+            parse_done.duration_since(start).as_millis() as u64,
+        )
+        .with_class(&class_name),
     )?;
 
     if shared {
@@ -362,7 +361,7 @@ fn compile_file(
         GLOBAL_METRICS.inc("jzero_shared_compile_total", 1);
         append_trace_event(
             trace_json,
-            CompileTraceEvent::new("codegen_link_shared", start.elapsed().as_secs_f64())
+            CompileTraceEvent::new("codegen_link_shared", start.elapsed().as_millis() as u64)
                 .with_class(&class_name),
         )?;
         return Ok(());
@@ -372,12 +371,8 @@ fn compile_file(
         if use_ir_bootstrap {
             let ir = lower(checked.clone()).map_err(|e| anyhow::anyhow!(e.to_string()))?;
             let ir = OptPipeline::phase1().run(ir);
-            jzero_codegen::compile_to_object(
-                &ir,
-                obj,
-                &jzero_codegen::CodegenOptions::default(),
-            )
-            .context("codegen object")?;
+            jzero_codegen::compile_to_object(&ir, obj, &jzero_codegen::CodegenOptions::default())
+                .context("codegen object")?;
         } else {
             let suffix = if cfg!(windows) { ".obj" } else { ".o" };
             let tmp = tempfile::Builder::new()
@@ -405,7 +400,7 @@ fn compile_file(
         );
     } else {
         jzero_codegen::compile_program_and_link_with(&checked, output, &codegen_opts)
-           .context("codegen and link")?;
+            .context("codegen and link")?;
         eprintln!(
             "compiled {} -> {} ({:.2?})",
             path.display(),
@@ -428,7 +423,8 @@ fn compile_file(
     GLOBAL_METRICS.inc("jzero_compile_total", 1);
     append_trace_event(
         trace_json,
-        CompileTraceEvent::new("codegen_link", start.elapsed().as_secs_f64()).with_class(&class_name),
+        CompileTraceEvent::new("codegen_link", start.elapsed().as_millis() as u64)
+            .with_class(&class_name),
     )?;
     Ok(())
 }
@@ -509,19 +505,19 @@ fn append_trace_event(path: Option<&Path>, event: CompileTraceEvent) -> Result<(
     Ok(())
 }
 
-fn checked_program_from_path(path: &Path, require_main: bool) -> Result<jzero_types::CheckedProgram> {
-    let source = std::fs::read_to_string(path)
-        .with_context(|| format!("read {}", path.display()))?;
+fn checked_program_from_path(
+    path: &Path,
+    require_main: bool,
+) -> Result<jzero_types::CheckedProgram> {
+    let source =
+        std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
     let file_id = path.display().to_string();
     let program = parse_source(&source).map_err(|e| {
         print_parse_error(&file_id, &source, &e);
         anyhow::anyhow!("parse failed")
     })?;
-    type_check_with_options(
-        program,
-        TypeCheckOptions { require_main },
-    )
-    .map_err(|e| anyhow::anyhow!(e.to_string()))
+    type_check_with_options(program, TypeCheckOptions { require_main })
+        .map_err(|e| anyhow::anyhow!(e.to_string()))
 }
 
 fn sbom_file(path: &Path, out: Option<&Path>) -> Result<()> {
@@ -572,21 +568,8 @@ fn watch_shared_library(
         if changed {
             std::thread::sleep(debounce);
             if let Err(err) = compile_file(
-                path,
-                output,
-                None,
-                true,
-                "speed",
-                true,
-                "none",
-                false,
-                None,
-                false,
-                true,
-                false,
-                false,
-                audit_log,
-                None,
+                path, output, None, true, "speed", true, "none", false, None, false, true, false,
+                false, audit_log, None,
             ) {
                 tracing::warn!("watch compile failed: {err:#}");
             } else if let Some(log) = audit_log {
@@ -606,8 +589,7 @@ fn write_verify_sidecar(checked: &jzero_types::CheckedProgram, output: &Path) ->
     let report = verify_checked_program(checked);
     let sidecar = output.with_extension("jzero-verify.json");
     let json = serde_json::to_string_pretty(&report).context("serialize verification report")?;
-    std::fs::write(&sidecar, json)
-        .with_context(|| format!("write {}", sidecar.display()))?;
+    std::fs::write(&sidecar, json).with_context(|| format!("write {}", sidecar.display()))?;
     eprintln!("verification -> {}", sidecar.display());
     Ok(())
 }
@@ -620,7 +602,7 @@ fn verify_file(
 ) -> Result<()> {
     let checked = checked_program_from_path(path, true)?;
     let report = verify_checked_program(&checked);
-  if json {
+    if json {
         let text = serde_json::to_string_pretty(&report)?;
         if let Some(path) = out {
             std::fs::write(path, &text).context("write verify output")?;
@@ -668,7 +650,8 @@ fn check_file(path: &Path, memory: bool) -> Result<()> {
         .unwrap_or("<unknown>");
     println!("OK: {class}");
     if memory {
-        let json = serde_json::to_string_pretty(&checked.memory).context("serialize memory plan")?;
+        let json =
+            serde_json::to_string_pretty(&checked.memory).context("serialize memory plan")?;
         println!("{json}");
     }
     Ok(())
@@ -710,8 +693,8 @@ fn jsp_command(path: &Path, scan: bool, json: bool, emit_dir: Option<&Path>) -> 
             path.display()
         );
     }
-    let src = std::fs::read_to_string(path)
-        .with_context(|| format!("reading {}", path.display()))?;
+    let src =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let report = extract_business_logic_at(&src, Some(path));
     if let Some(dir) = emit_dir {
         let out = write_extracted_java(dir, &report.suggested_class, &report)?;

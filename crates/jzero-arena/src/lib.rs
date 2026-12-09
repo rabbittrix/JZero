@@ -26,9 +26,7 @@ impl Default for Arena {
 
 impl Arena {
     pub fn new() -> Self {
-        Self {
-            bump: Bump::new(),
-        }
+        Self { bump: Bump::new() }
     }
 
     pub fn alloc<T>(&self, value: T) -> &mut T {

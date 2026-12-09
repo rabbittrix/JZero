@@ -3,10 +3,8 @@
 mod check;
 mod memory;
 
-pub use check::{type_check, type_check_with_options, CheckedProgram, TypeCheckOptions, TypeError};
-pub use memory::{
-    plan_memory, verify_zero_copy_call, EscapeClass, MemoryPlan, MethodMemory,
-};
+pub use check::{CheckedProgram, TypeCheckOptions, TypeError, type_check, type_check_with_options};
+pub use memory::{EscapeClass, MemoryPlan, MethodMemory, plan_memory, verify_zero_copy_call};
 
 /// Bootstrap IR path: extract the string printed by `main` when it is a single println.
 pub fn main_println_literal(program: &jzero_ast::Program) -> Option<String> {

@@ -6,8 +6,8 @@ use std::process::Command;
 
 #[test]
 fn compile_phase1_demo() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../examples/phase1-demo/Phase1Demo.java");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../examples/phase1-demo/Phase1Demo.java");
     let source = std::fs::read_to_string(&path).expect("read demo source");
     let program = parse_source(&source).expect("parse");
     let checked = type_check(program).expect("types");

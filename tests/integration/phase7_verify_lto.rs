@@ -1,7 +1,7 @@
-use jzero_codegen::{clang_link_extra_args, LinkOptions, LtoMode};
+use jzero_codegen::{LinkOptions, LtoMode, clang_link_extra_args};
 use jzero_parser::parse_source;
 use jzero_types::type_check;
-use jzero_verify::{verify_checked_program, DischargeKind};
+use jzero_verify::{DischargeKind, verify_checked_program};
 use std::path::Path;
 
 #[test]

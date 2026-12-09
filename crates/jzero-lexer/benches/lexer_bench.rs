@@ -1,4 +1,4 @@
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use jzero_lexer::lex;
 
 const HELLO_WORLD: &str = r#"
@@ -10,7 +10,9 @@ public class HelloWorld {
 "#;
 
 fn bench_lex(c: &mut Criterion) {
-    c.bench_function("lex_hello_world", |b| b.iter(|| lex(black_box(HELLO_WORLD)).unwrap()));
+    c.bench_function("lex_hello_world", |b| {
+        b.iter(|| lex(black_box(HELLO_WORLD)).unwrap())
+    });
 }
 
 criterion_group!(benches, bench_lex);

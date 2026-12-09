@@ -81,13 +81,17 @@ pub enum TypeError {
     #[error("@ZeroCopy is only allowed on int[] parameters")]
     ZeroCopyParam,
 
-    #[error("@ZeroCopy on parameters requires an explicit annotation per parameter, not on the method")]
+    #[error(
+        "@ZeroCopy on parameters requires an explicit annotation per parameter, not on the method"
+    )]
     ZeroCopyOnMethod,
 
     #[error("returning arrays is not supported in Phase 2 (value escapes arena scope)")]
     ArrayEscape,
 
-    #[error("passing an array to `{method}` parameter {index} requires `@ZeroCopy` on that parameter")]
+    #[error(
+        "passing an array to `{method}` parameter {index} requires `@ZeroCopy` on that parameter"
+    )]
     ArrayPassedWithoutZeroCopy { method: String, index: usize },
 
     #[error("`JZeroBuffers.bindFromAddress` requires an `@ArenaScope` method")]
@@ -141,9 +145,7 @@ pub struct TypeCheckOptions {
 
 impl Default for TypeCheckOptions {
     fn default() -> Self {
-        Self {
-            require_main: true,
-        }
+        Self { require_main: true }
     }
 }
 
@@ -393,9 +395,10 @@ fn check_lvalue(
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     match &expr.kind {
-        ExprKind::Variable(name) => locals.get(name).cloned().ok_or_else(|| {
-            TypeError::UnknownVariable { name: name.clone() }
-        }),
+        ExprKind::Variable(name) => locals
+            .get(name)
+            .cloned()
+            .ok_or_else(|| TypeError::UnknownVariable { name: name.clone() }),
         ExprKind::ArrayAccess { array, index } => {
             let idx_ty = check_expr_type(index, locals, ctx)?;
             if idx_ty != Type::Primitive(PrimitiveType::Int) {
@@ -510,7 +513,9 @@ fn check_expr_type(
                 .env
                 .methods
                 .get(method)
-                .ok_or_else(|| TypeError::UnknownMethod { name: method.clone() })?;
+                .ok_or_else(|| TypeError::UnknownMethod {
+                    name: method.clone(),
+                })?;
             if !sig.is_static {
                 return Err(TypeError::InstanceMethod);
             }
@@ -795,7 +800,10 @@ fn types_compatible(expected: &Type, found: &Type) -> bool {
     // int fits in long, etc. — keep strict equality for Phase 1b except int/long same family
     matches!(
         (expected, found),
-        (Type::Primitive(PrimitiveType::Long), Type::Primitive(PrimitiveType::Int))
+        (
+            Type::Primitive(PrimitiveType::Long),
+            Type::Primitive(PrimitiveType::Int)
+        )
     )
 }
 
@@ -831,9 +839,6 @@ public class Bad {
 "#;
         let program = parse_source(src).unwrap();
         let err = type_check(program).unwrap_err();
-        assert!(matches!(
-            err,
-            TypeError::ArrayPassedWithoutZeroCopy { .. }
-        ));
+        assert!(matches!(err, TypeError::ArrayPassedWithoutZeroCopy { .. }));
     }
 }

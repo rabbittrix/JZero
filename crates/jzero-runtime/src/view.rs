@@ -7,11 +7,7 @@ use jzero_arena::ARRAY_HEADER_BYTES;
 /// # Safety
 /// `dest` must have room for `ARRAY_HEADER_BYTES + byte_len` bytes; `src` must be valid for reads.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn jzero_bind_i32_payload(
-    dest: *mut u8,
-    src: *const u8,
-    byte_len: i32,
-) {
+pub unsafe extern "C" fn jzero_bind_i32_payload(dest: *mut u8, src: *const u8, byte_len: i32) {
     if byte_len <= 0 || byte_len % 4 != 0 {
         return;
     }

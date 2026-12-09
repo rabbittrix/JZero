@@ -59,10 +59,7 @@ pub fn offset_to_position(source: &str, offset: usize) -> Position {
     let offset = offset.min(source.len());
     let before = &source[..offset];
     let line = before.bytes().filter(|&b| b == b'\n').count() as u32;
-    let line_start = before
-        .rfind('\n')
-        .map(|i| i + 1)
-        .unwrap_or(0);
+    let line_start = before.rfind('\n').map(|i| i + 1).unwrap_or(0);
     let character = (offset - line_start) as u32;
     Position { line, character }
 }

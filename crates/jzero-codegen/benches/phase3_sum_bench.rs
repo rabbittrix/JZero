@@ -1,6 +1,6 @@
 //! Reference `int[]` sum throughput (scalar vs SIMD-style chunks) for Phase 3 ROADMAP comparison.
 
-use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use criterion::{Criterion, black_box, criterion_group, criterion_main};
 
 const N: usize = 1024 * 64;
 

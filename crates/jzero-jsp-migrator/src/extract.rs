@@ -61,18 +61,9 @@ pub fn analyze_jsp(source: &str, base_path: Option<&Path>) -> MigrationReport {
 
     let blocks = tokenize_jsp(&merged);
     let mut report = MigrationReport::default();
-    report.directives = blocks
-        .iter()
-        .filter(|b| b.kind == "directive")
-        .count();
-    report.expressions_extracted = blocks
-        .iter()
-        .filter(|b| b.kind == "expression")
-        .count();
-    report.scripts_extracted = blocks
-        .iter()
-        .filter(|b| b.kind == "scriptlet")
-        .count();
+    report.directives = blocks.iter().filter(|b| b.kind == "directive").count();
+    report.expressions_extracted = blocks.iter().filter(|b| b.kind == "expression").count();
+    report.scripts_extracted = blocks.iter().filter(|b| b.kind == "scriptlet").count();
     report.el_expressions = count_el(&merged);
     report.static_includes = count_substr(&merged, "<%@ include");
     report.dynamic_includes = count_substr(&merged, "<jsp:include");
@@ -232,7 +223,10 @@ fn to_pascal_case(s: &str) -> String {
 /// Scan `.jsp` and `.jspf` under `root`.
 pub fn scan_tree(root: &Path) -> indexmap::IndexMap<PathBuf, MigrationReport> {
     let mut reports = indexmap::IndexMap::new();
-    for entry in walkdir::WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(root)
+        .into_iter()
+        .filter_map(Result::ok)
+    {
         let path = entry.path();
         let ext = path.extension().and_then(|e| e.to_str());
         if !matches!(ext, Some("jsp") | Some("jspf")) {

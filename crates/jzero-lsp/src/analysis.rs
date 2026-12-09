@@ -2,7 +2,7 @@
 
 use jzero_ast::{Class, Program};
 use jzero_parser::parse_source;
-use jzero_types::{type_check, type_check_with_options, TypeCheckOptions};
+use jzero_types::{TypeCheckOptions, type_check, type_check_with_options};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -34,7 +34,7 @@ pub fn parse_program(source: &str) -> Result<Program, AnalysisError> {
     parse_source(source).map_err(AnalysisError::Parse)
 }
 
-pub fn program_class<'a>(program: &'a Program) -> Option<&'a Class> {
+pub fn program_class(program: &Program) -> Option<&Class> {
     program.classes.first()
 }
 

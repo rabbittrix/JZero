@@ -1,3 +1,6 @@
+> **v0.2.0 — Early production.** Ready for pilots and CONTRACT-subset workloads. **Not yet a universal JVM replacement.**  
+> Install: [GitHub Releases](https://github.com/rabbittrix/jzero/releases) · `cargo install jzero-aot-cli` · [docs/INSTALL.md](docs/INSTALL.md)
+
 # JZero compiler
 
 **Zero GC. Zero copy. Zero JVM.**
@@ -10,25 +13,46 @@ Use it when you want to:
 - **Ship modern services** (Spring-style HTTP/Kafka handlers) as small binaries once business logic is expressed in the JZero subset.
 - **Keep one language** for teams that already know Java, without shipping a runtime on every host.
 
-> **Honest status (v0.1):** Phase 1b–4 subsets in [CONTRACT.md](CONTRACT.md) compile or migrate as documented. Java phase demos include local annotation stubs under `examples/` so IDE Java support stays green. Spring Boot “point at `pom.xml`” is still future work.
+Path to JVM parity and v1.0: [docs/PATH_TO_V1.md](docs/PATH_TO_V1.md).
+
+---
+
+## Supported vs. not supported
+
+| Supported (v0.2.0) | Not supported (yet) |
+|--------------------|---------------------|
+| CONTRACT Java subset: primitives, control flow, methods, `int[]`, annotations (`@JZeroService`, `@ZeroCopy`, `@ArenaScope`) | Full Java syntax and standard library |
+| Arena allocation and zero-copy `int[]` views | Dynamic reflection, GC heap semantics |
+| JSP scriptlet / EL extraction and metrics (`jzero jsp`) | JSP runtime, taglibs, servlet containers |
+| Native compile + link, library objects, shared libs (`--shared`), hot reload (`watch`) | Spring Boot / classpath drop-in |
+| LSP diagnostics, hover, completion | Complete Java IDE parity |
+| Verify / SBOM / enterprise sidecars (optional) | Universal memory-safety proofs without external provers |
+
+Details: [CONTRACT.md](CONTRACT.md), [docs/INSTALL.md](docs/INSTALL.md).
 
 ---
 
 ## Install
 
-### From crates.io (recommended when published)
+### Prebuilt binaries (no Rust required)
 
-Crates are published under the **`jzero-aot-*`** prefix (the plain `jzero-*` names on crates.io belong to another project).
+Download the latest release for your OS from **[GitHub Releases](https://github.com/rabbittrix/jzero/releases)** (tag `v0.2.0+):
+
+- [Windows x64](https://github.com/rabbittrix/jzero/releases) — `jzero-x86_64-pc-windows-msvc.zip` (`jzero-aot.exe`, `jzero-aot-lsp.exe`)
+- [Linux x64](https://github.com/rabbittrix/jzero/releases) — `jzero-x86_64-unknown-linux-gnu.tar.gz`
+- [macOS ARM64](https://github.com/rabbittrix/jzero/releases) — `jzero-aarch64-apple-darwin.tar.gz`
+
+Verify `.sha256` checksums next to each archive. Full steps: [docs/INSTALL.md](docs/INSTALL.md).
+
+### Rust developers (crates.io)
+
+Crates use the **`jzero-aot-*`** prefix (plain `jzero-*` on crates.io is a different project).
 
 ```bash
-# Rust 1.85+ required (edition 2024)
-rustup update stable
-
+rustup update stable   # Rust 1.85+ (edition 2024)
 cargo install jzero-aot-cli
 jzero-aot --version
 ```
-
-On Windows you need a host linker for the final link step (`clang`, MSVC `link`, or `rust-lld` from the Rust toolchain). See [docs/WORKSPACE_SETUP.md](docs/WORKSPACE_SETUP.md).
 
 ### Build from source
 
@@ -99,8 +123,11 @@ Pipeline: **lexer → parser → type-check → IR → optimizer → Cranelift �
 | `jzero-aot jsp <path>` | JSP migration report (single file) |
 | `jzero-aot jsp <dir> --scan` | Scan tree for `.jsp` |
 | `jzero-aot jsp <path> --json` | JSON report for CI |
+| `jzero-aot verify <file> [--json]` | Proof-obligation report |
+| `jzero-aot sbom <file>` | SBOM JSON (no link) |
+| `jzero-aot watch <file> -o svc.dll --library` | Debounced dylib rebuild |
 
-Installed via `cargo install`: use `jzero-aot` instead of `cargo run -p jzero-aot-cli --`.
+Installed via `cargo install` or a release zip: run **`jzero-aot`** on your `PATH`.
 
 ---
 
@@ -197,16 +224,11 @@ Planned pattern: `@ZeroCopy` listeners over direct buffers — see the [KRaft Ka
 
 ---
 
-## What compiles in v0.1 (bootstrap)
+## What compiles today
 
-| Supported now | Coming in Phase 1 pipeline |
-|---------------|----------------------------|
-| One `public class` per file | Primitives, `if` / `while` / `for` |
-| `public static void main(String[] args)` | `let`, arrays, methods |
-| `System.out.println("literal")` | `@JZeroService`, arenas in codegen |
-| UTF-8 `.java` on disk | Full `main` bodies beyond println |
+The **Phase 1b–8 CONTRACT subset** is documented in [CONTRACT.md](CONTRACT.md). Start from [`examples/phase1-demo`](examples/phase1-demo/) through [`examples/phase8-demo`](examples/phase8-demo/). Anything outside CONTRACT may parse but will fail type-check or codegen.
 
-Anything else may **parse** in the frontend but will fail **type-check** or **codegen** until those phases land.
+**Windows linking:** building JZero from source prefers `rust-lld` via [`.cargo/config.toml`](.cargo/config.toml). Running `jzero-aot compile` for your `.java` may still need `rust-lld`, `clang`, or MSVC `link` on `PATH`—see [docs/INSTALL.md](docs/INSTALL.md).
 
 ---
 
@@ -258,7 +280,9 @@ cargo clippy --workspace -- -D warnings
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), [docs/WORKSPACE_SETUP.md](docs/WORKSPACE_SETUP.md).
 
-**Publish to crates.io:** [docs/PUBLISHING.md](docs/PUBLISHING.md).
+**CI / releases:** `.github/workflows/ci.yml` (test, clippy, fmt) and `release.yml` (binaries on version tags).
+
+**Publish to crates.io (maintainers):** `.\scripts\publish.ps1` (dry-run by default) — [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ---
 

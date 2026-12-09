@@ -55,7 +55,8 @@ pub fn verify_checked_program(checked: &CheckedProgram) -> VerificationReport {
         },
         ProofObligation {
             id: "array-bounds".into(),
-            description: "Array loads/stores emit explicit bounds checks in Cranelift lowering.".into(),
+            description: "Array loads/stores emit explicit bounds checks in Cranelift lowering."
+                .into(),
             discharge: DischargeKind::StaticDischarge,
         },
         ProofObligation {

@@ -23,10 +23,7 @@ pub fn i32_array_sum(
     }
 }
 
-fn as_i1(
-    builder: &mut FunctionBuilder,
-    value: Value,
-) -> Value {
+fn as_i1(builder: &mut FunctionBuilder, value: Value) -> Value {
     let ty = builder.func.dfg.value_type(value);
     if ty == clif_types::I8 {
         value
@@ -36,24 +33,22 @@ fn as_i1(
     }
 }
 
-fn fresh_var(next_var: &mut u32, builder: &mut FunctionBuilder, ty: cranelift_codegen::ir::Type) -> Variable {
+fn fresh_var(
+    next_var: &mut u32,
+    builder: &mut FunctionBuilder,
+    ty: cranelift_codegen::ir::Type,
+) -> Variable {
     let var = Variable::from_u32(*next_var);
     *next_var += 1;
     builder.declare_var(var, ty);
     var
 }
 
-fn i32_array_sum_scalar(
-    builder: &mut FunctionBuilder,
-    base: Value,
-    next_var: &mut u32,
-) -> Value {
+fn i32_array_sum_scalar(builder: &mut FunctionBuilder, base: Value, next_var: &mut u32) -> Value {
     let len = builder
         .ins()
         .load(clif_types::I64, MemFlags::trusted(), base, 0);
-    let data = builder
-        .ins()
-        .iadd_imm(base, i64::from(ARRAY_HEADER_I32));
+    let data = builder.ins().iadd_imm(base, i64::from(ARRAY_HEADER_I32));
 
     let header = builder.create_block();
     let body = builder.create_block();
@@ -100,9 +95,7 @@ fn i32_array_sum_simd(
     let len = builder
         .ins()
         .load(clif_types::I64, MemFlags::trusted(), base, 0);
-    let data = builder
-        .ins()
-        .iadd_imm(base, i64::from(ARRAY_HEADER_I32));
+    let data = builder.ins().iadd_imm(base, i64::from(ARRAY_HEADER_I32));
 
     let lanes = builder.ins().iconst(clif_types::I64, LANES_I32);
     let vec_count = builder.ins().udiv(len, lanes);
@@ -125,7 +118,9 @@ fn i32_array_sum_simd(
         .ins()
         .icmp(IntCC::UnsignedGreaterThanOrEqual, vi, vec_count);
     let vec_done_i1 = as_i1(builder, vec_done);
-    builder.ins().brif(vec_done_i1, vec_exit, &[], vec_body, &[]);
+    builder
+        .ins()
+        .brif(vec_done_i1, vec_exit, &[], vec_body, &[]);
 
     builder.switch_to_block(vec_body);
     let vi_body = builder.use_var(vec_idx);
@@ -163,7 +158,9 @@ fn i32_array_sum_simd(
         .ins()
         .icmp(IntCC::UnsignedGreaterThanOrEqual, ti, len);
     let tail_done_i1 = as_i1(builder, tail_done);
-    builder.ins().brif(tail_done_i1, tail_exit, &[], tail_body, &[]);
+    builder
+        .ins()
+        .brif(tail_done_i1, tail_exit, &[], tail_body, &[]);
 
     builder.switch_to_block(tail_body);
     let ti_body = builder.use_var(tail_idx);

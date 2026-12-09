@@ -10,7 +10,7 @@ use thiserror::Error;
 
 pub use emit::{emit_java_service, write_extracted_java};
 pub use extract::{
-    aggregate, analyze_jsp, merge_static_includes, scan_tree, MigrationReport, ScriptletBlock,
+    MigrationReport, ScriptletBlock, aggregate, analyze_jsp, merge_static_includes, scan_tree,
 };
 
 pub use jzero_ast as ast;

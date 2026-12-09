@@ -45,6 +45,10 @@ impl HotReloadSlot {
     }
 
     /// Resolve an exported JZero symbol (`ClassName_method`).
+    ///
+    /// # Safety
+    ///
+    /// `T` must match the symbol's real function signature in the loaded library.
     pub unsafe fn symbol<T>(&self, name: &str) -> Result<Symbol<'_, T>, HotReloadError> {
         let lib = self
             .library
@@ -55,6 +59,10 @@ impl HotReloadSlot {
     }
 
     /// Convenience for `IngestScoring_smoke`-style `() -> i64` hooks.
+    ///
+    /// # Safety
+    ///
+    /// `symbol` must name a `extern "C" fn() -> i64` exported from the loaded dylib.
     pub unsafe fn call_i64_fn(&self, symbol: &str) -> Result<i64, HotReloadError> {
         let func: Symbol<unsafe extern "C" fn() -> i64> = unsafe { self.symbol(symbol)? };
         Ok(unsafe { func() })

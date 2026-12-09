@@ -2,11 +2,11 @@
 //!
 //! Compiles AST or lowered IR to native object code.
 
+use cranelift_codegen::Context as ClifContext;
 use cranelift_codegen::ir::types as clif_types;
 use cranelift_codegen::ir::{AbiParam, Function, InstBuilder, UserFuncName};
 use cranelift_codegen::isa::OwnedTargetIsa;
 use cranelift_codegen::settings::{self, Configurable};
-use cranelift_codegen::Context as ClifContext;
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataDescription, Linkage, Module};
 use cranelift_object::{ObjectBuilder, ObjectModule};
@@ -15,13 +15,13 @@ mod link;
 mod simd;
 
 pub use link::{
-    clang_link_extra_args, clang_shared_link_args, dylib_export_link_args, LinkOptions, LtoMode,
-    PgoMode,
+    LinkOptions, LtoMode, PgoMode, clang_link_extra_args, clang_shared_link_args,
+    dylib_export_link_args,
 };
 
-use jzero_types::CheckedProgram;
 use jzero_ir::{Module as IrModule, Terminator};
 use jzero_optimizer::OptPipeline;
+use jzero_types::CheckedProgram;
 use std::path::Path;
 use std::process::Command;
 use target_lexicon::Triple;
@@ -79,7 +79,9 @@ impl CodeGenerator {
     }
 
     pub fn with_options(options: CodegenOptions) -> Result<Self> {
-        Ok(Self { options: options.clone() })
+        Ok(Self {
+            options: options.clone(),
+        })
     }
 
     /// Emit a relocatable object file from a typed `Program` AST (Phase 1b).
@@ -148,7 +150,11 @@ impl CodegenOptions {
 
 pub(crate) fn build_isa(triple: &Triple, opts: &CodegenOptions) -> Result<OwnedTargetIsa> {
     let mut flag_builder = settings::builder();
-    let pic = if opts.position_independent { "true" } else { "false" };
+    let pic = if opts.position_independent {
+        "true"
+    } else {
+        "false"
+    };
     flag_builder
         .set("is_pic", pic)
         .map_err(|e| compile_err(format!("set is_pic: {e}")))?;
@@ -228,7 +234,7 @@ pub fn compile_to_object(ir: &IrModule, path: &Path, opts: &CodegenOptions) -> R
         builder.seal_all_blocks();
 
         let ptr = builder.ins().global_value(ptr_ty, global);
-        let puts_ref = module.declare_func_in_func(puts_id, &mut builder.func);
+        let puts_ref = module.declare_func_in_func(puts_id, builder.func);
         builder.ins().call(puts_ref, &[ptr]);
         let zero = builder.ins().iconst(clif_types::I32, 0);
         builder.ins().return_(&[zero]);
@@ -345,14 +351,24 @@ pub fn link_executable_with(object: &Path, output: &Path, opts: &LinkOptions) ->
     let output_str = path_to_string(output)?;
     let object_str = path_to_string(object)?;
 
-    let mut clang_cmd = vec!["clang".to_string(), object_str.clone(), "-o".into(), output_str.clone()];
+    let mut clang_cmd = vec![
+        "clang".to_string(),
+        object_str.clone(),
+        "-o".into(),
+        output_str.clone(),
+    ];
     clang_cmd.extend(link::clang_link_extra_args(opts, output));
 
     if try_link_owned(&clang_cmd) {
         return Ok(());
     }
 
-    let mut cc_cmd = vec!["cc".to_string(), object_str.clone(), "-o".into(), output_str.clone()];
+    let mut cc_cmd = vec![
+        "cc".to_string(),
+        object_str.clone(),
+        "-o".into(),
+        output_str.clone(),
+    ];
     cc_cmd.extend(link::clang_link_extra_args(opts, output));
     if try_link_owned(&cc_cmd) {
         return Ok(());
