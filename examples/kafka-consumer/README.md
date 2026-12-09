@@ -12,7 +12,7 @@ This example shows how JZero is meant to consume Kafka **without a JVM in the ho
 | “Consumers read JSON” | **Binary fixed layout** (5× little-endian `i32`) — no parse tree, no `String` |
 | “Poison messages appear” | Producer **aborts a transaction mid-batch**; `read_committed` consumers never see the aborted half |
 | “Fraud rules live in Spring” | Rules live in `java/IngestHotPath.java` → **`jzero-aot compile`** native golden test |
-| “Rust rewrites the business logic” | Rust host **duplicates** the same math until Phase 5 links the AOT object into the poll loop (`ingest-demo match` guards the contract) |
+| “Rust rewrites the business logic” | Host links **`IngestScoring_runGolden` / `_action`** via `host/build.rs`; `ingest-demo match` runs the AOT golden. Consume uses the same math in Rust until Win64 multi-arg JZero calls from the host are hardened. |
 
 ## Layout (zero-copy target)
 
@@ -78,14 +78,15 @@ cargo run --release -- --bootstrap localhost:9092 match
 |-------|-------------|
 | **1b** | `IngestHotPath.java` compiles with `jzero-aot` today |
 | **2** | Real `@ZeroCopy` view over record bytes |
-| **5** | Replace Rust `score()` with link to AOT symbol `IngestHotPath_score` inside `librdkafka` poll |
+| **5** | Done — `IngestScoring.java` + `--library --object`; host links symbols in the consume loop |
 
 ## Files
 
 | Path | Role |
 |------|------|
 | [`docker-compose.yml`](docker-compose.yml) | KRaft Kafka + optional `ingest-demo` image |
-| [`java/IngestHotPath.java`](java/IngestHotPath.java) | Annotated ingest logic (AOT) |
+| [`java/IngestHotPath.java`](java/IngestHotPath.java) | Golden executable demo (`main` + score) |
+| [`java/IngestScoring.java`](java/IngestScoring.java) | Library scoring for Rust host link |
 | [`host/`](host/) | Rust `rdkafka` producer/consumer |
 | [`scripts/demo.ps1`](scripts/demo.ps1) | One-shot Windows demo |
 

@@ -29,3 +29,7 @@ criterion = { workspace = true }
 [[bench]]
 name = "arena_bench"
 harness = false
+
+[[bench]]
+name = "bump_region_bench"
+harness = false

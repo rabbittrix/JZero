@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/cmake_install.cmake",
+		"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src/cmake_install.cmake",
+		"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src-cpp/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

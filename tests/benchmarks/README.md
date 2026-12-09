@@ -2,7 +2,7 @@
 
 **Author:** Roberto de Souza ([rabbittrix@hotmail.com](mailto:rabbittrix@hotmail.com))
 
-Criterion benches will live under `benches/` in Phase 3. Run with:
+Phase 3 reference sum benches live in `crates/jzero-codegen/benches/phase3_sum_bench.rs`. Run with:
 
 ```bash
 cargo bench -p jzero-workspace-tests

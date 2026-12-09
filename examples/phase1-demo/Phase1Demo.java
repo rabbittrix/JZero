@@ -1,6 +1,6 @@
 @JZeroService
 public class Phase1Demo {
-    public static int sum(int[] arr) {
+    public static int sum(@ZeroCopy int[] arr) {
         int total = 0;
         for (int i = 0; i < arr.length; i = i + 1) {
             total = total + arr[i];

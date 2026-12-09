@@ -233,6 +233,7 @@ impl Parser {
         let mut params = Vec::new();
         while !self.check(&TokenKind::RParen) && !self.is_at_end() {
             let param_start = self.current_span().start;
+            let param_annotations = self.parse_annotations()?;
             let type_ann = self.parse_type()?;
             let param_name = match self.advance() {
                 TokenKind::Ident(name) => name,
@@ -247,6 +248,7 @@ impl Parser {
             let param_end = self.previous_span().end;
 
             params.push(Param {
+                annotations: param_annotations,
                 name: param_name,
                 type_ann,
                 span: Span::new(param_start, param_end),
@@ -802,26 +804,45 @@ impl Parser {
                 return self.parse_postfix_expression(expr);
             }
             TokenKind::New => {
-                let element_type = self.parse_type()?;
-                if !self.check(&TokenKind::LBrace) {
+                let element_type = self.parse_new_element_type()?;
+                if self.check(&TokenKind::LBracket) {
+                    self.advance();
+                    if self.check(&TokenKind::RBracket) {
+                        self.advance();
+                        if !self.check(&TokenKind::LBrace) {
+                            return Err(ParseError::Expected {
+                                expected: "array initializer { ... }".to_string(),
+                                found: self.current().clone(),
+                                span: self.current_span(),
+                            });
+                        }
+                        self.advance();
+                        let mut elements = Vec::new();
+                        while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
+                            elements.push(self.parse_expression()?);
+                            if !self.check(&TokenKind::RBrace) {
+                                self.expect(&TokenKind::Comma)?;
+                            }
+                        }
+                        self.expect(&TokenKind::RBrace)?;
+                        ExprKind::ArrayInit {
+                            element_type,
+                            elements,
+                        }
+                    } else {
+                        let length = self.parse_expression()?;
+                        self.expect(&TokenKind::RBracket)?;
+                        ExprKind::ArrayNew {
+                            element_type,
+                            length: Box::new(length),
+                        }
+                    }
+                } else {
                     return Err(ParseError::Expected {
-                        expected: "array initializer { ... }".to_string(),
+                        expected: "array dimension [length] or [] { ... }".to_string(),
                         found: self.current().clone(),
                         span: self.current_span(),
                     });
-                }
-                self.advance();
-                let mut elements = Vec::new();
-                while !self.check(&TokenKind::RBrace) && !self.is_at_end() {
-                    elements.push(self.parse_expression()?);
-                    if !self.check(&TokenKind::RBrace) {
-                        self.expect(&TokenKind::Comma)?;
-                    }
-                }
-                self.expect(&TokenKind::RBrace)?;
-                ExprKind::ArrayInit {
-                    element_type,
-                    elements,
                 }
             }
             other => {
@@ -853,6 +874,17 @@ impl Parser {
         }
 
         Ok(args)
+    }
+
+    fn parse_new_element_type(&mut self) -> Result<Type, ParseError> {
+        match self.advance() {
+            TokenKind::Int => Ok(Type::Primitive(PrimitiveType::Int)),
+            other => Err(ParseError::Expected {
+                expected: "primitive element type (int for now)".to_string(),
+                found: other,
+                span: self.previous_span(),
+            }),
+        }
     }
 
     fn parse_type(&mut self) -> Result<Type, ParseError> {

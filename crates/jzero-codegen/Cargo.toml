@@ -18,6 +18,7 @@ name = "jzero_codegen"
 [dependencies]
 jzero-ast = { workspace = true }
 jzero-types = { workspace = true }
+jzero-arena = { workspace = true }
 jzero-ir = { workspace = true }
 jzero-optimizer = { workspace = true }
 cranelift-codegen = { workspace = true }
@@ -38,4 +39,8 @@ criterion = { workspace = true }
 
 [[bench]]
 name = "codegen_bench"
+harness = false
+
+[[bench]]
+name = "phase3_sum_bench"
 harness = false

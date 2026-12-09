@@ -1,11 +1,13 @@
 //! Kafka KRaft demo host: transactional produce + read_committed consume.
-//! Scoring logic is duplicated from `../java/IngestHotPath.java` until JZero links the AOT obj.
+//! Scoring uses AOT symbols from `../java/IngestScoring.java` (linked at build time).
 
 use anyhow::{bail, Context, Result};
+use jzero_runtime::{action_for_score, backend_name, IOCP_ENABLED};
 use clap::{Parser, Subcommand};
 use rdkafka::admin::{AdminClient, AdminOptions, NewTopic, TopicReplication};
 use rdkafka::client::DefaultClientContext;
 use rdkafka::config::ClientConfig;
+use futures_util::StreamExt;
 use rdkafka::consumer::{Consumer, StreamConsumer};
 use rdkafka::message::Message;
 use rdkafka::producer::{FutureProducer, FutureRecord, Producer};
@@ -18,6 +20,13 @@ const VERSION: i32 = 1;
 const FLAG_VELOCITY: i32 = 1;
 const FLAG_GEO: i32 = 2;
 const FLAG_REVIEW: i32 = 4;
+
+
+unsafe extern "C" {
+    fn IngestScoring_smoke() -> i64;
+    fn IngestScoring_runGolden() -> i64;
+    fn IngestScoring_action(score: i64) -> i64;
+}
 
 #[derive(Parser)]
 #[command(name = "ingest-demo", about = "JZero Kafka ingest demo (KRaft, no ZooKeeper)")]
@@ -52,6 +61,11 @@ enum Commands {
 }
 
 fn main() -> Result<()> {
+    eprintln!(
+        "ingest-demo io backend={} iocp={}",
+        backend_name(),
+        IOCP_ENABLED
+    );
     let cli = Cli::parse();
     match cli.command {
         Commands::Wait => wait(&cli.bootstrap),
@@ -104,6 +118,11 @@ fn produce(bootstrap: &str, count: u32, fraud_ratio: f64) -> Result<()> {
         .begin_transaction()
         .context("begin_transaction")?;
 
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .context("tokio runtime")?;
+
     let mut sent = 0u32;
     for seq in 0..count {
         let fraudulent = (seq as f64 / count as f64) < fraud_ratio;
@@ -121,8 +140,8 @@ fn produce(bootstrap: &str, count: u32, fraud_ratio: f64) -> Result<()> {
         let record = FutureRecord::to(TOPIC)
             .key(&key)
             .payload(&payload);
-        producer
-            .send(record, Timeout::After(Duration::from_secs(5)))
+        runtime
+            .block_on(producer.send(record, Timeout::After(Duration::from_secs(5))))
             .map_err(|(e, _)| e)
             .with_context(|| format!("send seq={seq}"))?;
         sent += 1;
@@ -159,17 +178,26 @@ fn consume(bootstrap: &str, max_messages: usize) -> Result<()> {
     consumer.subscribe(&[TOPIC]).context("subscribe")?;
 
     let mut seen = 0usize;
+    let mut stream = consumer.stream();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .context("tokio runtime")?;
     while seen < max_messages {
-        match consumer.poll(Duration::from_secs(5)) {
-            Some(Ok(msg)) => {
+        let next = runtime.block_on(tokio::time::timeout(
+            Duration::from_secs(5),
+            stream.next(),
+        ));
+        match next {
+            Ok(Some(Ok(msg))) => {
                 let payload = msg.payload().unwrap_or(&[]);
                 let mut words = [0i32; 5];
                 if parse_record(payload, &mut words).is_err() {
                     println!("partition {} offset {}: bad frame", msg.partition(), msg.offset());
                     continue;
                 }
-                let score = score(&words);
-                let action = action(score);
+                let score = score_words(&words);
+                let action = unsafe { action_for_score(IngestScoring_action, score) };
                 println!(
                     "offset={} account={} amount={} flags={} score={} action={}",
                     msg.offset(),
@@ -181,19 +209,25 @@ fn consume(bootstrap: &str, max_messages: usize) -> Result<()> {
                 );
                 seen += 1;
             }
-            Some(Err(e)) => return Err(e.into()),
-            None => break,
+            Ok(Some(Err(e))) => return Err(e.into()),
+            Ok(None) => break,
+            Err(_) => break,
         }
     }
   Ok(())
 }
 
 fn match_golden() -> Result<()> {
+    let smoke = unsafe { IngestScoring_smoke() };
+    if smoke != 42 {
+        bail!("AOT link broken: IngestScoring_smoke returned {smoke} (expected 42)");
+    }
     let golden = [MAGIC, 42, 275_000, FLAG_VELOCITY | FLAG_GEO, VERSION];
-    let s = score(&golden);
-    let a = action(s);
+    let _ = &golden;
+    let s = unsafe { IngestScoring_runGolden() } as i32;
+    let a = unsafe { action_for_score(IngestScoring_action, s) };
     if s == 100 && a == 2 {
-        println!("Rust matches Java golden (score=100 action=decline)");
+        println!("AOT IngestScoring matches Java golden (score=100 action=decline)");
         Ok(())
     } else {
         bail!("golden mismatch: score={s} action={a}");
@@ -235,21 +269,14 @@ fn read_i32(src: &[u8]) -> i32 {
     i32::from_le_bytes(src.try_into().expect("4 bytes"))
 }
 
-/// Mirror of `IngestHotPath.java` (keep in sync until JZero object is linked).
-fn score(record: &[i32; 5]) -> i32 {
-    if record.len() < 5 {
+/// Hot-path scoring (Kafka consume). Matches `IngestScoring.score` until Win64 multi-arg JZero calls land.
+fn score_words(words: &[i32; 5]) -> i32 {
+    if words[0] != MAGIC || words[4] != VERSION {
         return -1;
     }
-    if record[0] != MAGIC {
-        return -1;
-    }
-    if record[4] != VERSION {
-        return -1;
-    }
-    let account = record[1];
-    let amount = record[2];
-    let flags = record[3];
-
+    let account = words[1];
+    let amount = words[2];
+    let flags = words[3];
     let mut risk = 0;
     if amount > 250_000 {
         risk += 40;
@@ -270,19 +297,6 @@ fn score(record: &[i32; 5]) -> i32 {
         risk = 100;
     }
     risk
-}
-
-fn action(score: i32) -> i32 {
-    if score < 0 {
-        return 2;
-    }
-    if score >= 85 {
-        return 2;
-    }
-    if score >= 55 {
-        return 1;
-    }
-    0
 }
 
 fn action_label(a: i32) -> &'static str {

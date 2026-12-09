@@ -1,0 +1,1329 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineSystem.cmake:205 (message)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      The system is: Windows - 10.0.26200 - AMD64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler:  
+      Build flags: -nologo;-MD;-Brepro;-W0
+      Id flags:  
+      
+      The output was:
+      0
+      MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+      Build started 12/9/2026 9:06:16 PM.
+      
+      Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdC\\CompilerIdC.vcxproj" on node 1 (default targets).
+      PrepareForBuild:
+        Creating directory "Debug\\".
+        Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+        Creating directory "Debug\\CompilerIdC.tlog\\".
+      InitializeBuildStatus:
+        Creating "Debug\\CompilerIdC.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+        Touching "Debug\\CompilerIdC.tlog\\unsuccessfulbuild".
+      ClCompile:
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /nologo /W0 /WX- /diagnostics:column /Od /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"Debug\\\\" /Fd"Debug\\vc143.pdb" /external:W0 /Gd /TC /FC /errorReport:queue CMakeCCompilerId.c
+        CMakeCCompilerId.c
+      Link:
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:".\\CompilerIdC.exe" /INCREMENTAL:NO /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /PDB:".\\CompilerIdC.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\\CompilerIdC.lib" /MACHINE:X64 Debug\\CMakeCCompilerId.obj
+        CompilerIdC.vcxproj -> J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdC\\CompilerIdC.exe
+      PostBuildEvent:
+        for %%i in (cl.exe) do @echo CMAKE_C_COMPILER=%%~$PATH:i
+        :VCEnd
+        CMAKE_C_COMPILER=C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\Hostx64\\x64\\cl.exe
+      FinalizeBuildStatus:
+        Deleting file "Debug\\CompilerIdC.tlog\\unsuccessfulbuild".
+        Touching "Debug\\CompilerIdC.tlog\\CompilerIdC.lastbuildstate".
+      Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdC\\CompilerIdC.vcxproj" (default targets).
+      
+      Build succeeded.
+          0 Warning(s)
+          0 Error(s)
+      
+      Time Elapsed 00:00:00.68
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CompilerIdC.exe"
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CompilerIdC.vcxproj"
+      
+      The C compiler identification is MSVC, found in:
+        J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/4.0.3/CompilerIdC/CompilerIdC.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler:  
+      Build flags: -nologo;-MD;-Brepro;-W0
+      Id flags:  
+      
+      The output was:
+      0
+      MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+      Build started 12/9/2026 9:06:17 PM.
+      
+      Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdCXX\\CompilerIdCXX.vcxproj" on node 1 (default targets).
+      PrepareForBuild:
+        Creating directory "Debug\\".
+        Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+        Creating directory "Debug\\CompilerIdCXX.tlog\\".
+      InitializeBuildStatus:
+        Creating "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+        Touching "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild".
+      ClCompile:
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /nologo /W0 /WX- /diagnostics:column /Od /D _MBCS /Gm- /EHsc /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"Debug\\\\" /Fd"Debug\\vc143.pdb" /external:W0 /Gd /TP /FC /errorReport:queue CMakeCXXCompilerId.cpp
+        CMakeCXXCompilerId.cpp
+      Link:
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:".\\CompilerIdCXX.exe" /INCREMENTAL:NO /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /PDB:".\\CompilerIdCXX.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:".\\CompilerIdCXX.lib" /MACHINE:X64 Debug\\CMakeCXXCompilerId.obj
+        CompilerIdCXX.vcxproj -> J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdCXX\\CompilerIdCXX.exe
+      PostBuildEvent:
+        for %%i in (cl.exe) do @echo CMAKE_CXX_COMPILER=%%~$PATH:i
+        :VCEnd
+        CMAKE_CXX_COMPILER=C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\Hostx64\\x64\\cl.exe
+      FinalizeBuildStatus:
+        Deleting file "Debug\\CompilerIdCXX.tlog\\unsuccessfulbuild".
+        Touching "Debug\\CompilerIdCXX.tlog\\CompilerIdCXX.lastbuildstate".
+      Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\4.0.3\\CompilerIdCXX\\CompilerIdCXX.vcxproj" (default targets).
+      
+      Build succeeded.
+          0 Warning(s)
+          0 Error(s)
+      
+      Time Elapsed 00:00:00.67
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CompilerIdCXX.vcxproj"
+      
+      The CXX compiler identification is MSVC, found in:
+        J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/4.0.3/CompilerIdCXX/CompilerIdCXX.exe
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-qkcwe8"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-qkcwe8"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-qkcwe8'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_170a4.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:18 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-qkcwe8\\cmTC_170a4.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_170a4.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-qkcwe8\\Debug\\".
+          Creating directory "cmTC_170a4.dir\\Debug\\cmTC_170a4.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_170a4.dir\\Debug\\cmTC_170a4.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_170a4.dir\\Debug\\cmTC_170a4.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_170a4.dir\\Debug\\\\" /Fd"cmTC_170a4.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Program Files\\CMake\\share\\cmake-4.0\\Modules\\CMakeCCompilerABI.c"
+          CMakeCCompilerABI.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-qkcwe8\\Debug\\cmTC_170a4.exe" /INCREMENTAL /ILK:"cmTC_170a4.dir\\Debug\\cmTC_170a4.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-qkcwe8/Debug/cmTC_170a4.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-qkcwe8/Debug/cmTC_170a4.lib" /MACHINE:X64  /machine:x64 cmTC_170a4.dir\\Debug\\CMakeCCompilerABI.obj
+          cmTC_170a4.vcxproj -> J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-qkcwe8\\Debug\\cmTC_170a4.exe
+        FinalizeBuildStatus:
+          Deleting file "cmTC_170a4.dir\\Debug\\cmTC_170a4.tlog\\unsuccessfulbuild".
+          Touching "cmTC_170a4.dir\\Debug\\cmTC_170a4.tlog\\cmTC_170a4.lastbuildstate".
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-qkcwe8\\cmTC_170a4.vcxproj" (default targets).
+        
+        Build succeeded.
+            0 Warning(s)
+            0 Error(s)
+        
+        Time Elapsed 00:00:00.87
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:227 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'C': C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.43.34808/bin/HostX64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/Internal/CMakeDetermineLinkerId.cmake:36 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:270 (cmake_determine_linker_id)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Running the C compiler's linker: "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.43.34808/bin/HostX64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.43.34810.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:83 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-0z6xrc"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-0z6xrc"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-0z6xrc'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_9d86e.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:19 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-0z6xrc\\cmTC_9d86e.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_9d86e.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-0z6xrc\\Debug\\".
+          Creating directory "cmTC_9d86e.dir\\Debug\\cmTC_9d86e.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_9d86e.dir\\Debug\\cmTC_9d86e.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_9d86e.dir\\Debug\\cmTC_9d86e.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_9d86e.dir\\Debug\\\\" /Fd"cmTC_9d86e.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TP /errorReport:queue  -Brepro "C:\\Program Files\\CMake\\share\\cmake-4.0\\Modules\\CMakeCXXCompilerABI.cpp"
+          CMakeCXXCompilerABI.cpp
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-0z6xrc\\Debug\\cmTC_9d86e.exe" /INCREMENTAL /ILK:"cmTC_9d86e.dir\\Debug\\cmTC_9d86e.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-0z6xrc/Debug/cmTC_9d86e.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-0z6xrc/Debug/cmTC_9d86e.lib" /MACHINE:X64  /machine:x64 cmTC_9d86e.dir\\Debug\\CMakeCXXCompilerABI.obj
+          cmTC_9d86e.vcxproj -> J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-0z6xrc\\Debug\\cmTC_9d86e.exe
+        FinalizeBuildStatus:
+          Deleting file "cmTC_9d86e.dir\\Debug\\cmTC_9d86e.tlog\\unsuccessfulbuild".
+          Touching "cmTC_9d86e.dir\\Debug\\cmTC_9d86e.tlog\\cmTC_9d86e.lastbuildstate".
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-0z6xrc\\cmTC_9d86e.vcxproj" (default targets).
+        
+        Build succeeded.
+            0 Warning(s)
+            0 Error(s)
+        
+        Time Elapsed 00:00:00.97
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:227 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'CXX': C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.43.34808/bin/HostX64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/Internal/CMakeDetermineLinkerId.cmake:36 (message)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:270 (cmake_determine_linker_id)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:6 (project)"
+    message: |
+      Running the CXX compiler's linker: "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.43.34808/bin/HostX64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.43.34810.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CheckLibraryExists.cmake:112 (try_compile)"
+      - "CMakeLists.txt:37 (check_library_exists)"
+    checks:
+      - "Looking for pow in m"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-15e47w"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-15e47w"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "WITH_HDRHISTOGRAM"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-15e47w'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_22f0a.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:21 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\cmTC_22f0a.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_22f0a.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\Debug\\".
+          Creating directory "cmTC_22f0a.dir\\Debug\\cmTC_22f0a.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_22f0a.dir\\Debug\\cmTC_22f0a.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_22f0a.dir\\Debug\\cmTC_22f0a.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D CHECK_FUNCTION_EXISTS=pow /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_22f0a.dir\\Debug\\\\" /Fd"cmTC_22f0a.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\CheckFunctionExists.c"
+          CheckFunctionExists.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\Debug\\cmTC_22f0a.exe" /INCREMENTAL /ILK:"cmTC_22f0a.dir\\Debug\\cmTC_22f0a.ilk" /NOLOGO m.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-15e47w/Debug/cmTC_22f0a.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-15e47w/Debug/cmTC_22f0a.lib" /MACHINE:X64  /machine:x64 cmTC_22f0a.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'm.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\cmTC_22f0a.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\cmTC_22f0a.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\cmTC_22f0a.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'm.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-15e47w\\cmTC_22f0a.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.51
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "CMakeLists.txt:83 (try_compile)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "WITH_LIBDL"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_c244f.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:22 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c244f.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_c244f.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_c244f.dir\\Debug\\cmTC_c244f.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_c244f.dir\\Debug\\cmTC_c244f.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_c244f.dir\\Debug\\cmTC_c244f.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_c244f.dir\\Debug\\\\" /Fd"cmTC_c244f.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\dlopen_test.c"
+          dlopen_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\dlopen_test.c(2,10): error C1083: Cannot open include file: 'dlfcn.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c244f.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c244f.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c244f.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\dlopen_test.c(2,10): error C1083: Cannot open include file: 'dlfcn.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c244f.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.43
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:1 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_REGEX"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_76cd3.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:23 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_76cd3.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_76cd3.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_76cd3.dir\\Debug\\cmTC_76cd3.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_76cd3.dir\\Debug\\cmTC_76cd3.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_76cd3.dir\\Debug\\cmTC_76cd3.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_76cd3.dir\\Debug\\\\" /Fd"cmTC_76cd3.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\regex_test.c"
+          regex_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\regex_test.c(2,10): error C1083: Cannot open include file: 'regex.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_76cd3.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_76cd3.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_76cd3.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\regex_test.c(2,10): error C1083: Cannot open include file: 'regex.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_76cd3.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.33
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:7 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_STRNDUP"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_65298.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:24 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_65298.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_65298.dir\\Debug\\cmTC_65298.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_65298.dir\\Debug\\cmTC_65298.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_65298.dir\\Debug\\cmTC_65298.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_65298.dir\\Debug\\\\" /Fd"cmTC_65298.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\strndup_test.c"
+          strndup_test.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_65298.exe" /INCREMENTAL /ILK:"cmTC_65298.dir\\Debug\\cmTC_65298.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_65298.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_65298.lib" /MACHINE:X64  /machine:x64 cmTC_65298.dir\\Debug\\strndup_test.obj
+        strndup_test.obj : error LNK2019: unresolved external symbol strndup referenced in function main [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj]
+        J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_65298.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          strndup_test.obj : error LNK2019: unresolved external symbol strndup referenced in function main [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj]
+          J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_65298.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_65298.vcxproj]
+        
+            0 Warning(s)
+            2 Error(s)
+        
+        Time Elapsed 00:00:00.81
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:13 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_RAND_R"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_2e337.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:25 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_2e337.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_2e337.dir\\Debug\\cmTC_2e337.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_2e337.dir\\Debug\\cmTC_2e337.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_2e337.dir\\Debug\\cmTC_2e337.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_2e337.dir\\Debug\\\\" /Fd"cmTC_2e337.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\rand_r_test.c"
+          rand_r_test.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_2e337.exe" /INCREMENTAL /ILK:"cmTC_2e337.dir\\Debug\\cmTC_2e337.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_2e337.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_2e337.lib" /MACHINE:X64  /machine:x64 cmTC_2e337.dir\\Debug\\rand_r_test.obj
+        rand_r_test.obj : error LNK2019: unresolved external symbol rand_r referenced in function main [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj]
+        J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_2e337.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          rand_r_test.obj : error LNK2019: unresolved external symbol rand_r referenced in function main [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj]
+          J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_2e337.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2e337.vcxproj]
+        
+            0 Warning(s)
+            2 Error(s)
+        
+        Time Elapsed 00:00:00.66
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:19 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_GETENTROPY"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_bbd1a.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:26 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_bbd1a.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_bbd1a.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_bbd1a.dir\\Debug\\cmTC_bbd1a.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_bbd1a.dir\\Debug\\cmTC_bbd1a.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_bbd1a.dir\\Debug\\cmTC_bbd1a.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_bbd1a.dir\\Debug\\\\" /Fd"cmTC_bbd1a.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\getentropy_test.c"
+          getentropy_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\getentropy_test.c(1,10): error C1083: Cannot open include file: 'unistd.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_bbd1a.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_bbd1a.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_bbd1a.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\getentropy_test.c(1,10): error C1083: Cannot open include file: 'unistd.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_bbd1a.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.35
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:25 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_PTHREAD_SETNAME_GNU"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_8940e.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:27 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8940e.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_8940e.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_8940e.dir\\Debug\\cmTC_8940e.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_8940e.dir\\Debug\\cmTC_8940e.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_8940e.dir\\Debug\\cmTC_8940e.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D _GNU_SOURCE /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_8940e.dir\\Debug\\\\" /Fd"cmTC_8940e.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_gnu_test.c"
+          pthread_setname_gnu_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_gnu_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8940e.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8940e.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8940e.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_gnu_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8940e.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.50
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:33 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_PTHREAD_SETNAME_DARWIN"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_59192.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:28 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_59192.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_59192.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_59192.dir\\Debug\\cmTC_59192.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_59192.dir\\Debug\\cmTC_59192.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_59192.dir\\Debug\\cmTC_59192.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D _DARWIN_C_SOURCE /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_59192.dir\\Debug\\\\" /Fd"cmTC_59192.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_darwin_test.c"
+          pthread_setname_darwin_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_darwin_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_59192.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_59192.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_59192.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_darwin_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_59192.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.32
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:41 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_PTHREAD_SETNAME_FREEBSD"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_996e8.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:28 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_996e8.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_996e8.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_996e8.dir\\Debug\\cmTC_996e8.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_996e8.dir\\Debug\\cmTC_996e8.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_996e8.dir\\Debug\\cmTC_996e8.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_996e8.dir\\Debug\\\\" /Fd"cmTC_996e8.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_freebsd_test.c"
+          pthread_setname_freebsd_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_freebsd_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_996e8.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_996e8.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_996e8.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\pthread_setname_freebsd_test.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_996e8.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.36
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:54 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "_atomics_32"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_d535a.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:29 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_d535a.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_d535a.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_d535a.dir\\Debug\\cmTC_d535a.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_d535a.dir\\Debug\\cmTC_d535a.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_d535a.dir\\Debug\\cmTC_d535a.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_d535a.dir\\Debug\\\\" /Fd"cmTC_d535a.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c"
+          atomic_32_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_d535a.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_d535a.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_d535a.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_d535a.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.51
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:63 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "_atomics_32_lib"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_7d732.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:30 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_7d732.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_7d732.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_7d732.dir\\Debug\\cmTC_7d732.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_7d732.dir\\Debug\\cmTC_7d732.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_7d732.dir\\Debug\\cmTC_7d732.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_7d732.dir\\Debug\\\\" /Fd"cmTC_7d732.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c"
+          atomic_32_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_7d732.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_7d732.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_7d732.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_32_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_7d732.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.34
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:73 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_ATOMICS_32_SYNC"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_8a404.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:30 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_8a404.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_8a404.dir\\Debug\\cmTC_8a404.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_8a404.dir\\Debug\\cmTC_8a404.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_8a404.dir\\Debug\\cmTC_8a404.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_8a404.dir\\Debug\\\\" /Fd"cmTC_8a404.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\sync_32_test.c"
+          sync_32_test.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_8a404.exe" /INCREMENTAL /ILK:"cmTC_8a404.dir\\Debug\\cmTC_8a404.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_8a404.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_8a404.lib" /MACHINE:X64  /machine:x64 cmTC_8a404.dir\\Debug\\sync_32_test.obj
+        sync_32_test.obj : error LNK2019: unresolved external symbol __sync_add_and_fetch referenced in function foo [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj]
+        J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_8a404.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          sync_32_test.obj : error LNK2019: unresolved external symbol __sync_add_and_fetch referenced in function foo [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj]
+          J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_8a404.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8a404.vcxproj]
+        
+            0 Warning(s)
+            2 Error(s)
+        
+        Time Elapsed 00:00:00.68
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:90 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "_atomics_64"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_8f0d4.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:31 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8f0d4.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_8f0d4.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_8f0d4.dir\\Debug\\cmTC_8f0d4.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_8f0d4.dir\\Debug\\cmTC_8f0d4.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_8f0d4.dir\\Debug\\cmTC_8f0d4.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_8f0d4.dir\\Debug\\\\" /Fd"cmTC_8f0d4.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c"
+          atomic_64_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8f0d4.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8f0d4.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8f0d4.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_8f0d4.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.54
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:99 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "_atomics_64_lib"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_c8920.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:32 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c8920.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_c8920.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_c8920.dir\\Debug\\cmTC_c8920.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_c8920.dir\\Debug\\cmTC_c8920.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_c8920.dir\\Debug\\cmTC_c8920.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_c8920.dir\\Debug\\\\" /Fd"cmTC_c8920.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c"
+          atomic_64_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c8920.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c8920.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c8920.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\atomic_64_test.c(4,42): error C2065: '__ATOMIC_SEQ_CST': undeclared identifier [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_c8920.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.33
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:109 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "HAVE_ATOMICS_64_SYNC"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_3d40d.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:33 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_3d40d.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_3d40d.dir\\Debug\\cmTC_3d40d.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_3d40d.dir\\Debug\\cmTC_3d40d.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_3d40d.dir\\Debug\\cmTC_3d40d.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_3d40d.dir\\Debug\\\\" /Fd"cmTC_3d40d.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\sync_64_test.c"
+          sync_64_test.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_3d40d.exe" /INCREMENTAL /ILK:"cmTC_3d40d.dir\\Debug\\cmTC_3d40d.ilk" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_3d40d.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp/Debug/cmTC_3d40d.lib" /MACHINE:X64  /machine:x64 cmTC_3d40d.dir\\Debug\\sync_64_test.obj
+        sync_64_test.obj : error LNK2019: unresolved external symbol __sync_add_and_fetch referenced in function foo [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj]
+        J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_3d40d.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          sync_64_test.obj : error LNK2019: unresolved external symbol __sync_add_and_fetch referenced in function foo [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj]
+          J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\cmTC_3d40d.exe : fatal error LNK1120: 1 unresolved externals [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_3d40d.vcxproj]
+        
+            0 Warning(s)
+            2 Error(s)
+        
+        Time Elapsed 00:00:00.72
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:122 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "WITH_C11THREADS"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_0adc9.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:34 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_0adc9.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_0adc9.dir\\Debug\\cmTC_0adc9.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_0adc9.dir\\Debug\\cmTC_0adc9.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_0adc9.dir\\Debug\\cmTC_0adc9.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_0adc9.dir\\Debug\\\\" /Fd"cmTC_0adc9.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\c11threads_test.c"
+          c11threads_test.c
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(101,1): error C2054: expected '(' to follow '_Noreturn' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(101,24): error C2085: 'thrd_exit': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(104,13): error C2085: 'thrd_join': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(105,13): error C2085: '_thrd_sleep32': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(107,13): error C2085: '_thrd_sleep64': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(116,27): error C2085: 'thrd_sleep': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(116,99): error C2143: syntax error: missing ';' before '{' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          (compiling source file 'C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/try_compile/c11threads_test.c')
+          
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(101,1): error C2054: expected '(' to follow '_Noreturn' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(101,24): error C2085: 'thrd_exit': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(104,13): error C2085: 'thrd_join': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(105,13): error C2085: '_thrd_sleep32': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(107,13): error C2085: '_thrd_sleep64': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(116,27): error C2085: 'thrd_sleep': not in formal parameter list [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\include\\threads.h(116,99): error C2143: syntax error: missing ';' before '{' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_0adc9.vcxproj]
+        
+            0 Warning(s)
+            7 Error(s)
+        
+        Time Elapsed 00:00:00.49
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "packaging/cmake/try_compile/rdkafka_setup.cmake:131 (try_compile)"
+      - "CMakeLists.txt:204 (include)"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+    buildResult:
+      variable: "WITH_CRC32C_HW"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/try_compile/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_2adc9.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:35 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_2adc9.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\Debug\\".
+          Creating directory "cmTC_2adc9.dir\\Debug\\cmTC_2adc9.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_2adc9.dir\\Debug\\cmTC_2adc9.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_2adc9.dir\\Debug\\cmTC_2adc9.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_2adc9.dir\\Debug\\\\" /Fd"cmTC_2adc9.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c"
+          crc32c_hw_test.c
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(10,25): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(14,13): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+        C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(22,13): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(10,25): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(14,13): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+          C:\\Users\\rabbi\\.cargo\\registry\\src\\index.crates.io-1949cf8c6b5b557f\\rdkafka-sys-4.11.1+2.16.0\\librdkafka\\packaging\\cmake\\try_compile\\crc32c_hw_test.c(22,13): error C2143: syntax error: missing ')' before ':' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\try_compile\\CMakeFiles\\CMakeTmp\\cmTC_2adc9.vcxproj]
+        
+            0 Warning(s)
+            3 Error(s)
+        
+        Time Elapsed 00:00:00.56
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/Internal/CheckSourceCompiles.cmake:104 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CheckCSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:97 (check_c_source_compiles)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "src/CMakeLists.txt:260 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-m4ufsr"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-m4ufsr"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-m4ufsr'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_8ee57.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:36 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\cmTC_8ee57.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_8ee57.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\Debug\\".
+          Creating directory "cmTC_8ee57.dir\\Debug\\cmTC_8ee57.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_8ee57.dir\\Debug\\cmTC_8ee57.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_8ee57.dir\\Debug\\cmTC_8ee57.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D CMAKE_HAVE_LIBC_PTHREAD /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_8ee57.dir\\Debug\\\\" /Fd"cmTC_8ee57.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\src.c"
+          src.c
+        J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\cmTC_8ee57.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\cmTC_8ee57.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\cmTC_8ee57.vcxproj" (default target) (1) ->
+        (ClCompile target) -> 
+          J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\src.c(1,10): error C1083: Cannot open include file: 'pthread.h': No such file or directory [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-m4ufsr\\cmTC_8ee57.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.51
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CheckLibraryExists.cmake:112 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:112 (check_library_exists)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "src/CMakeLists.txt:260 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthreads"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-z1barl"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-z1barl"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-z1barl'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_e0e0b.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:36 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\cmTC_e0e0b.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_e0e0b.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\Debug\\".
+          Creating directory "cmTC_e0e0b.dir\\Debug\\cmTC_e0e0b.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_e0e0b.dir\\Debug\\cmTC_e0e0b.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_e0e0b.dir\\Debug\\cmTC_e0e0b.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_e0e0b.dir\\Debug\\\\" /Fd"cmTC_e0e0b.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\CheckFunctionExists.c"
+          CheckFunctionExists.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\Debug\\cmTC_e0e0b.exe" /INCREMENTAL /ILK:"cmTC_e0e0b.dir\\Debug\\cmTC_e0e0b.ilk" /NOLOGO pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-z1barl/Debug/cmTC_e0e0b.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-z1barl/Debug/cmTC_e0e0b.lib" /MACHINE:X64  /machine:x64 cmTC_e0e0b.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\cmTC_e0e0b.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\cmTC_e0e0b.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\cmTC_e0e0b.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthreads.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-z1barl\\cmTC_e0e0b.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.46
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/CheckLibraryExists.cmake:112 (try_compile)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:112 (check_library_exists)"
+      - "C:/Program Files/CMake/share/cmake-4.0/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "src/CMakeLists.txt:260 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthread"
+    directories:
+      source: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-fnzm1s"
+      binary: "J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-fnzm1s"
+    cmakeVariables:
+      CMAKE_C_FLAGS: " -nologo -MD -Brepro -W0"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka/packaging/cmake/Modules/"
+      CMAKE_POSITION_INDEPENDENT_CODE: "ON"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-fnzm1s'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/amd64/MSBuild.exe" cmTC_092ad.vcxproj /p:Configuration=Debug /p:Platform=x64 /p:VisualStudioVersion=17.0 /v:n
+        MSBuild version 17.13.19+0d9f5a35a for .NET Framework
+        Build started 12/9/2026 9:06:37 PM.
+        
+        Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\cmTC_092ad.vcxproj" on node 1 (default targets).
+        PrepareForBuild:
+          Creating directory "cmTC_092ad.dir\\Debug\\".
+          Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+          Creating directory "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\Debug\\".
+          Creating directory "cmTC_092ad.dir\\Debug\\cmTC_092ad.tlog\\".
+        InitializeBuildStatus:
+          Creating "cmTC_092ad.dir\\Debug\\cmTC_092ad.tlog\\unsuccessfulbuild" because "AlwaysCreate" was specified.
+          Touching "cmTC_092ad.dir\\Debug\\cmTC_092ad.tlog\\unsuccessfulbuild".
+        ClCompile:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\CL.exe /c /Zi /nologo /W0 /WX- /diagnostics:column /Od /Ob0 /D _MBCS /D CHECK_FUNCTION_EXISTS=pthread_create /D "CMAKE_INTDIR=\\"Debug\\"" /RTC1 /MDd /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /Fo"cmTC_092ad.dir\\Debug\\\\" /Fd"cmTC_092ad.dir\\Debug\\vc143.pdb" /external:W0 /Gd /TC /errorReport:queue  -Brepro "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\CheckFunctionExists.c"
+          CheckFunctionExists.c
+        Link:
+          C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.43.34808\\bin\\HostX64\\x64\\link.exe /ERRORREPORT:QUEUE /OUT:"J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\Debug\\cmTC_092ad.exe" /INCREMENTAL /ILK:"cmTC_092ad.dir\\Debug\\cmTC_092ad.ilk" /NOLOGO pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-fnzm1s/Debug/cmTC_092ad.pdb" /SUBSYSTEM:CONSOLE /TLBID:1 /DYNAMICBASE /NXCOMPAT /IMPLIB:"J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/CMakeScratch/TryCompile-fnzm1s/Debug/cmTC_092ad.lib" /MACHINE:X64  /machine:x64 cmTC_092ad.dir\\Debug\\CheckFunctionExists.obj
+        LINK : fatal error LNK1104: cannot open file 'pthread.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\cmTC_092ad.vcxproj]
+        Done Building Project "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\cmTC_092ad.vcxproj" (default targets) -- FAILED.
+        
+        Build FAILED.
+        
+        "J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\cmTC_092ad.vcxproj" (default target) (1) ->
+        (Link target) -> 
+          LINK : fatal error LNK1104: cannot open file 'pthread.lib' [J:\\JZero\\examples\\kafka-consumer\\host\\target\\release\\build\\rdkafka-sys-65941a48ba3ad28a\\out\\build\\CMakeFiles\\CMakeScratch\\TryCompile-fnzm1s\\cmTC_092ad.vcxproj]
+        
+            0 Warning(s)
+            1 Error(s)
+        
+        Time Elapsed 00:00:00.71
+        
+      exitCode: 1
+...

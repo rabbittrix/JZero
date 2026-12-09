@@ -1,10 +1,17 @@
-//! JSP migration for the JZero compiler — Phase 4 stub.
+//! JSP migration for the JZero compiler (Phase 4).
+
+mod emit;
+mod extract;
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use thiserror::Error;
-use walkdir::WalkDir;
+
+pub use emit::{emit_java_service, write_extracted_java};
+pub use extract::{
+    aggregate, analyze_jsp, merge_static_includes, scan_tree, MigrationReport, ScriptletBlock,
+};
 
 pub use jzero_ast as ast;
 pub use jzero_parser as parser;
@@ -16,35 +23,34 @@ pub enum MigratorError {
     Read(String),
     #[error("HTML/JSP parse error: {0}")]
     Parse(String),
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MigrationReport {
-    pub scripts_extracted: usize,
-    pub el_expressions: usize,
+    #[error("IO error: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 pub fn extract_business_logic(jsp_source: &str) -> MigrationReport {
-    let _span = tracing::debug_span!("extract_business_logic", bytes = jsp_source.len()).entered();
-    // Phase 4: stream markup with `lol_html::HtmlRewriter` for precise scriptlet boundaries.
-    MigrationReport {
-        scripts_extracted: jsp_source.matches("<%").count(),
-        el_expressions: jsp_source.matches("${").count(),
-    }
+    extract_business_logic_at(jsp_source, None)
 }
 
-/// Walk a directory tree and produce reports for every `.jsp` file.
+pub fn extract_business_logic_at(jsp_source: &str, path: Option<&Path>) -> MigrationReport {
+    let _span = tracing::debug_span!("extract_business_logic", bytes = jsp_source.len()).entered();
+    analyze_jsp(jsp_source, path)
+}
+
+/// Walk a directory tree and produce reports for every `.jsp` / `.jspf` file.
 pub fn scan_jsp_directory(root: &Path) -> IndexMap<PathBuf, MigrationReport> {
-    let mut reports = IndexMap::new();
-    for entry in WalkDir::new(root).into_iter().filter_map(Result::ok) {
-        let path = entry.path();
-        if path.extension().is_some_and(|ext| ext == "jsp") {
-            if let Ok(src) = std::fs::read_to_string(path) {
-                reports.insert(path.to_path_buf(), extract_business_logic(&src));
-            }
-        }
-    }
-    reports
+    scan_tree(root)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TreeMigrationReport {
+    pub aggregate: MigrationReport,
+    pub files: IndexMap<PathBuf, MigrationReport>,
+}
+
+pub fn scan_jsp_directory_json(root: &Path) -> serde_json::Result<String> {
+    let files = scan_jsp_directory(root);
+    let aggregate = aggregate(&files);
+    serde_json::to_string_pretty(&TreeMigrationReport { aggregate, files })
 }
 
 /// Serialize a migration report as JSON (for CI and migration dashboards).

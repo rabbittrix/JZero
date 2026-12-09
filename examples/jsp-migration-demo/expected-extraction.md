@@ -22,7 +22,7 @@ cargo run -p jzero-aot-cli -- jsp examples/jsp-migration-demo --scan
 cargo run -p jzero-aot-cli -- jsp examples/jsp-migration-demo/welcome.jsp --json
 ```
 
-Counts today are **stub metrics** (`<%` blocks and `${` expressions). This demo inflates them on purpose so CI can detect regressions when the real `lol_html` rewriter lands.
+The migrator tokenizes `<%` / `<%=` / `<%@`, merges static includes, scans `.jspf`, and reports `logic_extraction_score` (CI threshold ≥ 0.85 on `welcome.jsp`). Use `--emit-dir` to write `WelcomeExtracted.java` skeletons for hand-editing into `@JZeroService` classes.
 
 ## End state
 

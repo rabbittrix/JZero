@@ -3,7 +3,13 @@
     "**/target/**": true
   },
   "java.project.sourcePaths": [
+    "examples/jzero-stubs",
+    "examples/hello-world",
     "examples/phase1-demo",
-    "examples/hello-world"
-  ]
+    "examples/phase2-demo",
+    "examples/phase3-demo",
+    "examples/kafka-consumer/java",
+    "examples/http-demo"
+  ],
+  "java.project.outputPath": ""
 }

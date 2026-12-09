@@ -1,0 +1,10 @@
+^J:\JZERO\EXAMPLES\KAFKA-CONSUMER\HOST\TARGET\RELEASE\BUILD\RDKAFKA-SYS-65941A48BA3AD28A\OUT\BUILD\CMAKEFILES\74AD82CD2C2C4B1CFA847FDF4AB69ED9\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/rabbi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rdkafka-sys-4.11.1+2.16.0/librdkafka -BJ:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/RdKafka.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

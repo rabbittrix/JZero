@@ -1,0 +1,163 @@
+cargo:rerun-if-env-changed=LIBZ_SYS_STATIC
+cargo:rerun-if-changed=build.rs
+cargo:rerun-if-changed=zng/cmake.rs
+cargo:rerun-if-changed=zng/cc.rs
+note, vcpkg did not find zlib: Could not find Vcpkg tree: No vcpkg installation found. Set the VCPKG_ROOT environment variable or run 'vcpkg integrate install'
+cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+CC_FORCE_DISABLE = None
+cargo:rerun-if-env-changed=CC_PREFER_CLANG_CL_OVER_MSVC
+CC_PREFER_CLANG_CL_OVER_MSVC = None
+cargo:rerun-if-env-changed=VCINSTALLDIR
+VCINSTALLDIR = None
+cargo:rerun-if-env-changed=VSTEL_MSBuildProjectFullPath
+VSTEL_MSBuildProjectFullPath = None
+cargo:rerun-if-env-changed=VCToolsVersion
+VCToolsVersion = None
+cargo:rerun-if-env-changed=VSCMD_ARG_VCVARS_SPECTRE
+VSCMD_ARG_VCVARS_SPECTRE = None
+cargo:rerun-if-env-changed=WindowsSdkDir
+WindowsSdkDir = None
+cargo:rerun-if-env-changed=WindowsSDKVersion
+WindowsSDKVersion = None
+cargo:rerun-if-env-changed=LIB
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+cargo:rerun-if-env-changed=INCLUDE
+INCLUDE = None
+cargo:rerun-if-env-changed=CC_x86_64-pc-windows-msvc
+CC_x86_64-pc-windows-msvc = None
+cargo:rerun-if-env-changed=CC_x86_64_pc_windows_msvc
+CC_x86_64_pc_windows_msvc = None
+cargo:rerun-if-env-changed=HOST_CC
+HOST_CC = None
+cargo:rerun-if-env-changed=CC
+CC = None
+cargo:rerun-if-env-changed=EXTERNAL_INCLUDE
+cargo:rerun-if-env-changed=CL
+cargo:rerun-if-env-changed=_CL_
+cargo:rerun-if-env-changed=LIBPATH
+cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+CRATE_CC_NO_DEFAULTS = None
+cargo:rerun-if-env-changed=CPPFLAGS
+CPPFLAGS = None
+cargo:rerun-if-env-changed=HOST_CPPFLAGS
+HOST_CPPFLAGS = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64_pc_windows_msvc
+CPPFLAGS_x86_64_pc_windows_msvc = None
+cargo:rerun-if-env-changed=CPPFLAGS_x86_64-pc-windows-msvc
+CPPFLAGS_x86_64-pc-windows-msvc = None
+cargo:rerun-if-env-changed=CFLAGS
+CFLAGS = None
+cargo:rerun-if-env-changed=HOST_CFLAGS
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_pc_windows_msvc
+CFLAGS_x86_64_pc_windows_msvc = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-pc-windows-msvc
+CFLAGS_x86_64-pc-windows-msvc = None
+cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+adler32.c
+compress.c
+crc32.c
+deflate.c
+infback.c
+inffast.c
+inflate.c
+inftrees.c
+trees.c
+uncompr.c
+zutil.c
+gzclose.c
+gzlib.c
+gzread.c
+gzwrite.c
+CC_FORCE_DISABLE = None
+cargo:rerun-if-env-changed=AR_x86_64-pc-windows-msvc
+AR_x86_64-pc-windows-msvc = None
+cargo:rerun-if-env-changed=AR_x86_64_pc_windows_msvc
+AR_x86_64_pc_windows_msvc = None
+cargo:rerun-if-env-changed=HOST_AR
+HOST_AR = None
+cargo:rerun-if-env-changed=AR
+AR = None
+CC_PREFER_CLANG_CL_OVER_MSVC = None
+VCINSTALLDIR = None
+VSTEL_MSBuildProjectFullPath = None
+VCToolsVersion = None
+VSCMD_ARG_VCVARS_SPECTRE = None
+WindowsSdkDir = None
+WindowsSDKVersion = None
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+INCLUDE = None
+CC_x86_64-pc-windows-msvc = None
+CC_x86_64_pc_windows_msvc = None
+HOST_CC = None
+CC = None
+VCINSTALLDIR = None
+VSTEL_MSBuildProjectFullPath = None
+VCToolsVersion = None
+VSCMD_ARG_VCVARS_SPECTRE = None
+WindowsSdkDir = None
+WindowsSDKVersion = None
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+INCLUDE = None
+cargo:rerun-if-env-changed=ARFLAGS
+ARFLAGS = None
+cargo:rerun-if-env-changed=HOST_ARFLAGS
+HOST_ARFLAGS = None
+cargo:rerun-if-env-changed=ARFLAGS_x86_64_pc_windows_msvc
+ARFLAGS_x86_64_pc_windows_msvc = None
+cargo:rerun-if-env-changed=ARFLAGS_x86_64-pc-windows-msvc
+ARFLAGS_x86_64-pc-windows-msvc = None
+AR_x86_64-pc-windows-msvc = None
+AR_x86_64_pc_windows_msvc = None
+HOST_AR = None
+AR = None
+CC_PREFER_CLANG_CL_OVER_MSVC = None
+VCINSTALLDIR = None
+VSTEL_MSBuildProjectFullPath = None
+VCToolsVersion = None
+VSCMD_ARG_VCVARS_SPECTRE = None
+WindowsSdkDir = None
+WindowsSDKVersion = None
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+INCLUDE = None
+CC_x86_64-pc-windows-msvc = None
+CC_x86_64_pc_windows_msvc = None
+HOST_CC = None
+CC = None
+VCINSTALLDIR = None
+VSTEL_MSBuildProjectFullPath = None
+VCToolsVersion = None
+VSCMD_ARG_VCVARS_SPECTRE = None
+WindowsSdkDir = None
+WindowsSDKVersion = None
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+INCLUDE = None
+ARFLAGS = None
+HOST_ARFLAGS = None
+ARFLAGS_x86_64_pc_windows_msvc = None
+ARFLAGS_x86_64-pc-windows-msvc = None
+CC_PREFER_CLANG_CL_OVER_MSVC = None
+VCINSTALLDIR = None
+VSTEL_MSBuildProjectFullPath = None
+VCToolsVersion = None
+VSCMD_ARG_VCVARS_SPECTRE = None
+WindowsSdkDir = None
+WindowsSDKVersion = None
+LIB = None
+PATH = Some(J:\JZero\examples\kafka-consumer\host\target\release;J:\JZero\examples\kafka-consumer\host\target\release\deps;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\lib\rustlib\x86_64-pc-windows-msvc\lib;c:\Program Files\cursor\resources\app\node_modules\@vscode\ripgrep\bin;C:\Program Files\Zulu\zulu-11-jre\bin\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Zulu\zulu-11-jre\\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\GnuPG\bin;C:\Program Files\nodejs\;c:\Users\rabbi\AppData\Local\Programs\cursor\resources\app\bin;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Common Files\Oracle\Java\javapath;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\dotnet\;C:\Users\rabbi\AppData\Roaming\nvm;C:\sqlite3;C:\windows\system32;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\rabbi\vcpkg;C:\poppler\Library\bin;C:\Users\rabbi\AppData\Local\Programs\Python\Python313\Scripts;C:\ProgramData\chocolatey\bin;C:\Program Files\PostgreSQL\16\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\ffmpeg\bin;C:\Program Files\CMake\bin;C:\Users\rabbi\AppData\Local\Pub\Cache\bin;C:\Program Files\Java\jdk-21\bin;C:\AVR_Toolchain\bin;C:\Program Files\cursor\resources\app\bin;C:\Program Files\Portugal Identity Card\;C:\Program Files\Docker\Docker\resources\bin;C:\maven\bin;c:\Program Files\cursor\resources\app\resources\helpers;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python312\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python38\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\rabbi\AppData\Local\Programs\Python\Python311\;C:\Program Files\flutter\bin;C:\Users\rabbi\scoop\shims;C:\Users\rabbi\.cargo\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\rabbi\AppData\Local\Microsoft\WindowsApps;C:\Users\rabbi\AppData\Local\Programs\Microsoft VS Code\bin;C:\Program Files\JetBrains\IntelliJ IDEA 2024.3.2.2\bin;C:\Users\rabbi\.dotnet\tools;C:\Program Files\nodejs;C:\Users\rabbi\AppData\Local\Programs\Ollama;C:\Users\rabbi\go\bin;D:\src\flutter\bin;D:\antlr4\bin;C:\Users\rabbi\AppData\Roaming\Python\Python312\Scripts;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\yt-dlp.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-N-124716-g054dffd133-win64-gpl\bin;C:\Users\rabbi\.javar\bin;C:\Program Files\Java\jdk-21\bin;C:\Users\rabbi\.lmstudio\bin;c:\Users\rabbi\.cursor\extensions\vscjava.vscode-java-debug-0.59.0-universal\bundled\scripts\noConfigScripts;C:\Program Files\GnuPG\bin;C:\Program Files\GnuPG\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Links;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.PlatformTools_Microsoft.Winget.Source_8wekyb3d8bbwe\platform-tools;C:\Users\rabbi\AppData\Roaming\npm;C:\Program Files\Rizin\bin;C:\Users\rabbi\AppData\Local\Microsoft\WinGet\Packages\Google.Protobuf_Microsoft.Winget.Source_8wekyb3d8bbwe\bin;C:\Users\rabbi\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin)
+INCLUDE = None
+CC_x86_64-pc-windows-msvc = None
+CC_x86_64_pc_windows_msvc = None
+HOST_CC = None
+CC = None
+cargo:rustc-link-search=native=C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.43.34808\atlmfc\lib\x64
+cargo:rustc-link-lib=static=z
+cargo:rustc-link-search=native=J:\JZero\examples\kafka-consumer\host\target\release\build\libz-sys-cd84d955ff901a73\out\lib
+cargo:root=J:\JZero\examples\kafka-consumer\host\target\release\build\libz-sys-cd84d955ff901a73\out
+cargo:rustc-link-search=native=J:\JZero\examples\kafka-consumer\host\target\release\build\libz-sys-cd84d955ff901a73\out\lib
+cargo:include=J:\JZero\examples\kafka-consumer\host\target\release\build\libz-sys-cd84d955ff901a73\out/include

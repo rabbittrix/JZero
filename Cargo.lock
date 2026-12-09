@@ -981,6 +981,7 @@ dependencies = [
  "mimalloc",
  "pretty_assertions",
  "rayon",
+ "serde_json",
  "tempfile",
  "thiserror",
  "tokio",
@@ -999,6 +1000,7 @@ dependencies = [
  "cranelift-object",
  "criterion",
  "hashbrown 0.15.5",
+ "jzero-aot-arena",
  "jzero-aot-ast",
  "jzero-aot-ir",
  "jzero-aot-optimizer",
@@ -1144,9 +1146,11 @@ version = "0.1.0"
 dependencies = [
  "jzero-aot-codegen",
  "jzero-aot-ir",
+ "jzero-aot-jsp-migrator",
  "jzero-aot-lexer",
  "jzero-aot-optimizer",
  "jzero-aot-parser",
+ "jzero-aot-runtime",
  "jzero-aot-types",
  "tempfile",
 ]

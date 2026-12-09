@@ -10,7 +10,7 @@ Use it when you want to:
 - **Ship modern services** (Spring-style HTTP/Kafka handlers) as small binaries once business logic is expressed in the JZero subset.
 - **Keep one language** for teams that already know Java, without shipping a runtime on every host.
 
-> **Honest status (v0.1):** The full Phase 1 language is defined in [CONTRACT.md](CONTRACT.md); the toolchain today is a **bootstrap** that compiles `main` + `System.out.println("…")` to a native binary. JSP tooling **scans and reports** scriptlets/EL; Spring Boot apps are a **documented migration target**, not yet “point compiler at `pom.xml`”.
+> **Honest status (v0.1):** Phase 1b–4 subsets in [CONTRACT.md](CONTRACT.md) compile or migrate as documented. Java phase demos include local annotation stubs under `examples/` so IDE Java support stays green. Spring Boot “point at `pom.xml`” is still future work.
 
 ---
 
@@ -216,6 +216,8 @@ Anything else may **parse** in the frontend but will fail **type-check** or **co
 |------|-------------|
 | [`crates/`](crates/) | Compiler crates (`jzero-aot-*` on crates.io) |
 | [`examples/hello-world/`](examples/hello-world/) | Minimal AOT sample |
+| [`examples/phase2-demo/`](examples/phase2-demo/) | `@ArenaScope` bump + `@ZeroCopy int[]` views |
+| [`examples/phase3-demo/`](examples/phase3-demo/) | Cranelift speed opts + `JZeroSimd.vectorSum` |
 | [`examples/jsp-migration-demo/`](examples/jsp-migration-demo/) | Legacy JSP coupling + `jzero jsp --scan` metrics |
 | [`examples/kafka-consumer/`](examples/kafka-consumer/) | KRaft Kafka ingest demo (transactions, fixed layout, AOT scoring) |
 | [`docs/`](docs/) | Setup, migration, publishing |

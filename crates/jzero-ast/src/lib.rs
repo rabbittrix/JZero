@@ -158,6 +158,11 @@ pub enum ExprKind {
         element_type: Type,
         elements: Vec<Expr>,
     },
+    /// `new int[length]` — zero-filled arena/stack array (Phase 3).
+    ArrayNew {
+        element_type: Type,
+        length: Box<Expr>,
+    },
     Cast {
         target_type: Type,
         expr: Box<Expr>,
@@ -214,6 +219,7 @@ pub struct Block {
 /// Function parameter
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Param {
+    pub annotations: Vec<Annotation>,
     pub name: String,
     pub type_ann: Type,
     pub span: Span,

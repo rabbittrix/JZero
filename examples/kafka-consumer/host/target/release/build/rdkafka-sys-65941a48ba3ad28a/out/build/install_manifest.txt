@@ -1,0 +1,13 @@
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/cmake/RdKafka/RdKafkaConfig.cmake
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/cmake/RdKafka/RdKafkaConfigVersion.cmake
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/cmake/RdKafka/FindLZ4.cmake
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/cmake/RdKafka/RdKafkaTargets.cmake
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/cmake/RdKafka/RdKafkaTargets-release.cmake
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/share/licenses/librdkafka/LICENSES.txt
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/pkgconfig/rdkafka-static.pc
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/rdkafka.lib
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/include/librdkafka/rdkafka.h
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/include/librdkafka/rdkafka_mock.h
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/pkgconfig/rdkafka++-static.pc
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/lib/rdkafka++.lib
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/include/librdkafka/rdkafkacpp.h

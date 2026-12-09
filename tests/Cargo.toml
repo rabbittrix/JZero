@@ -22,11 +22,33 @@ path = "integration/phase1_demo.rs"
 name = "kafka_ingest_hotpath"
 path = "integration/kafka_ingest_hotpath.rs"
 
+[[test]]
+name = "phase2_demo"
+path = "integration/phase2_demo.rs"
+
+[[test]]
+name = "phase2_wire_demo"
+path = "integration/phase2_wire_demo.rs"
+
+[[test]]
+name = "phase3_demo"
+path = "integration/phase3_demo.rs"
+
+[[test]]
+name = "jsp_migration_demo"
+path = "integration/jsp_migration_demo.rs"
+
+[[test]]
+name = "phase5_runtime"
+path = "integration/phase5_runtime.rs"
+
 [dev-dependencies]
 jzero-codegen.workspace = true
+jzero-jsp-migrator.workspace = true
 jzero-ir.workspace = true
 jzero-lexer.workspace = true
 jzero-optimizer.workspace = true
 jzero-parser.workspace = true
 jzero-types.workspace = true
+jzero-runtime.workspace = true
 tempfile.workspace = true

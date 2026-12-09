@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="J:\JZero\examples\kafka-consumer\host\target\release\build\rdkafka-sys-65941a48ba3ad28a\out\build\CMakeFiles\d8ba159dc3c5d9e514108a2ceef0529e\INSTALL_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{54BB7C5B-2268-3508-802C-CE6B6C29318E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

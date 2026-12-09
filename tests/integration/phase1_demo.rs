@@ -18,7 +18,7 @@ fn compile_phase1_demo() {
     #[cfg(not(windows))]
     let out = dir.path().join("phase1");
 
-    if compile_program_and_link(&checked.program, &out).is_err() {
+    if compile_program_and_link(&checked, &out).is_err() {
         return;
     }
 

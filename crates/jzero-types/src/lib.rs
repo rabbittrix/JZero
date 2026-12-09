@@ -1,8 +1,12 @@
 //! Type checking for the JZero compiler Phase 1 Java subset.
 
 mod check;
+mod memory;
 
-pub use check::{type_check, CheckedProgram, TypeError};
+pub use check::{type_check, type_check_with_options, CheckedProgram, TypeCheckOptions, TypeError};
+pub use memory::{
+    plan_memory, verify_zero_copy_call, EscapeClass, MemoryPlan, MethodMemory,
+};
 
 /// Bootstrap IR path: extract the string printed by `main` when it is a single println.
 pub fn main_println_literal(program: &jzero_ast::Program) -> Option<String> {

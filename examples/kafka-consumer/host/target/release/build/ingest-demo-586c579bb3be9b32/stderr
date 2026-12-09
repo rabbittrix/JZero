@@ -1,0 +1,3 @@
+    Finished `release` profile [optimized] target(s) in 0.21s
+     Running `target\release\jzero-aot.exe compile J:\JZero\examples\kafka-consumer\host\../java/IngestScoring.java --library --object J:\JZero\examples\kafka-consumer\host\target\release\build\ingest-demo-586c579bb3be9b32\out\ingest_scoring.obj --opt none -o J:\JZero\examples\kafka-consumer\host\target\release\build\ingest-demo-586c579bb3be9b32\out\_unused_exe`
+compiled J:\JZero\examples\kafka-consumer\host\../java/IngestScoring.java -> J:\JZero\examples\kafka-consumer\host\target\release\build\ingest-demo-586c579bb3be9b32\out\ingest_scoring.obj (17.18ms)

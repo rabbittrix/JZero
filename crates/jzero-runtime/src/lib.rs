@@ -5,11 +5,19 @@
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
+pub mod aot_link;
+mod http;
+mod io;
+mod payload;
+mod view;
+
+pub use http::{listen_once, write_response, RequestLine};
+pub use io::{backend_name, IOCP_ENABLED, IO_URING_ENABLED};
 pub use jzero_arena::Arena;
+pub use payload::I32PayloadView;
+pub use aot_link::{action_for_score, score_i32_words, score_wire_bytes, ActionFn, ScoreFn};
+pub use view::jzero_bind_i32_payload;
 pub use parking_lot::Mutex;
 
 /// Runtime ABI version linked into object metadata (future use).
-pub const RUNTIME_ABI: u32 = 1;
-
-/// Linux `io_uring` integration is compiled when the `io_uring` feature is enabled.
-pub const IO_URING_ENABLED: bool = cfg!(feature = "io_uring");
+pub const RUNTIME_ABI: u32 = 2;

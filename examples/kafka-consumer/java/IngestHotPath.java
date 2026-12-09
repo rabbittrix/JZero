@@ -4,7 +4,7 @@
 public class IngestHotPath {
 
   // magic decimal for 0x4A5A3031 ("JZ01")
-  public static int score(int[] record) {
+  public static int score(@ZeroCopy int[] record) {
     if (record.length < 5) {
       return -1;
     }

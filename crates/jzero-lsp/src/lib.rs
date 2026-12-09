@@ -1,9 +1,15 @@
-//! LSP server implementation for the JZero compiler (Phase 6 stub).
+//! LSP server implementation for the JZero compiler (Phase 6).
 
+mod analysis;
 mod backend;
+mod diagnostics;
+mod features;
 
+pub use analysis::{check_source, parse_program, AnalysisError};
 pub use backend::JzeroLanguageServer;
 pub use backend::LspError;
+pub use diagnostics::diagnostics_for_source;
+pub use features::{completion_items, document_symbols, hover_at};
 
 pub use jzero_ast as ast;
 pub use jzero_ir as ir;

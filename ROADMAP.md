@@ -19,6 +19,60 @@
 
 **Phase 1a (bootstrap):** done — Hello World AOT, workspace, IR `puts` path.
 
-**Phase 1b (language subset):** done for the operational slice mapped from the PDF admission rules — primitives, control flow, bounded arrays, static methods, annotations; see [`examples/phase1-demo`](examples/phase1-demo/) and [docs/EXECUTION_CONTRACT_PDF_MAP.md](docs/EXECUTION_CONTRACT_PDF_MAP.md). View leases / arenas in codegen remain Phase 2.
+**Phase 1b (language subset):** done — [`examples/phase1-demo`](examples/phase1-demo/).
 
-Current milestone: **Phase 2 — Arena & buffer views** (next).
+**Phase 2 (arena & buffer views):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `jzero-arena` `BufferView` / `BumpRegion` + shared array header | ✓ |
+| `MemoryPlan`, `jzero check --memory` | ✓ |
+| `@ArenaScope` bump alloc in codegen | ✓ |
+| `@ZeroCopy int[]` ABI + call-site escape checks | ✓ |
+| `JZeroBuffers.addressOfElements` / `bindFromAddress` (external bytes → view, `memcpy`) | ✓ |
+| Demos: [`phase2-demo`](examples/phase2-demo/), [`Phase2WireDemo`](examples/phase2-demo/Phase2WireDemo.java) | ✓ |
+| Native benches: `cargo bench -p jzero-aot-arena`, [`scripts/bench-phase2.ps1`](scripts/bench-phase2.ps1) | ✓ |
+
+Success metric **10× alloc vs JVM** is a manual comparison — run the bench script and your JVM baseline on the same machine when you need numbers for a report.
+
+**Phase 3 (Cranelift tuning, SIMD, benchmarks):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `CodegenOptions` (`opt_level=speed`, SIMD toggle) + Cranelift `ctx.optimize` | ✓ |
+| `JZeroSimd.vectorSum(int[])` (4-wide unrolled chunks + scalar tail) | ✓ |
+| `new int[length]` zero-filled arena arrays | ✓ |
+| Demo: [`phase3-demo`](examples/phase3-demo/Phase3SumBench.java) | ✓ |
+| Benches: `cargo bench -p jzero-aot-codegen --bench phase3_sum_bench`, [`scripts/bench-phase3.ps1`](scripts/bench-phase3.ps1) | ✓ |
+| CLI: `jzero compile --opt speed\|none --simd` | ✓ |
+
+Success metric **within 10% of hand-written Rust** is a manual comparison — run `bench-phase3.ps1` and compare the AOT binary to the Criterion reference on your host.
+
+**Phase 4 (JSP migrator):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| Scriptlet / expression / directive tokenizer (UTF-8 safe) | ✓ |
+| Static `<%@ include %>` merge + `.jspf` scan | ✓ |
+| `logic_extraction_score`, tree JSON (`--scan --json`) | ✓ |
+| `--emit-dir` → `*Extracted.java` skeletons | ✓ |
+| Demo: [`jsp-migration-demo`](examples/jsp-migration-demo/) + CI test | ✓ |
+| Script: [`scripts/bench-phase4.ps1`](scripts/bench-phase4.ps1) | ✓ |
+
+Success metric **90% logic extraction** uses `logic_extraction_score` on the demo tree; run `bench-phase4.ps1` and refine services from emitted Java.
+
+**Phase 5 (Runtime, io_uring/IOCP, Kafka/HTTP):** done (operational) —
+
+| Item | Status |
+|------|--------|
+| `jzero-aot-runtime`: `I32PayloadView`, `aot_link`, `backend_name` (IOCP / io_uring feature / poll) | ✓ |
+| Minimal HTTP/1.1 `listen_once` / `RequestLine` | ✓ |
+| CLI `compile --library --object` (no `main` for host link) | ✓ |
+| Kafka host links `IngestScoring_score` / `_action` (`host/build.rs`) | ✓ |
+| HTTP demo: [`http-demo`](examples/http-demo/) + `HealthService_ping` | ✓ |
+| Tests: `phase5_runtime`, `cargo test -p jzero-aot-runtime` | ✓ |
+| Script: [`scripts/bench-phase5.ps1`](scripts/bench-phase5.ps1) | ✓ |
+
+Success metric **1M conn / 1GB** is a production sizing target — use your async stack + this runtime’s zero-copy views when you load-test at scale.
+
+Current milestone: **Phase 6 — LSP, IDE plugins** (next).

@@ -14,6 +14,14 @@ impl OptPipeline {
         }
     }
 
+    pub fn phase2() -> Self {
+        Self::phase1()
+    }
+
+    pub fn phase3() -> Self {
+        Self::phase1()
+    }
+
     pub fn run(&self, mut module: Module) -> Module {
         if self.dead_code_elim {
             module = dead_code_elimination(module);
@@ -26,6 +34,7 @@ pub fn dead_code_elimination(module: Module) -> Module {
     module
 }
 
-pub fn escape_analysis(_module: &Module) -> () {
-    // Phase 2
+/// Build Phase 2 memory metadata (arenas, `@ZeroCopy` params) from the AST.
+pub fn escape_analysis(program: &jzero_ast::Program) -> jzero_types::MemoryPlan {
+    jzero_types::plan_memory(program)
 }

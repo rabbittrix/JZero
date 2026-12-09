@@ -1,0 +1,528 @@
+2026-12-09T21:07:36.545545Z DEBUG jzero_aot: lexed input tokens=299
+2026-12-09T21:07:36.545666Z DEBUG jzero_aot: parsed program class=IngestScoring
+2026-12-09T21:07:36.546033Z  INFO cranelift_object::backend: defining function funcid0: function u0:0() -> i64 windows_fastcall {
+block0:
+    v0 = iconst.i64 42
+    return v0  ; v0 = 42
+}
+
+2026-12-09T21:07:36.546082Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Compilation passes, (during <no pass>)
+2026-12-09T21:07:36.546087Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546091Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546095Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546099Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546103Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546123Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546125Z DEBUG cranelift_codegen::context: Number of CLIF instructions to optimize: 2
+2026-12-09T21:07:36.546131Z DEBUG cranelift_codegen::context: Number of CLIF blocks to optimize: 1
+2026-12-09T21:07:36.546133Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Compilation passes)
+2026-12-09T21:07:36.546135Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546142Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546144Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546147Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546149Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546153Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546160Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546163Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Compilation passes)
+2026-12-09T21:07:36.546207Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546222Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove unreachable blocks, (during Compilation passes)
+2026-12-09T21:07:36.546233Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove unreachable blocks: 0ms
+2026-12-09T21:07:36.546239Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546243Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546251Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546254Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546257Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546264Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546267Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove constant phi-nodes, (during Compilation passes)
+2026-12-09T21:07:36.546274Z DEBUG cranelift_codegen::remove_constant_phis: do_remove_constant_phis: done, 1 iters.   0 formals, of which 0 const.
+2026-12-09T21:07:36.546279Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove constant phi-nodes: 0ms
+2026-12-09T21:07:36.546282Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546285Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546288Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546291Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546294Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546297Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546405Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF instructions to lower: 2
+2026-12-09T21:07:36.546413Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF blocks to lower: 1
+2026-12-09T21:07:36.546416Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode lowering, (during Compilation passes)
+2026-12-09T21:07:36.546482Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode lowering: 0ms
+2026-12-09T21:07:36.546491Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode instructions: 2
+2026-12-09T21:07:36.546495Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode blocks: 1
+2026-12-09T21:07:36.546497Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Register allocation, (during Compilation passes)
+2026-12-09T21:07:36.546631Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Register allocation: 0ms
+2026-12-09T21:07:36.546684Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission, (during Compilation passes)
+2026-12-09T21:07:36.546740Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission finalization, (during VCode emission)
+2026-12-09T21:07:36.546746Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission finalization: 0ms
+2026-12-09T21:07:36.546749Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission: 0ms
+2026-12-09T21:07:36.546753Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Compilation passes: 0ms
+2026-12-09T21:07:36.546756Z  INFO cranelift_object::backend: defining function funcid0 with bytes
+2026-12-09T21:07:36.546784Z  INFO cranelift_object::backend: defining function funcid1: function u0:1() -> i64 windows_fastcall {
+    ss0 = explicit_slot 28, align = 8
+    sig0 = (i64) -> i64 windows_fastcall
+    fn0 = colocated u0:2 sig0
+
+block0:
+    v0 = stack_addr.i64 ss0
+    v1 = iconst.i64 5
+    store notrap aligned v1, v0  ; v1 = 5
+    v2 = iconst.i64 0x4a47_5831
+    v3 = ireduce.i32 v2  ; v2 = 0x4a47_5831
+    v4 = iadd_imm v0, 8
+    store notrap aligned v3, v4
+    v5 = iconst.i64 42
+    v6 = ireduce.i32 v5  ; v5 = 42
+    v7 = iadd_imm v0, 12
+    store notrap aligned v6, v7
+    v8 = iconst.i64 0x0004_3238
+    v9 = ireduce.i32 v8  ; v8 = 0x0004_3238
+    v10 = iadd_imm v0, 16
+    store notrap aligned v9, v10
+    v11 = iconst.i64 3
+    v12 = ireduce.i32 v11  ; v11 = 3
+    v13 = iadd_imm v0, 20
+    store notrap aligned v12, v13
+    v14 = iconst.i64 1
+    v15 = ireduce.i32 v14  ; v14 = 1
+    v16 = iadd_imm v0, 24
+    store notrap aligned v15, v16
+    v17 = call fn0(v0)
+    return v17
+}
+
+2026-12-09T21:07:36.546824Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Compilation passes, (during <no pass>)
+2026-12-09T21:07:36.546826Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546828Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546830Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546832Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546835Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546841Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546843Z DEBUG cranelift_codegen::context: Number of CLIF instructions to optimize: 25
+2026-12-09T21:07:36.546846Z DEBUG cranelift_codegen::context: Number of CLIF blocks to optimize: 1
+2026-12-09T21:07:36.546849Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Compilation passes)
+2026-12-09T21:07:36.546851Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546857Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546862Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546864Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546913Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546915Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546920Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546922Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Compilation passes)
+2026-12-09T21:07:36.546924Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546927Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove unreachable blocks, (during Compilation passes)
+2026-12-09T21:07:36.546928Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove unreachable blocks: 0ms
+2026-12-09T21:07:36.546933Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546936Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546937Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546939Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546943Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546948Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546952Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove constant phi-nodes, (during Compilation passes)
+2026-12-09T21:07:36.546956Z DEBUG cranelift_codegen::remove_constant_phis: do_remove_constant_phis: done, 1 iters.   0 formals, of which 0 const.
+2026-12-09T21:07:36.546958Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove constant phi-nodes: 0ms
+2026-12-09T21:07:36.546960Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.546962Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546966Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.546967Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.546969Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.546973Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.546987Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF instructions to lower: 30
+2026-12-09T21:07:36.546991Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF blocks to lower: 1
+2026-12-09T21:07:36.546993Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode lowering, (during Compilation passes)
+2026-12-09T21:07:36.547032Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode lowering: 0ms
+2026-12-09T21:07:36.547035Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode instructions: 14
+2026-12-09T21:07:36.547037Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode blocks: 1
+2026-12-09T21:07:36.547039Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Register allocation, (during Compilation passes)
+2026-12-09T21:07:36.547074Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Register allocation: 0ms
+2026-12-09T21:07:36.547079Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission, (during Compilation passes)
+2026-12-09T21:07:36.547094Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission finalization, (during VCode emission)
+2026-12-09T21:07:36.547099Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission finalization: 0ms
+2026-12-09T21:07:36.547101Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission: 0ms
+2026-12-09T21:07:36.547107Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Compilation passes: 0ms
+2026-12-09T21:07:36.547111Z  INFO cranelift_object::backend: defining function funcid1 with bytes
+2026-12-09T21:07:36.547154Z  INFO cranelift_object::backend: defining function funcid2: function u0:2(i64) -> i64 windows_fastcall {
+block0(v0: i64):
+    v6 -> v0
+    v22 -> v0
+    v38 -> v0
+    v50 -> v0
+    v62 -> v0
+    v1 = load.i64 notrap aligned v0
+    v2 = iconst.i64 5
+    v3 = icmp slt v1, v2  ; v2 = 5
+    brif v3, block1, block2
+
+block1:
+    v4 = iconst.i64 1
+    v5 = ineg v4  ; v4 = 1
+    return v5
+
+block2:
+    jump block3
+
+block3:
+    v7 = iconst.i64 0
+    v8 = load.i64 notrap aligned v6
+    v9 = iconst.i64 0
+    v10 = icmp sge v7, v9  ; v7 = 0, v9 = 0
+    v11 = icmp slt v7, v8  ; v7 = 0
+    v12 = band v10, v11
+    brif v12, block5, block4
+
+block4:
+    trap int_ovf
+
+block5:
+    v13 = imul_imm.i64 v7, 4  ; v7 = 0
+    v14 = iadd_imm.i64 v6, 8
+    v15 = iadd v14, v13
+    v16 = load.i32 notrap aligned v15
+    v17 = sextend.i64 v16
+    v18 = iconst.i64 0x4a47_5831
+    v19 = icmp ne v17, v18  ; v18 = 0x4a47_5831
+    brif v19, block6, block7
+
+block6:
+    v20 = iconst.i64 1
+    v21 = ineg v20  ; v20 = 1
+    return v21
+
+block7:
+    jump block8
+
+block8:
+    v23 = iconst.i64 4
+    v24 = load.i64 notrap aligned v22
+    v25 = iconst.i64 0
+    v26 = icmp sge v23, v25  ; v23 = 4, v25 = 0
+    v27 = icmp slt v23, v24  ; v23 = 4
+    v28 = band v26, v27
+    brif v28, block10, block9
+
+block9:
+    trap int_ovf
+
+block10:
+    v29 = imul_imm.i64 v23, 4  ; v23 = 4
+    v30 = iadd_imm.i64 v22, 8
+    v31 = iadd v30, v29
+    v32 = load.i32 notrap aligned v31
+    v33 = sextend.i64 v32
+    v34 = iconst.i64 1
+    v35 = icmp ne v33, v34  ; v34 = 1
+    brif v35, block11, block12
+
+block11:
+    v36 = iconst.i64 1
+    v37 = ineg v36  ; v36 = 1
+    return v37
+
+block12:
+    jump block13
+
+block13:
+    v39 = iconst.i64 1
+    v40 = load.i64 notrap aligned v38
+    v41 = iconst.i64 0
+    v42 = icmp sge v39, v41  ; v39 = 1, v41 = 0
+    v43 = icmp slt v39, v40  ; v39 = 1
+    v44 = band v42, v43
+    brif v44, block15, block14
+
+block14:
+    trap int_ovf
+
+block15:
+    v45 = imul_imm.i64 v39, 4  ; v39 = 1
+    v46 = iadd_imm.i64 v38, 8
+    v47 = iadd v46, v45
+    v48 = load.i32 notrap aligned v47
+    v49 = sextend.i64 v48
+    v116 -> v49
+    v129 -> v49
+    v130 -> v49
+    v131 -> v49
+    v132 -> v49
+    v51 = iconst.i64 2
+    v52 = load.i64 notrap aligned v50
+    v53 = iconst.i64 0
+    v54 = icmp sge v51, v53  ; v51 = 2, v53 = 0
+    v55 = icmp slt v51, v52  ; v51 = 2
+    v56 = band v54, v55
+    brif v56, block17, block16
+
+block16:
+    trap int_ovf
+
+block17:
+    v57 = imul_imm.i64 v51, 4  ; v51 = 2
+    v58 = iadd_imm.i64 v50, 8
+    v59 = iadd v58, v57
+    v60 = load.i32 notrap aligned v59
+    v61 = sextend.i64 v60
+    v75 -> v61
+    v81 -> v61
+    v63 = iconst.i64 3
+    v64 = load.i64 notrap aligned v62
+    v65 = iconst.i64 0
+    v66 = icmp sge v63, v65  ; v63 = 3, v65 = 0
+    v67 = icmp slt v63, v64  ; v63 = 3
+    v68 = band v66, v67
+    brif v68, block19, block18
+
+block18:
+    trap int_ovf
+
+block19:
+    v69 = imul_imm.i64 v63, 4  ; v63 = 3
+    v70 = iadd_imm.i64 v62, 8
+    v71 = iadd v70, v69
+    v72 = load.i32 notrap aligned v71
+    v73 = sextend.i64 v72
+    v124 -> v73
+    v74 = iconst.i64 0
+    v78 -> v74
+    v84 -> v74
+    v76 = iconst.i64 0x0003_d090
+    v77 = icmp.i64 sgt v75, v76  ; v76 = 0x0003_d090
+    brif v77, block20, block21
+
+block20:
+    v79 = iconst.i64 40
+    v80 = iadd.i64 v78, v79  ; v78 = 0, v79 = 40
+    jump block22(v73, v80)
+
+block21:
+    v82 = iconst.i64 0xc350
+    v83 = icmp.i64 sgt v81, v82  ; v82 = 0xc350
+    brif v83, block23, block24
+
+block23:
+    v85 = iconst.i64 15
+    v86 = iadd.i64 v84, v85  ; v84 = 0, v85 = 15
+    jump block25(v86)
+
+block24:
+    jump block25(v74)  ; v74 = 0
+
+block25(v126: i64):
+    jump block22(v124, v126)
+
+block22(v87: i64, v125: i64):
+    v95 -> v87
+    v105 -> v87
+    v92 -> v125
+    v88 = iconst.i64 2
+    v89 = srem v87, v88  ; v88 = 2
+    v90 = iconst.i64 1
+    v91 = icmp eq v89, v90  ; v90 = 1
+    brif v91, block26, block27
+
+block26:
+    v93 = iconst.i64 35
+    v94 = iadd.i64 v92, v93  ; v93 = 35
+    jump block28(v94)
+
+block27:
+    jump block28(v125)
+
+block28(v127: i64):
+    v102 -> v127
+    v96 = iconst.i64 2
+    v97 = sdiv.i64 v95, v96  ; v96 = 2
+    v98 = iconst.i64 2
+    v99 = srem v97, v98  ; v98 = 2
+    v100 = iconst.i64 1
+    v101 = icmp eq v99, v100  ; v100 = 1
+    brif v101, block29, block30
+
+block29:
+    v103 = iconst.i64 25
+    v104 = iadd.i64 v102, v103  ; v103 = 25
+    jump block31(v104)
+
+block30:
+    jump block31(v127)
+
+block31(v128: i64):
+    v112 -> v128
+    v106 = iconst.i64 4
+    v107 = sdiv.i64 v105, v106  ; v106 = 4
+    v108 = iconst.i64 2
+    v109 = srem v107, v108  ; v108 = 2
+    v110 = iconst.i64 1
+    v111 = icmp eq v109, v110  ; v110 = 1
+    brif v111, block32, block33
+
+block32:
+    v113 = iconst.i64 10
+    v114 = iadd.i64 v112, v113  ; v113 = 10
+    jump block34(v114)
+
+block33:
+    jump block34(v128)
+
+block34(v115: i64):
+    v117 = iconst.i64 97
+    v118 = srem.i64 v116, v117  ; v117 = 97
+    v119 = iadd v115, v118
+    v120 = iconst.i64 100
+    v121 = icmp sgt v119, v120  ; v120 = 100
+    brif v121, block35, block36
+
+block35:
+    v122 = iconst.i64 100
+    jump block37(v122)  ; v122 = 100
+
+block36:
+    jump block37(v119)
+
+block37(v123: i64):
+    return v123
+}
+
+2026-12-09T21:07:36.547223Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Compilation passes, (during <no pass>)
+2026-12-09T21:07:36.547226Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547228Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547233Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547235Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547240Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547256Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547258Z DEBUG cranelift_codegen::context: Number of CLIF instructions to optimize: 143
+2026-12-09T21:07:36.547260Z DEBUG cranelift_codegen::context: Number of CLIF blocks to optimize: 38
+2026-12-09T21:07:36.547261Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Compilation passes)
+2026-12-09T21:07:36.547265Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547269Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547271Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547275Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547277Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547281Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547300Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547302Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Compilation passes)
+2026-12-09T21:07:36.547307Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547308Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove unreachable blocks, (during Compilation passes)
+2026-12-09T21:07:36.547311Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove unreachable blocks: 0ms
+2026-12-09T21:07:36.547312Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547314Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547317Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547319Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547323Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547340Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547343Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove constant phi-nodes, (during Compilation passes)
+2026-12-09T21:07:36.547353Z DEBUG cranelift_codegen::remove_constant_phis: do_remove_constant_phis: done, 2 iters.   7 formals, of which 1 const.
+2026-12-09T21:07:36.547356Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove constant phi-nodes: 0ms
+2026-12-09T21:07:36.547358Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547360Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547363Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547365Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547369Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547386Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547415Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF instructions to lower: 153
+2026-12-09T21:07:36.547420Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF blocks to lower: 38
+2026-12-09T21:07:36.547422Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode lowering, (during Compilation passes)
+2026-12-09T21:07:36.547484Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode lowering: 0ms
+2026-12-09T21:07:36.547488Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode instructions: 138
+2026-12-09T21:07:36.547490Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode blocks: 38
+2026-12-09T21:07:36.547494Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Register allocation, (during Compilation passes)
+2026-12-09T21:07:36.547676Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Register allocation: 0ms
+2026-12-09T21:07:36.547691Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission, (during Compilation passes)
+2026-12-09T21:07:36.547724Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission finalization, (during VCode emission)
+2026-12-09T21:07:36.547733Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission finalization: 0ms
+2026-12-09T21:07:36.547737Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission: 0ms
+2026-12-09T21:07:36.547741Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Compilation passes: 0ms
+2026-12-09T21:07:36.547745Z  INFO cranelift_object::backend: defining function funcid2 with bytes
+2026-12-09T21:07:36.547758Z  INFO cranelift_object::backend: defining function funcid3: function u0:3(i64) -> i64 windows_fastcall {
+block0(v0: i64):
+    v4 -> v0
+    v8 -> v0
+    v1 = iconst.i64 0
+    v2 = icmp slt v0, v1  ; v1 = 0
+    brif v2, block1, block2
+
+block1:
+    v3 = iconst.i64 2
+    return v3  ; v3 = 2
+
+block2:
+    jump block3
+
+block3:
+    v5 = iconst.i64 85
+    v6 = icmp.i64 sge v4, v5  ; v5 = 85
+    brif v6, block4, block5
+
+block4:
+    v7 = iconst.i64 2
+    return v7  ; v7 = 2
+
+block5:
+    jump block6
+
+block6:
+    v9 = iconst.i64 55
+    v10 = icmp.i64 sge v8, v9  ; v9 = 55
+    brif v10, block7, block8
+
+block7:
+    v11 = iconst.i64 1
+    return v11  ; v11 = 1
+
+block8:
+    jump block9
+
+block9:
+    v12 = iconst.i64 0
+    return v12  ; v12 = 0
+}
+
+2026-12-09T21:07:36.547781Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Compilation passes, (during <no pass>)
+2026-12-09T21:07:36.547784Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547787Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547790Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547794Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547798Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547807Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547857Z DEBUG cranelift_codegen::context: Number of CLIF instructions to optimize: 20
+2026-12-09T21:07:36.547860Z DEBUG cranelift_codegen::context: Number of CLIF blocks to optimize: 10
+2026-12-09T21:07:36.547861Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Compilation passes)
+2026-12-09T21:07:36.547864Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547866Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547868Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547870Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547872Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547875Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547881Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547885Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Compilation passes)
+2026-12-09T21:07:36.547889Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547891Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove unreachable blocks, (during Compilation passes)
+2026-12-09T21:07:36.547893Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove unreachable blocks: 0ms
+2026-12-09T21:07:36.547895Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547898Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547900Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547903Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547906Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547914Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547919Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Remove constant phi-nodes, (during Compilation passes)
+2026-12-09T21:07:36.547922Z DEBUG cranelift_codegen::remove_constant_phis: do_remove_constant_phis: done, 1 iters.   0 formals, of which 0 const.
+2026-12-09T21:07:36.547925Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Remove constant phi-nodes: 0ms
+2026-12-09T21:07:36.547927Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Verify Cranelift IR, (during Compilation passes)
+2026-12-09T21:07:36.547929Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Control flow graph, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547931Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Control flow graph: 0ms
+2026-12-09T21:07:36.547934Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Dominator tree, (during Verify Cranelift IR)
+2026-12-09T21:07:36.547936Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Dominator tree: 0ms
+2026-12-09T21:07:36.547942Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Verify Cranelift IR: 0ms
+2026-12-09T21:07:36.547953Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF instructions to lower: 20
+2026-12-09T21:07:36.547958Z DEBUG cranelift_codegen::machinst::compile: Number of CLIF blocks to lower: 10
+2026-12-09T21:07:36.547960Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode lowering, (during Compilation passes)
+2026-12-09T21:07:36.547969Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode lowering: 0ms
+2026-12-09T21:07:36.547972Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode instructions: 18
+2026-12-09T21:07:36.547974Z DEBUG cranelift_codegen::machinst::compile: Number of lowered vcode blocks: 10
+2026-12-09T21:07:36.547976Z DEBUG cranelift_codegen::timing::enabled: timing: Starting Register allocation, (during Compilation passes)
+2026-12-09T21:07:36.547993Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Register allocation: 0ms
+2026-12-09T21:07:36.547998Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission, (during Compilation passes)
+2026-12-09T21:07:36.548037Z DEBUG cranelift_codegen::timing::enabled: timing: Starting VCode emission finalization, (during VCode emission)
+2026-12-09T21:07:36.548043Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission finalization: 0ms
+2026-12-09T21:07:36.548045Z DEBUG cranelift_codegen::timing::enabled: timing: Ending VCode emission: 0ms
+2026-12-09T21:07:36.548048Z DEBUG cranelift_codegen::timing::enabled: timing: Ending Compilation passes: 0ms
+2026-12-09T21:07:36.548053Z  INFO cranelift_object::backend: defining function funcid3 with bytes
+cargo:rerun-if-changed=J:\JZero\examples\kafka-consumer\host\../java/IngestScoring.java
+cargo:rustc-link-arg=J:\JZero\examples\kafka-consumer\host\target\release\build\ingest-demo-586c579bb3be9b32\out\ingest_scoring.obj

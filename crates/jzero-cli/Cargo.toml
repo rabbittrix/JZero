@@ -35,6 +35,7 @@ mimalloc = { workspace = true }
 rayon = { workspace = true }
 ariadne = { workspace = true }
 tempfile = { workspace = true }
+serde_json = { workspace = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }

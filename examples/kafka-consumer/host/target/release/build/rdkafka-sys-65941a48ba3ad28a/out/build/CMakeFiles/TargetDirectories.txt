@@ -1,0 +1,7 @@
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/INSTALL.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/ALL_BUILD.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/CMakeFiles/ZERO_CHECK.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src/CMakeFiles/rdkafka.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src/CMakeFiles/INSTALL.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src-cpp/CMakeFiles/rdkafka++.dir
+J:/JZero/examples/kafka-consumer/host/target/release/build/rdkafka-sys-65941a48ba3ad28a/out/build/src-cpp/CMakeFiles/INSTALL.dir

@@ -1,0 +1,10 @@
+^J:\JZERO\EXAMPLES\KAFKA-CONSUMER\HOST\TARGET\RELEASE\BUILD\RDKAFKA-SYS-65941A48BA3AD28A\OUT\BUILD\CMAKEFILES\74AD82CD2C2C4B1CFA847FDF4AB69ED9\INSTALL_FORCE.RULE
+setlocal
+cd .
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

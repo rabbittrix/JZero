@@ -70,9 +70,51 @@ Minimal Hello World path: one class, `main`, single `System.out.println("…")`.
 - Static methods on the same class (no overloading); `System.out.println` (string literal or `int`)
 - Rejects `null` literals at type check
 
-**Still Phase 2+** (per PDF §5.1–5.2): zero-copy views in codegen, arenas, inheritance layout, instance methods, strings beyond println, `Result`/`Option` types, green threads.
+## Phase 2 subset (toolchain today)
 
-JSP extraction is a separate tool (`jzero-jsp`); see [docs/migration-guide/README.md](docs/migration-guide/README.md).
+**Compiles via AST → Cranelift** ([`examples/phase2-demo/Phase2Demo.java`](../examples/phase2-demo/Phase2Demo.java)):
+
+- `@ArenaScope` on methods — array literals allocate in a fixed bump region (4 KiB stack slab per call)
+- `@ZeroCopy` on `int[]` parameters — ABI passes the array header pointer through (8-byte length + elements)
+- `MemoryPlan` from `type_check` drives codegen; returning `int[]` is rejected (escape)
+- Passing an array to a static call requires `@ZeroCopy` on the corresponding parameter (call-site escape)
+- `JZeroBuffers.addressOfElements(int[])` / `bindFromAddress(long address, int byteLength)` — bind external payload bytes into an arena `int[]` (uses `memcpy`; `@ArenaScope` required)
+
+## Phase 3 subset (toolchain today)
+
+**Compiles via AST → Cranelift (optimized)** ([`examples/phase3-demo/Phase3SumBench.java`](../examples/phase3-demo/Phase3SumBench.java)):
+
+- Default codegen: Cranelift `opt_level=speed` + optional SIMD (`CodegenOptions::phase3()`; CLI `--opt`, `--simd`)
+- `JZeroSimd.vectorSum(int[])` — 4-wide unrolled reduction over the JZero array layout (+ scalar tail; enables LLVM/Cranelift vectorization under `opt_level=speed`)
+- `new int[length]` in `@ArenaScope` methods — zero-filled bump allocation
+- Reference benches: `cargo bench -p jzero-aot-codegen --bench phase3_sum_bench`
+
+**Still Phase 3+ / later**: auto-vectorization of arbitrary loops, multi-arch SIMD dispatch tables, PGO/LTO (Phase 7).
+
+**Still Phase 2+ / later**: mapping Kafka/socket bytes into views without `int[]` literal, full interprocedural escape, inheritance layout, instance methods, strings beyond println, `Result`/`Option` types, green threads.
+
+## Phase 4 subset (toolchain today)
+
+**JSP migrator** ([`examples/jsp-migration-demo/`](../examples/jsp-migration-demo/)):
+
+- `jzero jsp <file>` — scriptlet/expression/directive metrics + `logic_extraction_score`
+- `jzero jsp <dir> --scan [--json]` — all `.jsp` / `.jspf` files
+- `jzero jsp <file> --emit-dir <out>` — `WelcomeExtracted.java`-style skeletons for manual refactor → `jzero compile`
+
+Markup (JSTL, taglibs) stays out of AOT binaries; imperative Java is the extraction target. See [docs/migration-guide/README.md](docs/migration-guide/README.md).
+
+## Phase 5 subset (toolchain today)
+
+**Runtime + native hosts** ([`examples/kafka-consumer/`](examples/kafka-consumer/), [`examples/http-demo/`](examples/http-demo/)):
+
+- `jzero-aot-runtime` — `I32PayloadView`, `jzero_bind_i32_payload`, and `aot_link` helpers for hosts
+- Native host links AOT helpers such as `IngestScoring_runGolden()` for broker-free checks; high-throughput consume paths may mirror scoring in Rust until multi-arg / pointer JZero calls from MSVC are hardened (see `ingest-demo match`)
+- I/O backend metadata: `backend_name()`, `IOCP_ENABLED` (Windows), optional Linux `io_uring` feature on `jzero-aot-runtime`
+- Minimal HTTP/1.1 helpers: `RequestLine::parse`, `listen_once` (single-connection demo handler)
+- CLI `jzero compile --library --object <file.obj>` — type-check without `main`; emit Cranelift object for Rust/C hosts (`IngestScoring`, `HealthService`)
+- Kafka ingest host (`ingest-demo`) links AOT scoring in the poll loop; `ingest-demo match` asserts the golden vector
+
+**Still Phase 5+ / later**: full M:N scheduler integration, production HTTP server, Kafka consumer inside `jzero-aot-runtime`, automatic socket → `@ZeroCopy` bind without host glue.
 
 ---
 

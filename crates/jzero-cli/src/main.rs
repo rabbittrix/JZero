@@ -1,15 +1,18 @@
 use anyhow::{Context, Result};
 use ariadne::{Color, Label, Report, ReportKind, Source};
 use clap::{Parser, Subcommand};
-use jzero_codegen::{compile_and_link, compile_program_and_link};
+use jzero_codegen::{compile_and_link, CodegenOptions, CodeGenerator, OptLevel};
 use jzero_ir::lower;
 use jzero_types::main_println_literal;
-use jzero_jsp_migrator::{extract_business_logic, report_to_json, scan_jsp_directory};
+use jzero_jsp_migrator::{
+    extract_business_logic_at, report_to_json, scan_jsp_directory, scan_jsp_directory_json,
+    write_extracted_java,
+};
 use jzero_lexer::lex;
 use jzero_optimizer::OptPipeline;
 use jzero_parser::parse_source;
 use jzero_parser::ParseError;
-use jzero_types::type_check;
+use jzero_types::{type_check, type_check_with_options, TypeCheckOptions};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 use tracing_subscriber::EnvFilter;
@@ -41,19 +44,34 @@ enum Commands {
         /// Emit object file only (skip link step)
         #[arg(long)]
         object: Option<PathBuf>,
+        /// Cranelift opt level: `none` or `speed` (default, Phase 3)
+        #[arg(long, default_value = "speed")]
+        opt: String,
+        /// Library / object-only mode (no `main` required; for Rust host AOT link)
+        #[arg(long)]
+        library: bool,
+        /// Enable SIMD intrinsics in codegen (default on for x86_64/aarch64)
+        #[arg(long, default_value_t = true)]
+        simd: bool,
     },
     /// Parse and type-check without codegen
     Check {
         path: PathBuf,
+        /// Print Phase 2 `MemoryPlan` as JSON after a successful check
+        #[arg(long)]
+        memory: bool,
     },
-    /// Extract business logic from legacy JSP (stub)
+    /// Extract business logic from legacy JSP (Phase 4)
     Jsp {
         path: PathBuf,
-        /// Scan directory for `.jsp` files
+        /// Scan directory for `.jsp` / `.jspf` files
         #[arg(long)]
         scan: bool,
         #[arg(long)]
         json: bool,
+        /// Write extracted `*Extracted.java` skeleton(s) into this directory
+        #[arg(long)]
+        emit_dir: Option<PathBuf>,
     },
 }
 
@@ -64,11 +82,28 @@ fn main() -> Result<()> {
 
     let cli = Cli::parse();
     let result = match cli.command {
-        Commands::Compile { path, output, object } => {
-            compile_file(&path, &output, object.as_deref())
-        }
-        Commands::Check { path } => check_file(&path),
-        Commands::Jsp { path, scan, json } => jsp_command(&path, scan, json),
+        Commands::Compile {
+            path,
+            output,
+            object,
+            library,
+            opt,
+            simd,
+        } => compile_file(
+            &path,
+            &output,
+            object.as_deref(),
+            library,
+            &opt,
+            simd,
+        ),
+        Commands::Check { path, memory } => check_file(&path, memory),
+        Commands::Jsp {
+            path,
+            scan,
+            json,
+            emit_dir,
+        } => jsp_command(&path, scan, json, emit_dir.as_deref()),
     };
 
     if let Err(err) = result {
@@ -78,7 +113,22 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()> {
+fn compile_file(
+    path: &Path,
+    output: &Path,
+    object: Option<&Path>,
+    library: bool,
+    opt: &str,
+    simd: bool,
+) -> Result<()> {
+    let opt_level = match opt {
+        "none" => OptLevel::None,
+        "speed" => OptLevel::Speed,
+        other => anyhow::bail!("unknown --opt {other} (use none|speed)"),
+    };
+    let mut codegen_opts = CodegenOptions::phase3();
+    codegen_opts.opt_level = opt_level;
+    codegen_opts.simd = simd;
     let start = Instant::now();
     let source = std::fs::read_to_string(path)
         .with_context(|| format!("read {}", path.display()))?;
@@ -97,7 +147,14 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
         .map(|c| c.name.as_str())
         .unwrap_or("<unknown>");
     tracing::debug!(class = %class_name, "parsed program");
-    let checked = type_check(program).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    let check_opts = TypeCheckOptions {
+        require_main: !library,
+    };
+    let checked =
+        type_check_with_options(program, check_opts).map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    if library && object.is_none() {
+        anyhow::bail!("--library requires --object (emit object file for host link)");
+    }
 
     let use_ir_bootstrap = main_println_literal(&checked.program).is_some()
         && checked.program.classes.first().is_some_and(|c| {
@@ -122,8 +179,8 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
             let tmp = tempfile::Builder::new()
                 .suffix(suffix)
                 .tempfile_in(obj.parent().unwrap_or(Path::new(".")))?;
-            jzero_codegen::CodeGenerator::new()?
-                .compile_program(&checked.program, tmp.path())
+            CodeGenerator::with_options(codegen_opts.clone())?
+                .compile_program(&checked, tmp.path())
                 .context("codegen object")?;
             std::fs::copy(tmp.path(), obj).context("copy object")?;
         }
@@ -143,7 +200,8 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
             start.elapsed()
         );
     } else {
-        compile_program_and_link(&checked.program, output).context("codegen and link")?;
+        jzero_codegen::compile_program_and_link_with(&checked, output, &codegen_opts)
+           .context("codegen and link")?;
         eprintln!(
             "compiled {} -> {} ({:.2?})",
             path.display(),
@@ -154,7 +212,7 @@ fn compile_file(path: &Path, output: &Path, object: Option<&Path>) -> Result<()>
     Ok(())
 }
 
-fn check_file(path: &Path) -> Result<()> {
+fn check_file(path: &Path, memory: bool) -> Result<()> {
     let source = std::fs::read_to_string(path).context("read source")?;
     let file_id = path.display().to_string();
     let program = parse_source(&source).map_err(|e| {
@@ -169,28 +227,40 @@ fn check_file(path: &Path) -> Result<()> {
         .map(|c| c.name.as_str())
         .unwrap_or("<unknown>");
     println!("OK: {class}");
+    if memory {
+        let json = serde_json::to_string_pretty(&checked.memory).context("serialize memory plan")?;
+        println!("{json}");
+    }
     Ok(())
 }
 
 const JSP_EXAMPLE: &str = "examples/jsp-migration-demo/welcome.jsp";
 
-fn jsp_command(path: &Path, scan: bool, json: bool) -> Result<()> {
+fn jsp_command(path: &Path, scan: bool, json: bool, emit_dir: Option<&Path>) -> Result<()> {
     if scan {
-        if json {
-            anyhow::bail!("--json with --scan is not implemented yet; run without --json");
-        }
         if !path.is_dir() {
             anyhow::bail!(
                 "not a directory: {}\nTry: jzero jsp examples/jsp-migration-demo --scan",
                 path.display()
             );
         }
+        if json {
+            println!("{}", scan_jsp_directory_json(path)?);
+            return Ok(());
+        }
         let reports = scan_jsp_directory(path);
         if reports.is_empty() {
-            anyhow::bail!("no .jsp files under {}", path.display());
+            anyhow::bail!("no .jsp/.jspf files under {}", path.display());
         }
         for (file, report) in reports {
             println!("{file:?}: {report:#?}");
+        }
+        if let Some(dir) = emit_dir {
+            for (file, report) in scan_jsp_directory(path) {
+                let class = report.suggested_class.clone();
+                let out = write_extracted_java(dir, &class, &report)?;
+                eprintln!("emitted {} from {}", out.display(), file.display());
+            }
         }
         return Ok(());
     }
@@ -202,7 +272,11 @@ fn jsp_command(path: &Path, scan: bool, json: bool) -> Result<()> {
     }
     let src = std::fs::read_to_string(path)
         .with_context(|| format!("reading {}", path.display()))?;
-    let report = extract_business_logic(&src);
+    let report = extract_business_logic_at(&src, Some(path));
+    if let Some(dir) = emit_dir {
+        let out = write_extracted_java(dir, &report.suggested_class, &report)?;
+        eprintln!("emitted {}", out.display());
+    }
     if json {
         println!("{}", report_to_json(&report)?);
     } else {

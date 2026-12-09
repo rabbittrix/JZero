@@ -11,8 +11,9 @@ use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataDescription, Linkage, Module};
 use cranelift_object::{ObjectBuilder, ObjectModule};
 mod emit;
+mod simd;
 
-use jzero_ast::Program;
+use jzero_types::CheckedProgram;
 use jzero_ir::{Module as IrModule, Terminator};
 use jzero_optimizer::OptPipeline;
 use std::path::Path;
@@ -60,37 +61,68 @@ fn compile_err(error: impl Into<String>) -> CodegenError {
 
 /// AST-lowering code generator (Cranelift object module).
 pub struct CodeGenerator {
-    triple: Triple,
+    options: CodegenOptions,
 }
 
 impl CodeGenerator {
     pub fn new() -> Result<Self> {
         Ok(Self {
-            triple: Triple::host(),
+            options: CodegenOptions::phase3(),
         })
     }
 
+    pub fn with_options(options: CodegenOptions) -> Result<Self> {
+        Ok(Self { options: options.clone() })
+    }
+
     /// Emit a relocatable object file from a typed `Program` AST (Phase 1b).
-    pub fn compile_program(&self, program: &Program, output_path: impl AsRef<Path>) -> Result<()> {
-        emit::compile_program_ast(program, output_path.as_ref(), &self.triple)
+    pub fn compile_program(
+        &self,
+        checked: &CheckedProgram,
+        output_path: impl AsRef<Path>,
+    ) -> Result<()> {
+        emit::compile_program_ast(
+            &checked.program,
+            &checked.memory,
+            output_path.as_ref(),
+            &self.options,
+        )
     }
 }
 
 // --- IR pipeline (bootstrap Hello World) ---
 
+/// Cranelift codegen tuning (Phase 3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptLevel {
+    None,
+    Speed,
+}
+
+#[derive(Clone)]
 pub struct CodegenOptions {
     pub triple: Triple,
+    pub opt_level: OptLevel,
+    pub simd: bool,
 }
 
 impl Default for CodegenOptions {
     fn default() -> Self {
+        Self::phase3()
+    }
+}
+
+impl CodegenOptions {
+    pub fn phase3() -> Self {
         Self {
             triple: Triple::host(),
+            opt_level: OptLevel::Speed,
+            simd: simd::target_supports_i32x4_simd(&Triple::host()),
         }
     }
 }
 
-pub(crate) fn build_isa(triple: &Triple) -> Result<OwnedTargetIsa> {
+pub(crate) fn build_isa(triple: &Triple, opts: &CodegenOptions) -> Result<OwnedTargetIsa> {
     let mut flag_builder = settings::builder();
     flag_builder
         .set("is_pic", "false")
@@ -98,6 +130,13 @@ pub(crate) fn build_isa(triple: &Triple) -> Result<OwnedTargetIsa> {
     flag_builder
         .set("use_colocated_libcalls", "false")
         .map_err(|e| compile_err(format!("set use_colocated_libcalls: {e}")))?;
+    let opt = match opts.opt_level {
+        OptLevel::None => "none",
+        OptLevel::Speed => "speed",
+    };
+    flag_builder
+        .set("opt_level", opt)
+        .map_err(|e| compile_err(format!("set opt_level: {e}")))?;
     let flags = settings::Flags::new(flag_builder);
 
     let isa = if *triple == Triple::host() {
@@ -118,7 +157,7 @@ pub(crate) fn build_isa(triple: &Triple) -> Result<OwnedTargetIsa> {
 pub fn compile_to_object(ir: &IrModule, path: &Path, opts: &CodegenOptions) -> Result<()> {
     let _ = tracing::debug_span!("compile_to_object", ?path).entered();
     let message = ir_message(ir)?;
-    let isa = build_isa(&opts.triple)?;
+    let isa = build_isa(&opts.triple, opts)?;
 
     let builder = ObjectBuilder::new(isa, "jzero", cranelift_module::default_libcall_names())
         .map_err(|e| compile_err(format!("object builder: {e}")))?;
@@ -285,12 +324,21 @@ pub fn compile_and_link(ir: &IrModule, output: &Path) -> Result<()> {
 }
 
 /// Compile a `Program` AST to an object file, then link (AST path; supports `println` bootstrap).
-pub fn compile_program_and_link(program: &Program, output: &Path) -> Result<()> {
+pub fn compile_program_and_link(checked: &CheckedProgram, output: &Path) -> Result<()> {
+    compile_program_and_link_with(checked, output, &CodegenOptions::phase3())
+}
+
+/// Like [`compile_program_and_link`], with explicit [`CodegenOptions`] (Phase 3 CLI `--opt` / `--simd`).
+pub fn compile_program_and_link_with(
+    checked: &CheckedProgram,
+    output: &Path,
+    options: &CodegenOptions,
+) -> Result<()> {
     let suffix = if cfg!(windows) { ".obj" } else { ".o" };
     let tmp = tempfile::Builder::new()
         .suffix(suffix)
         .tempfile_in(output.parent().unwrap_or(Path::new(".")))?;
-    CodeGenerator::new()?.compile_program(program, tmp.path())?;
+    CodeGenerator::with_options(options.to_owned())?.compile_program(checked, tmp.path())?;
     link_executable(tmp.path(), output)
 }
 
@@ -315,11 +363,12 @@ public class HelloWorld {
 }
 "#;
         let program = parse_source(src).expect("parse");
+        let checked = jzero_types::type_check(program).expect("types");
         let dir = tempfile::tempdir().expect("tempdir");
         let obj = dir.path().join("hello.obj");
         CodeGenerator::new()
             .expect("codegen")
-            .compile_program(&program, &obj)
+            .compile_program(&checked, &obj)
             .expect("emit object");
         assert!(obj.metadata().unwrap().len() > 0);
     }

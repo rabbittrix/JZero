@@ -2,7 +2,7 @@
 
 `Phase1Demo.java` exercises arrays, loops, static calls, and `@JZeroService`.
 
-`JZeroService.java`, `ZeroCopy.java`, and `ArenaScope.java` are **SOURCE-retention stubs** so Java IDEs resolve annotations. They are not required for `jzero-aot compile` (the compiler matches annotation names in the parser).
+Shared annotation stubs live in [`../jzero-stubs/`](../jzero-stubs/) (see [`../README.md`](../README.md)). `jzero-aot compile` only needs annotation names in source, not those files on disk.
 
 ```bash
 cargo run -p jzero-aot-cli -- check examples/phase1-demo/Phase1Demo.java

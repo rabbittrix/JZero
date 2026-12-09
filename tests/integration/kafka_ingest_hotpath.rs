@@ -18,7 +18,7 @@ fn compile_kafka_ingest_hotpath() {
     #[cfg(not(windows))]
     let out = dir.path().join("ingest");
 
-    compile_program_and_link(&checked.program, &out).expect("compile and link");
+    compile_program_and_link(&checked, &out).expect("compile and link");
 
     let output = Command::new(&out).output().expect("run");
     let stdout = String::from_utf8_lossy(&output.stdout);
