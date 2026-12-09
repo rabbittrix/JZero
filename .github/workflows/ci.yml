@@ -8,6 +8,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: 1.88.0
 
 jobs:
   test:
@@ -19,10 +20,17 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy
       - name: rustc version
-        run: rustc --version
+        shell: bash
+        run: |
+          rustc --version
+          rustc --version | grep -E '1\.8[89]|1\.9[0-9]' || (echo "Expected Rust >= 1.88" && exit 1)
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rustc-1.88.0
       - name: cargo test
         run: cargo test --workspace
 
@@ -31,10 +39,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          components: rustfmt, clippy
       - name: rustc version
-        run: rustc --version
+        run: |
+          rustc --version
+          rustc --version | grep -E '1\.8[89]|1\.9[0-9]' || (echo "Expected Rust >= 1.88" && exit 1)
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rustc-1.88.0
       - name: cargo fmt
         run: cargo fmt --all --check
       - name: cargo clippy
@@ -45,9 +59,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@master
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@1.88.0
       - name: rustc version
-        run: rustc --version
+        run: |
+          rustc --version
+          rustc --version | grep -E '1\.8[89]|1\.9[0-9]' || (echo "Expected Rust >= 1.88" && exit 1)
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: rustc-1.88.0
       - name: cargo build --release
         run: cargo build --release -p jzero-aot-cli
