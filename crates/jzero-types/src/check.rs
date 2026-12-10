@@ -313,17 +313,16 @@ fn ensure_type_admitted(
     if matches!(ty, Type::Wildcard { .. }) {
         return Err(TypeError::WildcardLayout);
     }
-    if let Type::Parameterized { base, args } = ty {
-        if let Type::Class(name) = base.as_ref() {
-            if name == class_name {
-                crate::generics::validate_instantiation(decl, args)?;
-            }
-        }
+    if let Type::Parameterized { base, args } = ty
+        && let Type::Class(name) = base.as_ref()
+        && name == class_name
+    {
+        crate::generics::validate_instantiation(decl, args)?;
     }
-    if let Type::Array(inner) = ty {
-        if crate::generics::is_generic_array_element(inner) {
-            return Err(crate::generics::GenericCheckError::GenericArray.into());
-        }
+    if let Type::Array(inner) = ty
+        && crate::generics::is_generic_array_element(inner)
+    {
+        return Err(crate::generics::GenericCheckError::GenericArray.into());
     }
     Ok(())
 }
@@ -774,10 +773,10 @@ fn check_expr_type(
         }
         ExprKind::FieldAccess { object, field } => {
             let obj_ty = check_expr_type(object, locals, host_params, ctx)?;
-            if let Type::Array(_) = obj_ty {
-                if field == "length" {
-                    return Ok(Type::Primitive(PrimitiveType::Int));
-                }
+            if let Type::Array(_) = obj_ty
+                && field == "length"
+            {
+                return Ok(Type::Primitive(PrimitiveType::Int));
             }
             Err(TypeError::UnknownField {
                 field: field.clone(),
