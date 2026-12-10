@@ -24,7 +24,7 @@ impl I32PayloadView {
 
     /// Bind wire bytes (no header) into a view; length must be a multiple of 4.
     pub fn from_wire_bytes(wire: &[u8]) -> Option<Self> {
-        if wire.is_empty() || wire.len() % 4 != 0 {
+        if wire.is_empty() || !wire.len().is_multiple_of(4) {
             return None;
         }
         let words: Vec<i32> = wire
