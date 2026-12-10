@@ -67,6 +67,9 @@ pub enum TokenKind {
     Le,
     Ge,
     And,
+    BitAnd,
+    BitOr,
+    Shl,
     Or,
     Not,
     Assign,
@@ -237,7 +240,13 @@ impl<'a> Lexer<'a> {
             }
             '<' => {
                 self.pos += 1;
-                if self.pos < self.chars.len() && self.chars[self.pos] == '=' {
+                if self.pos < self.chars.len() && self.chars[self.pos] == '<' {
+                    self.pos += 1;
+                    Ok(Token {
+                        kind: TokenKind::Shl,
+                        span: Span::new(start, self.pos),
+                    })
+                } else if self.pos < self.chars.len() && self.chars[self.pos] == '=' {
                     self.pos += 1;
                     Ok(Token {
                         kind: TokenKind::Le,
@@ -274,9 +283,9 @@ impl<'a> Lexer<'a> {
                         span: Span::new(start, self.pos),
                     })
                 } else {
-                    Err(LexerError::UnexpectedChar {
-                        char: '&',
-                        position: start,
+                    Ok(Token {
+                        kind: TokenKind::BitAnd,
+                        span: Span::new(start, self.pos),
                     })
                 }
             }
@@ -289,9 +298,9 @@ impl<'a> Lexer<'a> {
                         span: Span::new(start, self.pos),
                     })
                 } else {
-                    Err(LexerError::UnexpectedChar {
-                        char: '|',
-                        position: start,
+                    Ok(Token {
+                        kind: TokenKind::BitOr,
+                        span: Span::new(start, self.pos),
                     })
                 }
             }
@@ -472,6 +481,29 @@ impl<'a> Lexer<'a> {
     }
 
     fn lex_number(&mut self, start: usize) -> Result<Token, LexerError> {
+        if self.chars[self.pos] == '0'
+            && self.pos + 1 < self.chars.len()
+            && (self.chars[self.pos + 1] == 'x' || self.chars[self.pos + 1] == 'X')
+        {
+            self.pos += 2;
+            let hex_start = self.pos;
+            while self.pos < self.chars.len()
+                && self.chars[self.pos].is_ascii_hexdigit()
+            {
+                self.pos += 1;
+            }
+            if hex_start == self.pos {
+                return Err(LexerError::InvalidNumber { position: start });
+            }
+            let hex_str: String = self.chars[hex_start..self.pos].iter().collect();
+            let val = i64::from_str_radix(&hex_str, 16)
+                .map_err(|_| LexerError::InvalidNumber { position: start })?;
+            return Ok(Token {
+                kind: TokenKind::IntLiteral(val),
+                span: Span::new(start, self.pos),
+            });
+        }
+
         let mut num_str = String::new();
         let mut is_float = false;
 

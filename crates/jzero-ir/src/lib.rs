@@ -1,14 +1,16 @@
 //! SSA-style intermediate representation for the JZero compiler.
 
+pub(crate) mod lower_kafka_kernel;
 pub(crate) mod lower_zero_copy;
 pub mod view;
 
 use jzero_ast::Program;
 use jzero_types::{CheckedProgram, main_println_literal};
+use lower_kafka_kernel::lower_kafka_extract_order_id;
 use lower_zero_copy::lower_zero_copy_kernel;
 use thiserror::Error;
 pub use view::{
-    AliasingProof, Inst, IrType, Terminator, ValueId, ViewMetadata,
+    AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -41,6 +43,9 @@ pub enum IrError {
 }
 
 pub fn lower(typed: CheckedProgram) -> Result<Module, IrError> {
+    if lower_kafka_kernel::find_extract_order_id(&typed.program).is_some() {
+        return lower_kafka_extract_order_id(&typed);
+    }
     if lower_zero_copy::find_scale_method(&typed.program).is_some() {
         return lower_zero_copy_kernel(&typed);
     }
@@ -76,6 +81,10 @@ pub fn lower_checked(program: Program, typed: CheckedProgram) -> Result<Module, 
 
 pub fn lower_zero_copy(typed: &CheckedProgram) -> Result<Module, IrError> {
     lower_zero_copy_kernel(typed)
+}
+
+pub fn lower_kafka_kernel(typed: &CheckedProgram) -> Result<Module, IrError> {
+    lower_kafka_extract_order_id(typed)
 }
 
 /// True if the module uses View IR (not bootstrap println).

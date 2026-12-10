@@ -184,7 +184,17 @@ When a type parameter cannot be resolved to an admitted concrete layout, the com
 
 ### Direct views and memory facts (Phase C.1)
 
-**Direct access is earned by checks and invariants** — not by trusting annotations alone. Host-owned buffers (`@ZeroCopy int[]` / `byte[]`) lower to IR **Views** (pointer + length + element layout). The compiler emits **memory facts** (`owner_id`, `max_bounds`, `NoAlias`, `lifetime_scope`) on each view. The optimizer may replace checked `ViewLoad`/`ViewStore` with **unchecked** memory ops only when data-flow proves the index stays within `ViewLength` (e.g. loop `i < buffer.length`). The runtime does not re-check proven facts on every iteration.
+**Direct access is earned by checks and invariants** — not by trusting annotations alone. Host-owned buffers (`@ZeroCopy int[]` / `byte[]`) lower to IR **Views** (pointer + length + element layout). The compiler emits **memory facts** (`owner_id`, `owner_type`, `max_bounds`, `NoAlias`, `lifetime_scope`) on each view. The optimizer may replace checked `ViewLoad`/`ViewStore` with **unchecked** memory ops only when data-flow proves the index stays within `ViewLength` (e.g. loop `i < buffer.length`). The runtime does not re-check proven facts on every iteration.
+
+#### Host-owned buffers and network I/O (Phase C.2)
+
+**The HostBuffer contract** — A **HostBuffer** is an immutable or mutable **view** of memory owned by the OS or network stack (e.g. io_uring completion buffer, Kafka record payload slice, TCP receive buffer). It is represented in source only as a `@ZeroCopy` `int[]` or `byte[]` parameter; the compiler records `owner_type` `HostNetwork` or `KafkaPayload` in view metadata.
+
+1. **No cloning** — The type checker rejects assigning a `@ZeroCopy` host parameter to a normal `byte[]` / `int[]` local, calling serializers, or any path that would copy host bytes into an arena or heap-shaped array. Host data is consumed only through View IR loads/stores.
+2. **Lifetime scope** — The view is valid only for the **network callback** (or equivalent host invoke scope). When the callback returns, the view is invalid. Returning a host buffer, storing it in a `static` field, or otherwise escaping it is a **lifetime escape** and is rejected at compile time.
+3. **Earned unchecked access** — For fixed-width reads (e.g. `offset` plus four bytes for a big-endian `int`), the compiler proves `offset + extent ≤ length` once at entry; the optimizer may elide per-byte bounds traps inside the hot path.
+
+No io_uring or socket syscalls are required in Phase C.2; hosts simulate the buffer header (pointer + length) in tests and native harnesses.
 
 ### Toolchain status (Phase B.1 today)
 

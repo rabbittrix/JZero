@@ -166,6 +166,9 @@ pub enum BinOp {
     Ge,
     And,
     Or,
+    BitAnd,
+    BitOr,
+    Shl,
 }
 
 /// Unary operators
@@ -301,6 +304,7 @@ pub struct Function {
 /// Class field
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Field {
+    pub is_static: bool,
     pub name: String,
     pub type_ann: Type,
     pub span: Span,

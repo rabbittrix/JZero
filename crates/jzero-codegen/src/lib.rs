@@ -29,7 +29,7 @@ use target_lexicon::Triple;
 use thiserror::Error;
 
 pub use emit::exported_method_symbols;
-pub use ir_views::{compile_ir_views_clif_text, count_loop_body_brif};
+pub use ir_views::{compile_ir_views_clif_text, count_kafka_body_traps, count_loop_body_brif};
 pub use jzero_ast as ast;
 pub use jzero_ir as ir;
 pub use jzero_optimizer as optimizer;
@@ -264,7 +264,7 @@ fn ir_message(ir: &IrModule) -> Result<String> {
     let block = func.blocks.first().ok_or(CodegenError::MissingBlock)?;
     match &block.terminator {
         Terminator::PrintlnStr { value } => Ok(value.clone()),
-        Terminator::Return | Terminator::Jump { .. } | Terminator::BranchIf { .. } => {
+        Terminator::Return { .. } | Terminator::Jump { .. } | Terminator::BranchIf { .. } => {
             Err(CodegenError::NoPrintln)
         }
     }

@@ -58,6 +58,10 @@ path = "integration/phase8_enterprise_hot_reload.rs"
 name = "zero_copy_kernel"
 path = "integration/zero_copy_kernel.rs"
 
+[[test]]
+name = "zero_copy_kafka"
+path = "integration/zero_copy_kafka.rs"
+
 [dev-dependencies]
 jzero-codegen.workspace = true
 jzero-jsp-migrator.workspace = true

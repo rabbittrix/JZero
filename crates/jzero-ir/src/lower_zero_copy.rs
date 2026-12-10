@@ -1,6 +1,6 @@
 //! Lower `@ZeroCopy` scale kernels to View IR (no array copies).
 
-use crate::view::{AliasingProof, Inst, IrType, Terminator, ValueId, ViewMetadata};
+use crate::view::{AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata};
 use crate::{BasicBlock, Function, IrError, Module};
 use jzero_ast::{Function as AstFunction, Program, Type};
 use jzero_types::CheckedProgram;
@@ -59,6 +59,7 @@ pub fn lower_zero_copy_kernel(typed: &CheckedProgram) -> Result<Module, IrError>
     }
 
     let view_meta = ViewMetadata {
+        owner_type: OwnerType::ArenaArray,
         owner_id: 1,
         max_bounds: u64::MAX,
         aliasing: AliasingProof::NoAlias,
@@ -155,7 +156,7 @@ pub fn lower_zero_copy_kernel(typed: &CheckedProgram) -> Result<Module, IrError>
     let exit = BasicBlock {
         name: "exit".to_string(),
         insts: vec![],
-        terminator: Terminator::Return,
+        terminator: Terminator::Return { value: None },
     };
 
     let func = Function {

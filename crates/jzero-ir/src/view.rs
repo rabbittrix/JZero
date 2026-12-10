@@ -11,9 +11,21 @@ pub enum AliasingProof {
     Unknown,
 }
 
+/// Who owns the bytes backing a view (arena array vs network/Kafka host).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum OwnerType {
+    /// `@ZeroCopy` slice over a caller-owned or arena array (in-process).
+    ArenaArray,
+    /// TCP/socket or generic host I/O buffer.
+    HostNetwork,
+    /// Kafka (or similar broker) record payload view.
+    KafkaPayload,
+}
+
 /// Carried on IR functions: proves a view's bounds and alias class at compile time.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ViewMetadata {
+    pub owner_type: OwnerType,
     pub owner_id: u32,
     pub max_bounds: u64,
     pub aliasing: AliasingProof,
@@ -65,6 +77,26 @@ pub enum Inst {
         left: ValueId,
         right: ValueId,
     },
+    LeI32 {
+        dest: ValueId,
+        left: ValueId,
+        right: ValueId,
+    },
+    AndI32 {
+        dest: ValueId,
+        left: ValueId,
+        right: ValueId,
+    },
+    ShlI32 {
+        dest: ValueId,
+        left: ValueId,
+        right: ValueId,
+    },
+    OrI32 {
+        dest: ValueId,
+        left: ValueId,
+        right: ValueId,
+    },
     /// SSA name for a function parameter.
     BindParam {
         dest: ValueId,
@@ -111,6 +143,9 @@ pub enum Terminator {
         then_block: String,
         else_block: String,
     },
-    Return,
+    Return {
+        /// SSA value to return, when known at lower time (otherwise codegen uses `0`).
+        value: Option<ValueId>,
+    },
     PrintlnStr { value: String },
 }

@@ -642,6 +642,9 @@ impl<'a, 'b> Emit<'a, 'b> {
                     BinOp::Ge => self.bool_cmp(IntCC::SignedGreaterThanOrEqual, l, r),
                     BinOp::And => self.builder.ins().band(l, r),
                     BinOp::Or => self.builder.ins().bor(l, r),
+                    BinOp::BitAnd => self.builder.ins().band(l, r),
+                    BinOp::BitOr => self.builder.ins().bor(l, r),
+                    BinOp::Shl => self.builder.ins().ishl(l, r),
                 })
             }
             ExprKind::UnaryOp { op, operand } => {

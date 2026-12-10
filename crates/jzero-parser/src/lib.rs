@@ -175,6 +175,13 @@ impl Parser {
             self.advance();
         }
 
+        let is_static = if self.check(&TokenKind::Static) {
+            self.advance();
+            true
+        } else {
+            false
+        };
+
         let type_ann = self.parse_type()?;
 
         let name = match self.advance() {
@@ -193,6 +200,7 @@ impl Parser {
         let end = self.previous_span().end;
 
         Ok(Field {
+            is_static,
             name,
             type_ann,
             span: Span::new(start, end),
@@ -563,7 +571,7 @@ impl Parser {
     }
 
     fn parse_and_expression(&mut self) -> Result<Expr, ParseError> {
-        let mut left = self.parse_equality_expression()?;
+        let mut left = self.parse_bitwise_or_expression()?;
 
         while self.check(&TokenKind::And) {
             self.advance();
@@ -573,6 +581,46 @@ impl Parser {
                 kind: ExprKind::BinaryOp {
                     left: Box::new(left),
                     op: BinOp::And,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_bitwise_or_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_bitwise_and_expression()?;
+
+        while self.check(&TokenKind::BitOr) {
+            self.advance();
+            let right = self.parse_bitwise_and_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op: BinOp::BitOr,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_bitwise_and_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_equality_expression()?;
+
+        while self.check(&TokenKind::BitAnd) {
+            self.advance();
+            let right = self.parse_equality_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op: BinOp::BitAnd,
                     right: Box::new(right),
                 },
                 span,
@@ -610,7 +658,7 @@ impl Parser {
     }
 
     fn parse_comparison_expression(&mut self) -> Result<Expr, ParseError> {
-        let mut left = self.parse_additive_expression()?;
+        let mut left = self.parse_shift_expression()?;
 
         while self.check(&TokenKind::Lt)
             || self.check(&TokenKind::Gt)
@@ -631,6 +679,26 @@ impl Parser {
                 kind: ExprKind::BinaryOp {
                     left: Box::new(left),
                     op,
+                    right: Box::new(right),
+                },
+                span,
+            };
+        }
+
+        Ok(left)
+    }
+
+    fn parse_shift_expression(&mut self) -> Result<Expr, ParseError> {
+        let mut left = self.parse_additive_expression()?;
+
+        while self.check(&TokenKind::Shl) {
+            self.advance();
+            let right = self.parse_additive_expression()?;
+            let span = Span::new(left.span.start, right.span.end);
+            left = Expr {
+                kind: ExprKind::BinaryOp {
+                    left: Box::new(left),
+                    op: BinOp::Shl,
                     right: Box::new(right),
                 },
                 span,
@@ -1114,25 +1182,31 @@ impl Parser {
 
     fn is_field_declaration(&self) -> bool {
         let mut lookahead = self.pos;
+        let mut saw_lparen = false;
 
         while lookahead < self.tokens.len() {
             match self.tokens[lookahead].kind {
                 TokenKind::Public | TokenKind::Private | TokenKind::Protected => {
                     lookahead += 1;
                 }
-                _ => break,
+                TokenKind::Static => lookahead += 1,
+                TokenKind::LParen => {
+                    saw_lparen = true;
+                    break;
+                }
+                TokenKind::Ident(_) => {
+                    lookahead += 1;
+                    break;
+                }
+                _ => lookahead += 1,
             }
         }
 
-        if lookahead < self.tokens.len() && self.tokens[lookahead].kind == TokenKind::Static {
+        if saw_lparen {
             return false;
         }
 
-        if lookahead + 2 < self.tokens.len() {
-            matches!(self.tokens[lookahead + 2].kind, TokenKind::Semicolon)
-        } else {
-            false
-        }
+        lookahead < self.tokens.len() && self.tokens[lookahead].kind == TokenKind::Semicolon
     }
 
     fn current(&self) -> &TokenKind {

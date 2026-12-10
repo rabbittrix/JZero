@@ -5,7 +5,6 @@ use cranelift_codegen::ir::condcodes::IntCC;
 use cranelift_codegen::ir::types as clif_types;
 use cranelift_codegen::ir::{AbiParam, Function, InstBuilder, MemFlags, TrapCode, UserFuncName};
 use cranelift_codegen::isa::CallConv;
-use cranelift_codegen::write_function;
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use hashbrown::HashMap;
 use jzero_arena::ARRAY_HEADER_BYTES;
@@ -189,6 +188,33 @@ impl<'a> ViewCodegen<'a> {
                     .icmp(IntCC::SignedLessThan, l, r);
                 self.values.insert(*dest, v);
             }
+            Inst::LeI32 { dest, left, right } => {
+                let l = self.val(*left);
+                let r = self.val(*right);
+                let v = self
+                    .builder
+                    .ins()
+                    .icmp(IntCC::SignedLessThanOrEqual, l, r);
+                self.values.insert(*dest, v);
+            }
+            Inst::AndI32 { dest, left, right } => {
+                let l = self.val(*left);
+                let r = self.val(*right);
+                let v = self.builder.ins().band(l, r);
+                self.values.insert(*dest, v);
+            }
+            Inst::ShlI32 { dest, left, right } => {
+                let l = self.val(*left);
+                let r = self.val(*right);
+                let v = self.builder.ins().ishl(l, r);
+                self.values.insert(*dest, v);
+            }
+            Inst::OrI32 { dest, left, right } => {
+                let l = self.val(*left);
+                let r = self.val(*right);
+                let v = self.builder.ins().bor(l, r);
+                self.values.insert(*dest, v);
+            }
             Inst::ViewLoad {
                 dest,
                 view,
@@ -246,9 +272,11 @@ impl<'a> ViewCodegen<'a> {
                     &[],
                 );
             }
-            Terminator::Return => {
-                let zero = self.builder.ins().iconst(clif_types::I32, 0);
-                self.builder.ins().return_(&[zero]);
+            Terminator::Return { value } => {
+                let ret = value
+                    .and_then(|id| self.values.get(&id).copied())
+                    .unwrap_or_else(|| self.builder.ins().iconst(clif_types::I32, 0));
+                self.builder.ins().return_(&[ret]);
             }
             Terminator::PrintlnStr { .. } => panic!("view kernel cannot println"),
         }
@@ -286,7 +314,7 @@ fn build_clif_function(func: &IrFunction) -> Function {
 
     for b in &func.blocks {
         vgen.emit_block(b, &block_map, param_ptr, param_factor);
-    }
+   }
 
     vgen.builder.seal_all_blocks();
     vgen.builder.finalize();
@@ -302,9 +330,26 @@ pub fn compile_ir_views_clif_text(ir: &IrModule, opts: &CodegenOptions) -> Resul
         .find(|f| !f.view_metadata.is_empty())
         .ok_or_else(|| compile_err("no view IR function"))?;
     let clif = build_clif_function(func);
-    let mut out = String::new();
-    write_function(&mut out, &clif).map_err(|e| compile_err(e.to_string()))?;
-    Ok(out)
+    Ok(clif.to_string())
+}
+
+/// Count `trap` instructions in the `body` block region of kafka-style kernels.
+pub fn count_kafka_body_traps(clif: &str) -> usize {
+    let mut in_body = false;
+    let mut count = 0usize;
+    for line in clif.lines() {
+        if line.contains("block body") {
+            in_body = true;
+            continue;
+        }
+        if in_body && line.starts_with("block ") && !line.contains("body") {
+            break;
+        }
+        if in_body && line.contains("trap") {
+            count += 1;
+        }
+    }
+    count
 }
 
 /// Count `brif` in loop_body CLIF region (heuristic: lines after `block loop_body`).

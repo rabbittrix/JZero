@@ -90,6 +90,14 @@ pub enum TypeError {
     ArrayEscape,
 
     #[error(
+        "host-owned buffer cannot escape its lifetime scope: {detail} (see CONTRACT.md § Direct views)"
+    )]
+    LifetimeEscapeError { detail: String },
+
+    #[error("host-owned buffer cannot be copied into a heap array (see CONTRACT.md § Host-owned buffers)")]
+    HostBufferCopyForbidden,
+
+    #[error(
         "passing an array to `{method}` parameter {index} requires `@ZeroCopy` on that parameter"
     )]
     ArrayPassedWithoutZeroCopy { method: String, index: usize },
@@ -133,6 +141,7 @@ struct MethodSig {
 
 struct ClassEnv {
     methods: HashMap<String, MethodSig>,
+    static_fields: HashMap<String, Type>,
 }
 
 struct CheckContext<'a> {
@@ -218,7 +227,21 @@ pub fn type_check_with_options(
         return Err(TypeError::MissingMain);
     }
 
-    let env = ClassEnv { methods };
+    let mut static_fields = HashMap::new();
+    for field in &class.fields {
+        if field.is_static {
+            let resolved = crate::generics::resolve_in_scope(
+                &field.type_ann,
+                &scope_from_params(&class.type_params),
+            );
+            static_fields.insert(field.name.clone(), resolved);
+        }
+    }
+
+    let env = ClassEnv {
+        methods,
+        static_fields,
+    };
 
     for m in &class.methods {
         if !m.is_static && m.name != "main" {
@@ -310,24 +333,33 @@ fn resolve_ann(ty: &Type, ctx: &CheckContext<'_>) -> Type {
 fn check_function(ctx: &CheckContext<'_>, f: &Function) -> Result<(), TypeError> {
     validate_phase2_memory(f)?;
     let mut locals = HashMap::new();
+    let mut host_params = HashMap::new();
     for p in &f.params {
         validate_annotations(&p.annotations)?;
         let resolved = resolve_ann(&p.type_ann, ctx);
         ensure_type_admitted(ctx.class_name, ctx.class_generics, &resolved)?;
+        let host = p.annotations.iter().any(|a| a.name == "ZeroCopy");
+        if host {
+            host_params.insert(p.name.clone(), true);
+        }
         locals.insert(p.name.clone(), resolved);
     }
     let return_resolved = resolve_ann(&f.return_type, ctx);
     ensure_type_admitted(ctx.class_name, ctx.class_generics, &return_resolved)?;
-    check_block(ctx, &mut locals, &f.body, &return_resolved, 0)?;
+    check_block(
+        ctx,
+        &mut locals,
+        &mut host_params,
+        &f.body,
+        &return_resolved,
+        0,
+    )?;
     Ok(())
 }
 
 fn validate_phase2_memory(f: &Function) -> Result<(), TypeError> {
     if f.annotations.iter().any(|a| a.name == "ZeroCopy") {
         return Err(TypeError::ZeroCopyOnMethod);
-    }
-    if matches!(f.return_type, Type::Array(_)) {
-        return Err(TypeError::ArrayEscape);
     }
     for p in &f.params {
         if !p.annotations.iter().any(|a| a.name == "ZeroCopy") {
@@ -350,12 +382,40 @@ fn validate_phase2_memory(f: &Function) -> Result<(), TypeError> {
 fn check_block(
     ctx: &CheckContext<'_>,
     locals: &mut HashMap<String, Type>,
+    host_params: &mut HashMap<String, bool>,
     block: &Block,
     return_ty: &Type,
     loop_depth: u32,
 ) -> Result<(), TypeError> {
     for stmt in &block.stmts {
-        check_stmt(ctx, locals, stmt, return_ty, loop_depth)?;
+        check_stmt(
+            ctx,
+            locals,
+            host_params,
+            stmt,
+            return_ty,
+            loop_depth,
+        )?;
+    }
+    Ok(())
+}
+
+fn expr_is_host_view(
+    expr: &Expr,
+    host_params: &HashMap<String, bool>,
+) -> bool {
+    matches!(
+        &expr.kind,
+        ExprKind::Variable(name) if host_params.get(name) == Some(&true)
+    )
+}
+
+fn reject_host_copy(
+    host_params: &HashMap<String, bool>,
+    value: &Expr,
+) -> Result<(), TypeError> {
+    if expr_is_host_view(value, host_params) {
+        return Err(TypeError::HostBufferCopyForbidden);
     }
     Ok(())
 }
@@ -363,6 +423,7 @@ fn check_block(
 fn check_stmt(
     ctx: &CheckContext<'_>,
     locals: &mut HashMap<String, Type>,
+    host_params: &mut HashMap<String, bool>,
     stmt: &Stmt,
     return_ty: &Type,
     loop_depth: u32,
@@ -373,7 +434,7 @@ fn check_stmt(
             type_ann,
             initializer,
         } => {
-            let init_ty = check_expr_type(initializer, locals, ctx)?;
+            let init_ty = check_expr_type(initializer, locals, host_params, ctx)?;
             let resolved = type_ann
                 .as_ref()
                 .map(|t| resolve_ann(t, ctx))
@@ -387,20 +448,30 @@ fn check_stmt(
                     found: init_ty.to_string(),
                 });
             }
+            reject_host_copy(host_params, initializer)?;
             locals.insert(name.clone(), resolved);
         }
         StmtKind::Assignment { target, value } => {
-            let target_ty = check_lvalue(target, locals, ctx)?;
-            let val_ty = check_expr_type(value, locals, ctx)?;
+            if let ExprKind::Variable(name) = &target.kind
+                && ctx.env.static_fields.contains_key(name)
+                && expr_is_host_view(value, host_params)
+            {
+                return Err(TypeError::LifetimeEscapeError {
+                    detail: format!("cannot store host buffer in static field `{name}`"),
+                });
+            }
+            let target_ty = check_lvalue(target, locals, host_params, ctx)?;
+            let val_ty = check_expr_type(value, locals, host_params, ctx)?;
             if !types_compatible(&target_ty, &val_ty) {
                 return Err(TypeError::TypeMismatch {
                     expected: target_ty.to_string(),
                     found: val_ty.to_string(),
                 });
             }
+            reject_host_copy(host_params, value)?;
         }
         StmtKind::Expr(expr) => {
-            let _ = check_expr_type(expr, locals, ctx)?;
+            let _ = check_expr_type(expr, locals, host_params, ctx)?;
         }
         StmtKind::Return(expr) => match (expr, return_ty) {
             (None, Type::Void) => {}
@@ -412,7 +483,15 @@ fn check_stmt(
                 });
             }
             (Some(e), ret) => {
-                let got = check_expr_type(e, locals, ctx)?;
+                if expr_is_host_view(e, host_params) {
+                    return Err(TypeError::LifetimeEscapeError {
+                        detail: "cannot return a host-owned buffer from this function".into(),
+                    });
+                }
+                let got = check_expr_type(e, locals, host_params, ctx)?;
+                if matches!(got, Type::Array(_)) {
+                    return Err(TypeError::ArrayEscape);
+                }
                 if !types_compatible(ret, &got) {
                     return Err(TypeError::ReturnMismatch {
                         expected: ret.to_string(),
@@ -426,27 +505,41 @@ fn check_stmt(
             then_branch,
             else_branch,
         } => {
-            let cond_ty = check_expr_type(condition, locals, ctx)?;
+            let cond_ty = check_expr_type(condition, locals, host_params, ctx)?;
             if !is_boolean(&cond_ty) {
                 return Err(TypeError::TypeMismatch {
                     expected: "boolean".to_string(),
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(ctx, locals, then_branch, return_ty, loop_depth)?;
+            check_block(
+                ctx,
+                locals,
+                host_params,
+                then_branch,
+                return_ty,
+                loop_depth,
+            )?;
             if let Some(else_b) = else_branch {
-                check_block(ctx, locals, else_b, return_ty, loop_depth)?;
+                check_block(ctx, locals, host_params, else_b, return_ty, loop_depth)?;
             }
         }
         StmtKind::While { condition, body } => {
-            let cond_ty = check_expr_type(condition, locals, ctx)?;
+            let cond_ty = check_expr_type(condition, locals, host_params, ctx)?;
             if !is_boolean(&cond_ty) {
                 return Err(TypeError::TypeMismatch {
                     expected: "boolean".to_string(),
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(ctx, locals, body, return_ty, loop_depth + 1)?;
+            check_block(
+                ctx,
+                locals,
+                host_params,
+                body,
+                return_ty,
+                loop_depth + 1,
+            )?;
         }
         StmtKind::For {
             init,
@@ -454,16 +547,37 @@ fn check_stmt(
             update,
             body,
         } => {
-            check_stmt(ctx, locals, init, return_ty, loop_depth)?;
-            let cond_ty = check_expr_type(condition, locals, ctx)?;
+            check_stmt(
+                ctx,
+                locals,
+                host_params,
+                init,
+                return_ty,
+                loop_depth,
+            )?;
+            let cond_ty = check_expr_type(condition, locals, host_params, ctx)?;
             if !is_boolean(&cond_ty) {
                 return Err(TypeError::TypeMismatch {
                     expected: "boolean".to_string(),
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(ctx, locals, body, return_ty, loop_depth + 1)?;
-            check_stmt(ctx, locals, update, return_ty, loop_depth)?;
+            check_block(
+                ctx,
+                locals,
+                host_params,
+                body,
+                return_ty,
+                loop_depth + 1,
+            )?;
+            check_stmt(
+                ctx,
+                locals,
+                host_params,
+                update,
+                return_ty,
+                loop_depth,
+            )?;
         }
         StmtKind::Break => {
             if loop_depth == 0 {
@@ -476,7 +590,7 @@ fn check_stmt(
             }
         }
         StmtKind::Block(inner) => {
-            check_block(ctx, locals, inner, return_ty, loop_depth)?;
+            check_block(ctx, locals, host_params, inner, return_ty, loop_depth)?;
         }
     }
     Ok(())
@@ -485,6 +599,7 @@ fn check_stmt(
 fn check_lvalue(
     expr: &Expr,
     locals: &HashMap<String, Type>,
+    host_params: &HashMap<String, bool>,
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     match &expr.kind {
@@ -493,11 +608,11 @@ fn check_lvalue(
             .cloned()
             .ok_or_else(|| TypeError::UnknownVariable { name: name.clone() }),
         ExprKind::ArrayAccess { array, index } => {
-            let idx_ty = check_expr_type(index, locals, ctx)?;
+            let idx_ty = check_expr_type(index, locals, host_params, ctx)?;
             if idx_ty != Type::Primitive(PrimitiveType::Int) {
                 return Err(TypeError::BadIndex(idx_ty.to_string()));
             }
-            let arr_ty = check_expr_type(array, locals, ctx)?;
+            let arr_ty = check_expr_type(array, locals, host_params, ctx)?;
             match arr_ty {
                 Type::Array(inner) => Ok(*inner),
                 other => Err(TypeError::TypeMismatch {
@@ -513,6 +628,7 @@ fn check_lvalue(
 fn check_expr_type(
     expr: &Expr,
     locals: &HashMap<String, Type>,
+    host_params: &HashMap<String, bool>,
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     match &expr.kind {
@@ -523,8 +639,8 @@ fn check_expr_type(
             .cloned()
             .ok_or_else(|| TypeError::UnknownVariable { name: name.clone() }),
         ExprKind::BinaryOp { left, op, right } => {
-            let l = check_expr_type(left, locals, ctx)?;
-            let r = check_expr_type(right, locals, ctx)?;
+            let l = check_expr_type(left, locals, host_params, ctx)?;
+            let r = check_expr_type(right, locals, host_params, ctx)?;
             match op {
                 BinOp::And | BinOp::Or => {
                     if is_boolean(&l) && is_boolean(&r) {
@@ -556,10 +672,20 @@ fn check_expr_type(
                         })
                     }
                 }
+                BinOp::BitAnd | BinOp::BitOr | BinOp::Shl => {
+                    if is_bitwise_int_pair(&l, &r) {
+                        Ok(Type::Primitive(PrimitiveType::Int))
+                    } else {
+                        Err(TypeError::TypeMismatch {
+                            expected: "int".to_string(),
+                            found: format!("{l} vs {r}"),
+                        })
+                    }
+                }
             }
         }
         ExprKind::UnaryOp { op, operand } => {
-            let o = check_expr_type(operand, locals, ctx)?;
+            let o = check_expr_type(operand, locals, host_params, ctx)?;
             match op {
                 UnOp::Neg => {
                     if is_numeric(&o) {
@@ -603,7 +729,7 @@ fn check_expr_type(
                 .into());
             }
             for arg in args {
-                let _ = check_expr_type(arg, locals, ctx)?;
+                let _ = check_expr_type(arg, locals, host_params, ctx)?;
             }
             Ok(class_type.clone())
         }
@@ -615,14 +741,14 @@ fn check_expr_type(
         } => {
             if let Some(obj) = object.as_ref() {
                 if is_system_out(obj) && method == "println" {
-                    return check_println(args, locals, ctx);
+                    return check_println(args, locals, host_params, ctx);
                 }
                 if let ExprKind::Variable(class) = &obj.kind {
                     if class == JZERO_BUFFERS {
-                        return check_jzero_buffers(method, args, locals, ctx);
+                        return check_jzero_buffers(method, args, locals, host_params, ctx);
                     }
                     if class == JZERO_SIMD {
-                        return check_jzero_simd(method, args, locals, ctx);
+                        return check_jzero_simd(method, args, locals, host_params, ctx);
                     }
                 }
                 return Err(TypeError::UnsupportedPrintln);
@@ -674,7 +800,7 @@ fn check_expr_type(
                 });
             }
             for (i, (p, arg)) in sig.params.iter().zip(args.iter()).enumerate() {
-                let got = check_expr_type(arg, locals, ctx)?;
+                let got = check_expr_type(arg, locals, host_params, ctx)?;
                 if !types_compatible(p, &got) {
                     return Err(TypeError::BadArg {
                         name: method.clone(),
@@ -693,7 +819,7 @@ fn check_expr_type(
             Ok(sig.return_type.clone())
         }
         ExprKind::FieldAccess { object, field } => {
-            let obj_ty = check_expr_type(object, locals, ctx)?;
+            let obj_ty = check_expr_type(object, locals, host_params, ctx)?;
             if let Type::Array(_) = obj_ty {
                 if field == "length" {
                     return Ok(Type::Primitive(PrimitiveType::Int));
@@ -705,11 +831,11 @@ fn check_expr_type(
             })
         }
         ExprKind::ArrayAccess { array, index } => {
-            let idx_ty = check_expr_type(index, locals, ctx)?;
+            let idx_ty = check_expr_type(index, locals, host_params, ctx)?;
             if idx_ty != Type::Primitive(PrimitiveType::Int) {
                 return Err(TypeError::BadIndex(idx_ty.to_string()));
             }
-            let arr_ty = check_expr_type(array, locals, ctx)?;
+            let arr_ty = check_expr_type(array, locals, host_params, ctx)?;
             match arr_ty {
                 Type::Array(inner) => Ok(*inner),
                 other => Err(TypeError::TypeMismatch {
@@ -728,7 +854,7 @@ fn check_expr_type(
             }
             let elem = array_element_type(&elem_ty);
             for e in elements {
-                let t = check_expr_type(e, locals, ctx)?;
+                let t = check_expr_type(e, locals, host_params, ctx)?;
                 if !types_compatible(&elem, &t) {
                     return Err(TypeError::TypeMismatch {
                         expected: elem.to_string(),
@@ -749,7 +875,7 @@ fn check_expr_type(
             if !ctx.arena_scoped {
                 return Err(TypeError::ArrayNewRequiresArena);
             }
-            let len_ty = check_expr_type(length, locals, ctx)?;
+            let len_ty = check_expr_type(length, locals, host_params, ctx)?;
             if len_ty != Type::Primitive(PrimitiveType::Int) {
                 return Err(TypeError::TypeMismatch {
                     expected: "int".to_string(),
@@ -773,6 +899,7 @@ fn check_jzero_simd(
     method: &str,
     args: &[Expr],
     locals: &HashMap<String, Type>,
+    host_params: &HashMap<String, bool>,
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     let _ = ctx;
@@ -786,7 +913,7 @@ fn check_jzero_simd(
                     found: args.len().to_string(),
                 });
             }
-            let arg_ty = check_expr_type(&args[0], locals, ctx)?;
+            let arg_ty = check_expr_type(&args[0], locals, host_params, ctx)?;
             let Type::Array(ref inner) = arg_ty else {
                 return Err(TypeError::TypeMismatch {
                     expected: "int[]".to_string(),
@@ -818,6 +945,7 @@ fn check_jzero_buffers(
     method: &str,
     args: &[Expr],
     locals: &HashMap<String, Type>,
+    host_params: &HashMap<String, bool>,
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     match method {
@@ -830,7 +958,7 @@ fn check_jzero_buffers(
                     found: args.len().to_string(),
                 });
             }
-            let arg_ty = check_expr_type(&args[0], locals, ctx)?;
+            let arg_ty = check_expr_type(&args[0], locals, host_params, ctx)?;
             let Type::Array(ref inner) = arg_ty else {
                 return Err(TypeError::TypeMismatch {
                     expected: "int[]".to_string(),
@@ -858,7 +986,7 @@ fn check_jzero_buffers(
                 });
             }
             for (i, arg) in args.iter().enumerate() {
-                let ty = check_expr_type(arg, locals, ctx)?;
+                let ty = check_expr_type(arg, locals, host_params, ctx)?;
                 let ok = if i == 0 {
                     matches!(
                         ty,
@@ -891,12 +1019,13 @@ fn check_jzero_buffers(
 fn check_println(
     args: &[Expr],
     locals: &HashMap<String, Type>,
+    host_params: &HashMap<String, bool>,
     ctx: &CheckContext<'_>,
 ) -> Result<Type, TypeError> {
     if args.len() != 1 {
         return Err(TypeError::UnsupportedPrintln);
     }
-    let t = check_expr_type(&args[0], locals, ctx)?;
+    let t = check_expr_type(&args[0], locals, host_params, ctx)?;
     match t {
         Type::String => Ok(Type::Void),
         Type::Primitive(PrimitiveType::Int) => Ok(Type::Void),
@@ -932,6 +1061,23 @@ fn is_boolean(ty: &Type) -> bool {
     matches!(ty, Type::Primitive(PrimitiveType::Boolean))
 }
 
+fn is_bitwise_int_pair(left: &Type, right: &Type) -> bool {
+    let widen = |t: &Type| -> Type {
+        if matches!(
+            t,
+            Type::Primitive(PrimitiveType::Byte)
+                | Type::Primitive(PrimitiveType::Short)
+                | Type::Primitive(PrimitiveType::Char)
+        ) {
+            Type::Primitive(PrimitiveType::Int)
+        } else {
+            t.clone()
+        }
+    };
+    widen(left) == Type::Primitive(PrimitiveType::Int)
+        && widen(right) == Type::Primitive(PrimitiveType::Int)
+}
+
 fn is_numeric(ty: &Type) -> bool {
     matches!(
         ty,
@@ -957,6 +1103,15 @@ fn types_compatible(expected: &Type, found: &Type) -> bool {
         (
             Type::Primitive(PrimitiveType::Long),
             Type::Primitive(PrimitiveType::Int)
+        ) | (
+            Type::Primitive(PrimitiveType::Int),
+            Type::Primitive(PrimitiveType::Byte)
+        ) | (
+            Type::Primitive(PrimitiveType::Int),
+            Type::Primitive(PrimitiveType::Short)
+        ) | (
+            Type::Primitive(PrimitiveType::Int),
+            Type::Primitive(PrimitiveType::Char)
         )
     )
 }
@@ -1059,6 +1214,73 @@ public class Box<T extends Serializable> {
         assert!(matches!(
             err,
             TypeError::Generics(crate::generics::GenericCheckError::RawType { .. })
+        ));
+    }
+
+    #[test]
+    fn reject_host_buffer_copy_to_heap_array() {
+        let src = r#"
+public class KafkaCopy {
+    public static void bad(@ZeroCopy byte[] payload) {
+        byte[] copy = payload;
+    }
+}
+"#;
+        let program = parse_source(src).expect("parse");
+        let err = type_check_with_options(
+            program,
+            TypeCheckOptions {
+                require_main: false,
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(err, TypeError::HostBufferCopyForbidden));
+    }
+
+    #[test]
+    fn reject_host_buffer_return_lifetime_escape() {
+        let src = r#"
+public class KafkaReturn {
+    public static byte[] leak(@ZeroCopy byte[] payload) {
+        return payload;
+    }
+}
+"#;
+        let program = parse_source(src).expect("parse");
+        let err = type_check_with_options(
+            program,
+            TypeCheckOptions {
+                require_main: false,
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::LifetimeEscapeError { .. }
+        ));
+    }
+
+    #[test]
+    fn reject_host_buffer_static_field_escape() {
+        let src = r#"
+public class KafkaStatic {
+    static byte[] stash;
+    public static void hide(@ZeroCopy byte[] payload) {
+        stash = payload;
+    }
+}
+"#;
+        let program = parse_source(src).expect("parse");
+        let err = type_check_with_options(
+            program,
+            TypeCheckOptions {
+                require_main: false,
+            },
+        )
+        .unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::LifetimeEscapeError { .. }
         ));
     }
 
