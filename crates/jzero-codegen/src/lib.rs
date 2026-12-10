@@ -133,7 +133,8 @@ impl CodegenOptions {
             opt_level: OptLevel::Speed,
             simd: simd::target_supports_i32x4_simd(&Triple::host()),
             link: LinkOptions::default(),
-            position_independent: false,
+            // macOS PIE executables reject text relocs from non-PIC objects.
+            position_independent: cfg!(target_os = "macos"),
         }
     }
 
@@ -361,6 +362,7 @@ pub fn link_executable_with(object: &Path, output: &Path, opts: &LinkOptions) ->
         "-o".into(),
         output_str.clone(),
     ];
+    clang_cmd.extend(link::clang_executable_link_args());
     clang_cmd.extend(link::clang_link_extra_args(opts, output));
 
     if try_link_owned(&clang_cmd) {
@@ -373,6 +375,7 @@ pub fn link_executable_with(object: &Path, output: &Path, opts: &LinkOptions) ->
         "-o".into(),
         output_str.clone(),
     ];
+    cc_cmd.extend(link::clang_executable_link_args());
     cc_cmd.extend(link::clang_link_extra_args(opts, output));
     if try_link_owned(&cc_cmd) {
         return Ok(());
@@ -409,18 +412,103 @@ pub fn link_executable_with(object: &Path, output: &Path, opts: &LinkOptions) ->
                 return Ok(());
             }
         }
-    } else if let Some(lld) = rust_lld_path() {
-        let lld_str = path_to_string(&lld)?;
-        let mut lld_args = vec![lld_str, object_str.clone(), "-o".into(), output_str];
-        lld_args.extend(link::clang_link_extra_args(opts, output));
-        if try_link_owned(&lld_args) {
-            return Ok(());
-        }
+    } else if try_rust_lld_executable_link(&object_str, &output_str, opts, output) {
+        return Ok(());
     }
 
     Err(CodegenError::NoLinker {
         path: object.display().to_string(),
     })
+}
+
+fn macos_lld_arch() -> &'static str {
+    match std::env::consts::ARCH {
+        "aarch64" => "arm64",
+        "x86_64" => "x86_64",
+        arch => arch,
+    }
+}
+
+fn rust_toolchain_bin(name: &str) -> Option<std::path::PathBuf> {
+    let output = Command::new("rustc")
+        .args(["--print", "target-libdir"])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let libdir = String::from_utf8(output.stdout).ok()?;
+    let libdir = libdir.trim();
+    let candidate = Path::new(libdir).join("..").join("bin").join(name);
+    candidate.canonicalize().ok().filter(|p| p.exists())
+}
+
+fn try_rust_lld_executable_link(
+    object_str: &str,
+    output_str: &str,
+    opts: &LinkOptions,
+    output: &Path,
+) -> bool {
+    if cfg!(target_os = "macos") {
+        let arch = macos_lld_arch();
+        let flavors: &[&str] = if arch == "arm64" {
+            &["darwinnew", "darwin"]
+        } else {
+            &["darwin", "darwinnew"]
+        };
+        if let Some(lld) = rust_lld_path() {
+            let lld_str = match path_to_string(&lld) {
+                Ok(s) => s,
+                Err(_) => return false,
+            };
+            for flavor in flavors {
+                let mut lld_args = vec![
+                    lld_str.clone(),
+                    "-flavor".into(),
+                    (*flavor).into(),
+                    "-arch".into(),
+                    arch.into(),
+                    object_str.into(),
+                    "-o".into(),
+                    output_str.into(),
+                    "-lSystem".into(),
+                ];
+                lld_args.extend(link::clang_link_extra_args(opts, output));
+                if try_link_owned(&lld_args) {
+                    return true;
+                }
+            }
+        }
+        if let Some(ld64) = rust_toolchain_bin("ld64.lld") {
+            let ld64_str = match path_to_string(&ld64) {
+                Ok(s) => s,
+                Err(_) => return false,
+            };
+            let mut lld_args = vec![
+                ld64_str,
+                "-arch".into(),
+                arch.into(),
+                object_str.into(),
+                "-o".into(),
+                output_str.into(),
+                "-lSystem".into(),
+            ];
+            lld_args.extend(link::clang_link_extra_args(opts, output));
+            return try_link_owned(&lld_args);
+        }
+        return false;
+    }
+
+    let Some(lld) = rust_lld_path() else {
+        return false;
+    };
+    let lld_str = match path_to_string(&lld) {
+        Ok(s) => s,
+        Err(_) => return false,
+    };
+    let mut lld_args = vec![lld_str, object_str.into(), "-o".into(), output_str.into()];
+    lld_args.extend(link::clang_link_extra_args(opts, output));
+    try_link_owned(&lld_args)
 }
 
 fn rust_lld_path() -> Option<std::path::PathBuf> {

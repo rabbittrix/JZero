@@ -40,6 +40,11 @@ impl LinkOptions {
     }
 }
 
+/// Extra flags when linking a relocatable object into a host executable.
+pub fn clang_executable_link_args() -> Vec<String> {
+    Vec::new()
+}
+
 /// Extra flags for `clang` / `cc` when linking JZero object files.
 pub fn clang_link_extra_args(opts: &LinkOptions, output: &Path) -> Vec<String> {
     let mut args = Vec::new();
