@@ -1,0 +1,9 @@
+# Match proc-macro DLL ABI to rust-toolchain.toml (Cursor/rust-analyzer use this rustc).
+[rustc]
+source = "discover"
+
+[cargo]
+extraEnv = { RUSTUP_TOOLCHAIN = "1.97.1" }
+
+[server]
+extraEnv = { RUSTUP_TOOLCHAIN = "1.97.1" }

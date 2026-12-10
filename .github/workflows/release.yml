@@ -38,15 +38,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          toolchain: 1.88.0
+          toolchain: 1.97.1
       - name: rustc version
         shell: bash
-        run: |
-          rustc --version
-          rustc --version | grep -E '1\.8[89]|1\.9[0-9]' || (echo "Expected Rust >= 1.88" && exit 1)
+        run: rustc --version
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: rustc-1.88.0-v2
+          shared-key: rustc-1.97.1-v1
       - name: build release binaries
         run: |
           cargo build --release --locked -p jzero-aot-cli -p jzero-aot-lsp

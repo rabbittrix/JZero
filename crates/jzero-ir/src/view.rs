@@ -36,10 +36,7 @@ pub struct ViewMetadata {
 pub enum IrType {
     I32,
     I64,
-    View {
-        element_type: Type,
-        mutable: bool,
-    },
+    View { element_type: Type, mutable: bool },
 }
 
 impl IrType {
@@ -60,7 +57,10 @@ impl IrType {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum Inst {
     Nop,
-    ConstI32 { dest: ValueId, value: i32 },
+    ConstI32 {
+        dest: ValueId,
+        value: i32,
+    },
     AddI32 {
         dest: ValueId,
         left: ValueId,
@@ -110,7 +110,10 @@ pub enum Inst {
         mutable: bool,
         metadata_index: usize,
     },
-    ViewLength { dest: ValueId, view: ValueId },
+    ViewLength {
+        dest: ValueId,
+        view: ValueId,
+    },
     ViewLoad {
         dest: ValueId,
         view: ValueId,
@@ -137,7 +140,9 @@ pub enum Inst {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Terminator {
-    Jump { target: String },
+    Jump {
+        target: String,
+    },
     BranchIf {
         cond: ValueId,
         then_block: String,
@@ -147,5 +152,7 @@ pub enum Terminator {
         /// SSA value to return, when known at lower time (otherwise codegen uses `0`).
         value: Option<ValueId>,
     },
-    PrintlnStr { value: String },
+    PrintlnStr {
+        value: String,
+    },
 }

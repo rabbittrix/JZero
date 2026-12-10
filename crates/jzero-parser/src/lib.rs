@@ -2,24 +2,48 @@
 //!
 //! Converts token stream into AST.
 
+use std::error::Error;
+use std::fmt;
+
 use jzero_ast::*;
 use jzero_lexer::{LexerError, Token, TokenKind, lex};
-use thiserror::Error;
 
-#[derive(Error, Debug)]
+#[derive(Debug, Clone)]
 pub enum ParseError {
-    #[error("Unexpected token {token:?} at {span}")]
-    UnexpectedToken { token: TokenKind, span: Span },
-
-    #[error("Expected {expected} but found {found:?} at {span}")]
+    UnexpectedToken {
+        token: TokenKind,
+        span: Span,
+    },
     Expected {
         expected: String,
         found: TokenKind,
         span: Span,
     },
+    Lexer(LexerError),
+}
 
-    #[error("Lexer error: {0}")]
-    Lexer(#[from] LexerError),
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParseError::UnexpectedToken { token, span } => {
+                write!(f, "Unexpected token {token:?} at {span}")
+            }
+            ParseError::Expected {
+                expected,
+                found,
+                span,
+            } => write!(f, "Expected {expected} but found {found:?} at {span}"),
+            ParseError::Lexer(e) => write!(f, "Lexer error: {e}"),
+        }
+    }
+}
+
+impl Error for ParseError {}
+
+impl From<LexerError> for ParseError {
+    fn from(err: LexerError) -> Self {
+        ParseError::Lexer(err)
+    }
 }
 
 pub fn parse_source(source: &str) -> Result<Program, ParseError> {
@@ -371,16 +395,11 @@ impl Parser {
         if !Self::token_starts_type(self.current()) {
             return false;
         }
-        let saved = self.pos;
         let mut p = Parser {
             tokens: self.tokens.clone(),
-            pos: saved,
+            pos: self.pos,
         };
-        let Ok(ty) = p.parse_type() else {
-            return false;
-        };
-        let _ = ty;
-        matches!(p.current(), TokenKind::Ident(_))
+        p.parse_type().is_ok() && matches!(p.current(), TokenKind::Ident(_))
     }
 
     fn token_starts_type(kind: &TokenKind) -> bool {
@@ -1265,7 +1284,7 @@ impl Parser {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jzero_lexer::Lexer;
+    use jzero_lexer::{Lexer, TokenKind, lex};
 
     #[test]
     fn test_parse_hello_world() {
@@ -1347,8 +1366,8 @@ public class Box<T extends Serializable> {
         );
     }
 
+    #[test]
     fn parse_new_int_array_init() {
-        use jzero_lexer::{TokenKind, lex};
         let snippet = "new int[] { 1 }";
         let kinds: Vec<_> = lex(snippet)
             .unwrap()

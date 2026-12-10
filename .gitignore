@@ -27,3 +27,6 @@ Instructions.md
 /crates/*/README.md
 /crates/*/LICENSE-MIT
 /crates/*/LICENSE-APACHE
+
+# Java baseline classes (sources in benches/java_baseline/)
+benches/java_baseline/**/*.class

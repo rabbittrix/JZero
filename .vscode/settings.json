@@ -1,6 +1,14 @@
 {
+  "rust-analyzer.rustc.source": "discover",
+  "rust-analyzer.cargo.extraEnv": {
+    "RUSTUP_TOOLCHAIN": "1.97.1"
+  },
+  "rust-analyzer.server.extraEnv": {
+    "RUSTUP_TOOLCHAIN": "1.97.1"
+  },
   "files.watcherExclude": {
-    "**/target/**": true
+    "**/target/**/incremental/**": true,
+    "**/target/**/build/**": true
   },
   "java.project.sourcePaths": [
     "examples/jzero-stubs",

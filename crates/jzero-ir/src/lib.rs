@@ -9,9 +9,7 @@ use jzero_types::{CheckedProgram, main_println_literal};
 use lower_kafka_kernel::lower_kafka_extract_order_id;
 use lower_zero_copy::lower_zero_copy_kernel;
 use thiserror::Error;
-pub use view::{
-    AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata,
-};
+pub use view::{AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Module {

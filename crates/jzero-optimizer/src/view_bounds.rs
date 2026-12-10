@@ -52,10 +52,7 @@ fn eliminate_loop_bounds(func: &mut Function) {
         for inst in &mut block.insts {
             match inst {
                 Inst::ViewLoad {
-                    view,
-                    index,
-                    dest,
-                    ..
+                    view, index, dest, ..
                 } if *index == induction => {
                     *inst = Inst::UncheckedViewLoad {
                         dest: *dest,
@@ -64,10 +61,7 @@ fn eliminate_loop_bounds(func: &mut Function) {
                     };
                 }
                 Inst::ViewStore {
-                    view,
-                    index,
-                    value,
-                    ..
+                    view, index, value, ..
                 } if *index == induction => {
                     *inst = Inst::UncheckedViewStore {
                         view: *view,
@@ -163,10 +157,7 @@ fn eliminate_host_slice_bounds(func: &mut Function) {
         let snap = block.insts.clone();
         for inst in &mut block.insts {
             let Inst::ViewLoad {
-                view,
-                index,
-                dest,
-                ..
+                view, index, dest, ..
             } = inst
             else {
                 continue;

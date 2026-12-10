@@ -1,0 +1,36 @@
+[package]
+name = "jzero-benchmarks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "JZero vs JVM benchmark harness (Phase D.3+)"
+publish = false
+
+[lib]
+name = "jzero_benchmarks"
+path = "src/lib.rs"
+
+[[bench]]
+name = "kafka_extract"
+harness = false
+
+[[bin]]
+name = "benchmark_report"
+path = "src/bin/benchmark_report.rs"
+
+[dependencies]
+bumpalo.workspace = true
+crc32fast = "1.4"
+hashbrown = { workspace = true }
+hdrhistogram = "7.5"
+jzero-arena.workspace = true
+rand = "0.8"
+
+[dev-dependencies]
+criterion.workspace = true
+jzero-codegen.workspace = true
+jzero-ir.workspace = true
+jzero-optimizer.workspace = true
+jzero-parser.workspace = true
+jzero-types.workspace = true

@@ -94,7 +94,9 @@ pub enum TypeError {
     )]
     LifetimeEscapeError { detail: String },
 
-    #[error("host-owned buffer cannot be copied into a heap array (see CONTRACT.md § Host-owned buffers)")]
+    #[error(
+        "host-owned buffer cannot be copied into a heap array (see CONTRACT.md § Host-owned buffers)"
+    )]
     HostBufferCopyForbidden,
 
     #[error(
@@ -388,32 +390,19 @@ fn check_block(
     loop_depth: u32,
 ) -> Result<(), TypeError> {
     for stmt in &block.stmts {
-        check_stmt(
-            ctx,
-            locals,
-            host_params,
-            stmt,
-            return_ty,
-            loop_depth,
-        )?;
+        check_stmt(ctx, locals, host_params, stmt, return_ty, loop_depth)?;
     }
     Ok(())
 }
 
-fn expr_is_host_view(
-    expr: &Expr,
-    host_params: &HashMap<String, bool>,
-) -> bool {
+fn expr_is_host_view(expr: &Expr, host_params: &HashMap<String, bool>) -> bool {
     matches!(
         &expr.kind,
         ExprKind::Variable(name) if host_params.get(name) == Some(&true)
     )
 }
 
-fn reject_host_copy(
-    host_params: &HashMap<String, bool>,
-    value: &Expr,
-) -> Result<(), TypeError> {
+fn reject_host_copy(host_params: &HashMap<String, bool>, value: &Expr) -> Result<(), TypeError> {
     if expr_is_host_view(value, host_params) {
         return Err(TypeError::HostBufferCopyForbidden);
     }
@@ -512,14 +501,7 @@ fn check_stmt(
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(
-                ctx,
-                locals,
-                host_params,
-                then_branch,
-                return_ty,
-                loop_depth,
-            )?;
+            check_block(ctx, locals, host_params, then_branch, return_ty, loop_depth)?;
             if let Some(else_b) = else_branch {
                 check_block(ctx, locals, host_params, else_b, return_ty, loop_depth)?;
             }
@@ -532,14 +514,7 @@ fn check_stmt(
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(
-                ctx,
-                locals,
-                host_params,
-                body,
-                return_ty,
-                loop_depth + 1,
-            )?;
+            check_block(ctx, locals, host_params, body, return_ty, loop_depth + 1)?;
         }
         StmtKind::For {
             init,
@@ -547,14 +522,7 @@ fn check_stmt(
             update,
             body,
         } => {
-            check_stmt(
-                ctx,
-                locals,
-                host_params,
-                init,
-                return_ty,
-                loop_depth,
-            )?;
+            check_stmt(ctx, locals, host_params, init, return_ty, loop_depth)?;
             let cond_ty = check_expr_type(condition, locals, host_params, ctx)?;
             if !is_boolean(&cond_ty) {
                 return Err(TypeError::TypeMismatch {
@@ -562,22 +530,8 @@ fn check_stmt(
                     found: cond_ty.to_string(),
                 });
             }
-            check_block(
-                ctx,
-                locals,
-                host_params,
-                body,
-                return_ty,
-                loop_depth + 1,
-            )?;
-            check_stmt(
-                ctx,
-                locals,
-                host_params,
-                update,
-                return_ty,
-                loop_depth,
-            )?;
+            check_block(ctx, locals, host_params, body, return_ty, loop_depth + 1)?;
+            check_stmt(ctx, locals, host_params, update, return_ty, loop_depth)?;
         }
         StmtKind::Break => {
             if loop_depth == 0 {
@@ -1254,10 +1208,7 @@ public class KafkaReturn {
             },
         )
         .unwrap_err();
-        assert!(matches!(
-            err,
-            TypeError::LifetimeEscapeError { .. }
-        ));
+        assert!(matches!(err, TypeError::LifetimeEscapeError { .. }));
     }
 
     #[test]
@@ -1278,10 +1229,7 @@ public class KafkaStatic {
             },
         )
         .unwrap_err();
-        assert!(matches!(
-            err,
-            TypeError::LifetimeEscapeError { .. }
-        ));
+        assert!(matches!(err, TypeError::LifetimeEscapeError { .. }));
     }
 
     #[test]

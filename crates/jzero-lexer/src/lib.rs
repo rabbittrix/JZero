@@ -5,7 +5,7 @@
 use jzero_ast::Span;
 use thiserror::Error;
 
-#[derive(Error, Debug)]
+#[derive(Error, Debug, Clone, Copy)]
 pub enum LexerError {
     #[error("Unexpected character '{char}' at position {position}")]
     UnexpectedChar { char: char, position: usize },
@@ -487,9 +487,7 @@ impl<'a> Lexer<'a> {
         {
             self.pos += 2;
             let hex_start = self.pos;
-            while self.pos < self.chars.len()
-                && self.chars[self.pos].is_ascii_hexdigit()
-            {
+            while self.pos < self.chars.len() && self.chars[self.pos].is_ascii_hexdigit() {
                 self.pos += 1;
             }
             if hex_start == self.pos {

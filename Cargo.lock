@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "adler2"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -133,6 +139,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
 name = "bitflags"
 version = "1.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -161,6 +173,12 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 dependencies = [
  "allocator-api2",
 ]
+
+[[package]]
+name = "byteorder"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "bytes"
@@ -468,6 +486,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "crossbeam-channel"
+version = "0.5.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
+dependencies = [
+ "crossbeam-utils",
+]
+
+[[package]]
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -676,6 +703,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
+name = "flate2"
+version = "1.1.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
+dependencies = [
+ "crc32fast",
+ "miniz_oxide",
+ "zlib-rs",
+]
+
+[[package]]
 name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -784,6 +822,17 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
+version = "0.2.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "wasi",
+]
+
+[[package]]
+name = "getrandom"
 version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
@@ -842,6 +891,20 @@ dependencies = [
  "allocator-api2",
  "equivalent",
  "foldhash 0.2.0",
+]
+
+[[package]]
+name = "hdrhistogram"
+version = "7.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f49d1053f4708f0af3cf9fc5bffc7e68a914a3c45becb231c80068c9c3f78bea"
+dependencies = [
+ "base64",
+ "byteorder",
+ "crossbeam-channel",
+ "flate2",
+ "nom",
+ "num-traits",
 ]
 
 [[package]]
@@ -1053,7 +1116,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-arena"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bumpalo",
  "criterion",
@@ -1061,7 +1124,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-ast"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "pretty_assertions",
  "serde",
@@ -1069,7 +1132,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-cli"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "ariadne",
@@ -1099,7 +1162,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-codegen"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -1123,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-enterprise"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "hex",
@@ -1134,7 +1197,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-ir"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cranelift-entity",
  "hashbrown 0.15.5",
@@ -1151,7 +1214,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-jsp-migrator"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "clap",
  "indexmap",
@@ -1170,7 +1233,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-lexer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "criterion",
  "jzero-aot-ast",
@@ -1180,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-lsp"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "dashmap 6.2.1",
  "jzero-aot-ast",
@@ -1201,7 +1264,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-optimizer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "criterion",
  "hashbrown 0.15.5",
@@ -1218,17 +1281,16 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-parser"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "jzero-aot-ast",
  "jzero-aot-lexer",
  "pretty_assertions",
- "thiserror",
 ]
 
 [[package]]
 name = "jzero-aot-runtime"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "criterion",
  "jzero-aot-arena",
@@ -1241,7 +1303,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-scheduler"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "criterion",
  "jzero-aot-arena",
@@ -1251,7 +1313,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-types"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hashbrown 0.15.5",
  "indexmap",
@@ -1266,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "jzero-aot-verify"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "jzero-aot-parser",
  "jzero-aot-types",
@@ -1275,8 +1337,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "jzero-benchmarks"
+version = "0.2.1"
+dependencies = [
+ "bumpalo",
+ "crc32fast",
+ "criterion",
+ "hashbrown 0.15.5",
+ "hdrhistogram",
+ "jzero-aot-arena",
+ "jzero-aot-codegen",
+ "jzero-aot-ir",
+ "jzero-aot-optimizer",
+ "jzero-aot-parser",
+ "jzero-aot-types",
+ "rand",
+]
+
+[[package]]
 name = "jzero-workspace-tests"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "jzero-aot-codegen",
  "jzero-aot-enterprise",
@@ -1413,6 +1493,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 
 [[package]]
+name = "miniz_oxide"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
+dependencies = [
+ "adler2",
+ "simd-adler32",
+]
+
+[[package]]
 name = "mio"
 version = "1.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1434,6 +1524,15 @@ name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+
+[[package]]
+name = "nom"
+version = "8.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "nu-ansi-term"
@@ -1629,6 +1728,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ppv-lite86"
+version = "0.2.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
+dependencies = [
+ "zerocopy",
+]
+
+[[package]]
 name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1667,6 +1775,36 @@ name = "r-efi"
 version = "7.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
+
+[[package]]
+name = "rand"
+version = "0.8.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
+dependencies = [
+ "libc",
+ "rand_chacha",
+ "rand_core",
+]
+
+[[package]]
+name = "rand_chacha"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88"
+dependencies = [
+ "ppv-lite86",
+ "rand_core",
+]
+
+[[package]]
+name = "rand_core"
+version = "0.6.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+dependencies = [
+ "getrandom 0.2.17",
+]
 
 [[package]]
 name = "rayon"
@@ -1914,6 +2052,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "simd-adler32"
+version = "0.3.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
+
+[[package]]
 name = "simdutf8"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2008,7 +2152,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -2560,6 +2704,12 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
+
+[[package]]
+name = "zlib-rs"
+version = "0.6.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"
 
 [[package]]
 name = "zmij"

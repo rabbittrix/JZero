@@ -7,6 +7,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-10
+
+### Added
+
+- **Phase C.1 — zero-copy kernel:** View IR, host/arena `OwnerType`, bounds elimination in the optimizer, Cranelift codegen for views, `zero_copy_kernel` integration test
+- **Phase C.2 — host-owned buffers:** Kafka/network slice lowering, `LifetimeEscapeError` / `HostBufferCopyForbidden`, `zero_copy_kafka` test, [docs/PROOF_OF_ZERO_COPY.md](docs/PROOF_OF_ZERO_COPY.md)
+- **Phase B.1** scheduler/arena integration and related CONTRACT pipeline work
+- Workspace `jzero-benchmarks` harness (not published to crates.io), Java HotSpot baselines, [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md)
+
+### Changed
+
+- CI/toolchain: Rust **1.88** via `rust-toolchain.toml`, locked CI builds, `encoding_rs` pin
+
+### Publish
+
+- `jzero-aot-*` **0.2.1** on [crates.io](https://crates.io/search?q=jzero-aot)
+
 ## [0.2.0] - 2025-12-09
 
 **Honest status:** Early production for the [CONTRACT](CONTRACT.md) Java subset—strong beta for pilots, JSP extraction, and internal native hot paths. **Not** a universal JVM or Spring Boot drop-in replacement.

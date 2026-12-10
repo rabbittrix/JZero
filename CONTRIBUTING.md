@@ -4,9 +4,23 @@
 
 ## Requirements
 
-- Rust **1.88+** (see `rust-version` in the workspace `Cargo.toml`; edition 2024)
+- **Pinned toolchain:** `rust-toolchain.toml` (currently **1.97.1**). `rustup` uses it automatically in this repo; it should match Cursor/rust-analyzer’s proc-macro rustc so derives like `thiserror` work in the IDE.
+- **MSRV:** `rust-version` in the workspace `Cargo.toml` (currently **1.88**). CI job `msrv` checks `cargo check --workspace` on that version.
 - `cargo test --workspace`, `cargo fmt --all`, and `cargo clippy --workspace -- -D warnings` before submitting changes
 - CI runs the same checks on Ubuntu, Windows, and macOS (see `.github/workflows/ci.yml`)
+
+After changing the pinned toolchain version, rebuild and **restart rust-analyzer** in the editor.
+
+```bash
+# bash / Git Bash
+cargo clean && cargo check --workspace --locked
+```
+
+```powershell
+# Windows PowerShell 5.x (`&&` is not supported)
+cargo clean; cargo check --workspace --locked
+# or: .\scripts\refresh-toolchain.ps1
+```
 
 ## Workflow
 

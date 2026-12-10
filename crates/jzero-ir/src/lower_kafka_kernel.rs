@@ -1,8 +1,6 @@
 //! Lower `KafkaProcessor.extractOrderId` to View IR over a host-owned payload.
 
-use crate::view::{
-    AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata,
-};
+use crate::view::{AliasingProof, Inst, IrType, OwnerType, Terminator, ValueId, ViewMetadata};
 use crate::{BasicBlock, Function, IrError, Module};
 use jzero_ast::{Function as AstFunction, PrimitiveType, Program, Type};
 use jzero_types::CheckedProgram;

@@ -49,7 +49,7 @@ Verify `.sha256` checksums next to each archive. Full steps: [docs/INSTALL.md](d
 Crates use the **`jzero-aot-*`** prefix (plain `jzero-*` on crates.io is a different project).
 
 ```bash
-rustup update stable   # Rust 1.88+ (edition 2024)
+rustup update stable   # MSRV 1.88+; `rust-toolchain.toml` pins the dev/CI toolchain
 cargo install jzero-aot-cli
 jzero-aot --version
 ```
@@ -264,6 +264,7 @@ The **Phase 1b–8 CONTRACT subset** is documented in [CONTRACT.md](CONTRACT.md)
 | `jzero-lsp` | `jzero-aot-lsp` | LSP (diagnostics, hover, completion) |
 | `jzero-jsp-migrator` | `jzero-aot-jsp-migrator` | JSP extraction |
 | `jzero-cli` | `jzero-aot-cli` | CLI (`jzero-aot` binary) |
+| `jzero-benchmarks` | *(workspace only)* | JVM vs JZero Kafka extract benchmarks (Phase D.3) |
 
 ---
 
@@ -283,6 +284,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), [doc
 **CI / releases:** `.github/workflows/ci.yml` (test, clippy, fmt) and `release.yml` (binaries on version tags).
 
 **Publish to crates.io (maintainers):** `.\scripts\publish.ps1` (dry-run by default) — [docs/PUBLISHING.md](docs/PUBLISHING.md).
+
+---
+
+## Performance evidence (Phase C–D)
+
+JZero is no longer only a compiler design on paper — zero-copy and bounds elimination are measured against a JVM baseline:
+
+- [docs/PROOF_OF_ZERO_COPY.md](docs/PROOF_OF_ZERO_COPY.md) — Cranelift CLIF showing `notrap` loads on the Kafka hot path
+- [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) — Phase D.3.1 suite: Kafka extract, 1 MiB CRC32, 50-field order parse, branch-heavy scan, 10k HashMap lookups (hdrhistogram P99 + peak RSS); regenerate with `cargo run -p jzero-benchmarks --release --bin benchmark_report`
 
 ---
 

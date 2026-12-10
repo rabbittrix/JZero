@@ -18,7 +18,15 @@ const HEADER_SIZE: i64 = ARRAY_HEADER_BYTES as i64;
 struct ViewCodegen<'a> {
     builder: FunctionBuilder<'a>,
     values: HashMap<ValueId, cranelift_codegen::ir::Value>,
-    views: HashMap<ValueId, (cranelift_codegen::ir::Value, cranelift_codegen::ir::Value, i64, cranelift_codegen::ir::Type)>,
+    views: HashMap<
+        ValueId,
+        (
+            cranelift_codegen::ir::Value,
+            cranelift_codegen::ir::Value,
+            i64,
+            cranelift_codegen::ir::Type,
+        ),
+    >,
 }
 
 impl<'a> ViewCodegen<'a> {
@@ -46,10 +54,7 @@ impl<'a> ViewCodegen<'a> {
         let block_ok = self.builder.create_block();
         let block_trap = self.builder.create_block();
         let idx64 = self.builder.ins().sextend(clif_types::I64, index);
-        let in_bounds = self
-            .builder
-            .ins()
-            .icmp(IntCC::UnsignedLessThan, idx64, len);
+        let in_bounds = self.builder.ins().icmp(IntCC::UnsignedLessThan, idx64, len);
         self.builder
             .ins()
             .brif(in_bounds, block_ok, &[], block_trap, &[]);
@@ -60,13 +65,7 @@ impl<'a> ViewCodegen<'a> {
         self.builder.seal_block(block_ok);
     }
 
-    fn emit_view_load(
-        &mut self,
-        dest: ValueId,
-        view: ValueId,
-        index: ValueId,
-        unchecked: bool,
-    ) {
+    fn emit_view_load(&mut self, dest: ValueId, view: ValueId, index: ValueId, unchecked: bool) {
         let (base, len, elem_size, elem_clif) = self.views[&view];
         let index_v = self.val(index);
         if !unchecked {
@@ -92,13 +91,7 @@ impl<'a> ViewCodegen<'a> {
         self.values.insert(dest, widened);
     }
 
-    fn emit_view_store(
-        &mut self,
-        view: ValueId,
-        index: ValueId,
-        value: ValueId,
-        unchecked: bool,
-    ) {
+    fn emit_view_store(&mut self, view: ValueId, index: ValueId, value: ValueId, unchecked: bool) {
         let (base, len, elem_size, elem_clif) = self.views[&view];
         let index_v = self.val(index);
         if !unchecked {
@@ -140,9 +133,7 @@ impl<'a> ViewCodegen<'a> {
                 self.values.insert(*dest, v);
             }
             Inst::ViewFromParam {
-                dest,
-                element_type,
-                ..
+                dest, element_type, ..
             } => {
                 let elem_clif = Self::elem_clif(element_type);
                 let elem_size = IrType::View {
@@ -150,10 +141,10 @@ impl<'a> ViewCodegen<'a> {
                     mutable: true,
                 }
                 .element_size_bytes() as i64;
-                let len = self
-                    .builder
-                    .ins()
-                    .load(clif_types::I64, MemFlags::trusted(), param_ptr, 0);
+                let len =
+                    self.builder
+                        .ins()
+                        .load(clif_types::I64, MemFlags::trusted(), param_ptr, 0);
                 self.views
                     .insert(*dest, (param_ptr, len, elem_size, elem_clif));
                 self.values.insert(*dest, param_ptr);
@@ -182,19 +173,13 @@ impl<'a> ViewCodegen<'a> {
             Inst::LtI32 { dest, left, right } => {
                 let l = self.val(*left);
                 let r = self.val(*right);
-                let v = self
-                    .builder
-                    .ins()
-                    .icmp(IntCC::SignedLessThan, l, r);
+                let v = self.builder.ins().icmp(IntCC::SignedLessThan, l, r);
                 self.values.insert(*dest, v);
             }
             Inst::LeI32 { dest, left, right } => {
                 let l = self.val(*left);
                 let r = self.val(*right);
-                let v = self
-                    .builder
-                    .ins()
-                    .icmp(IntCC::SignedLessThanOrEqual, l, r);
+                let v = self.builder.ins().icmp(IntCC::SignedLessThanOrEqual, l, r);
                 self.values.insert(*dest, v);
             }
             Inst::AndI32 { dest, left, right } => {
@@ -222,11 +207,9 @@ impl<'a> ViewCodegen<'a> {
                 unchecked,
                 ..
             } => self.emit_view_load(*dest, *view, *index, *unchecked),
-            Inst::UncheckedViewLoad {
-                dest,
-                view,
-                index,
-            } => self.emit_view_load(*dest, *view, *index, true),
+            Inst::UncheckedViewLoad { dest, view, index } => {
+                self.emit_view_load(*dest, *view, *index, true)
+            }
             Inst::ViewStore {
                 view,
                 index,
@@ -234,11 +217,9 @@ impl<'a> ViewCodegen<'a> {
                 unchecked,
                 ..
             } => self.emit_view_store(*view, *index, *value, *unchecked),
-            Inst::UncheckedViewStore {
-                view,
-                index,
-                value,
-            } => self.emit_view_store(*view, *index, *value, true),
+            Inst::UncheckedViewStore { view, index, value } => {
+                self.emit_view_store(*view, *index, *value, true)
+            }
         }
     }
 
@@ -264,13 +245,9 @@ impl<'a> ViewCodegen<'a> {
                 else_block,
             } => {
                 let c = self.val(*cond);
-                self.builder.ins().brif(
-                    c,
-                    blocks[then_block],
-                    &[],
-                    blocks[else_block],
-                    &[],
-                );
+                self.builder
+                    .ins()
+                    .brif(c, blocks[then_block], &[], blocks[else_block], &[]);
             }
             Terminator::Return { value } => {
                 let ret = value
@@ -314,7 +291,7 @@ fn build_clif_function(func: &IrFunction) -> Function {
 
     for b in &func.blocks {
         vgen.emit_block(b, &block_map, param_ptr, param_factor);
-   }
+    }
 
     vgen.builder.seal_all_blocks();
     vgen.builder.finalize();

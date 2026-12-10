@@ -1,6 +1,6 @@
-# This CLIF dump proves that JZero eliminates bounds checks for network payloads, achieving true Zero-Copy processing without GC overhead
+This CLIF dump proves that JZero eliminates bounds checks for network payloads, achieving true Zero-Copy processing without GC overhead.
 
-```text
+```
 function %KafkaProcessor_extractOrderId(i64, i32) -> i32 system_v {
 block0(v0: i64, v1: i32):
     v2 = load.i64 notrap aligned v0

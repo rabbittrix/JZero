@@ -50,12 +50,11 @@ pub fn lower_zero_copy_kernel(typed: &CheckedProgram) -> Result<Module, IrError>
         find_scale_method(program).ok_or_else(|| IrError::Lowering("no scale kernel".into()))?;
 
     let buffer_ty = method.params[0].type_ann.clone();
-    let elem = array_elem(&buffer_ty).ok_or_else(|| IrError::Lowering("param 0 not array".into()))?;
+    let elem =
+        array_elem(&buffer_ty).ok_or_else(|| IrError::Lowering("param 0 not array".into()))?;
 
     if !is_zero_copy_param(typed, class_name, "scale", 0) {
-        return Err(IrError::Lowering(
-            "scale buffer must be @ZeroCopy".into(),
-        ));
+        return Err(IrError::Lowering("scale buffer must be @ZeroCopy".into()));
     }
 
     let view_meta = ViewMetadata {
@@ -173,10 +172,13 @@ pub fn lower_zero_copy_kernel(typed: &CheckedProgram) -> Result<Module, IrError>
         ],
         view_metadata: vec![view_meta],
         value_types: vec![
-            (v_view, IrType::View {
-                element_type: array_elem(&buffer_ty).unwrap(),
-                mutable: true,
-            }),
+            (
+                v_view,
+                IrType::View {
+                    element_type: array_elem(&buffer_ty).unwrap(),
+                    mutable: true,
+                },
+            ),
             (v_len, IrType::I32),
             (v_i, IrType::I32),
             (v_factor, IrType::I32),

@@ -66,13 +66,20 @@ fn zero_copy_kafka_host_view_bounds_and_clif() {
         .find(|b| b.name == "body")
         .into_iter()
         .flat_map(|b| &b.insts)
-        .filter(|i| matches!(i, Inst::ViewLoad { unchecked: false, .. }))
+        .filter(|i| {
+            matches!(
+                i,
+                Inst::ViewLoad {
+                    unchecked: false,
+                    ..
+                }
+            )
+        })
         .count();
     assert_eq!(pre_opt_loads, 4, "expected four checked ViewLoad ops");
 
     let optimized = OptPipeline::phase_c1().run(ir);
-    let unchecked = optimized
-        .functions[0]
+    let unchecked = optimized.functions[0]
         .blocks
         .iter()
         .find(|b| b.name == "body")
@@ -85,8 +92,8 @@ fn zero_copy_kafka_host_view_bounds_and_clif() {
         "optimizer must emit UncheckedViewLoad for b0..b3"
     );
 
-    let clif = compile_ir_views_clif_text(&optimized, &CodegenOptions::default())
-        .expect("codegen clif");
+    let clif =
+        compile_ir_views_clif_text(&optimized, &CodegenOptions::default()).expect("codegen clif");
     assert_eq!(
         count_kafka_body_traps(&clif),
         0,

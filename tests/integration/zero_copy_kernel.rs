@@ -37,14 +37,19 @@ fn zero_copy_kernel_view_ir_and_bounds_elimination() {
             .blocks
             .iter()
             .flat_map(|b| &b.insts)
-            .any(|i| matches!(i, Inst::ViewLoad { unchecked: false, .. })),
+            .any(|i| matches!(
+                i,
+                Inst::ViewLoad {
+                    unchecked: false,
+                    ..
+                }
+            )),
         "pre-opt loads must be checked"
     );
 
     let optimized = OptPipeline::phase_c1().run(ir);
     assert!(
-        optimized
-            .functions[0]
+        optimized.functions[0]
             .blocks
             .iter()
             .find(|b| b.name == "loop_body")
@@ -54,8 +59,8 @@ fn zero_copy_kernel_view_ir_and_bounds_elimination() {
         "optimizer must eliminate loop bounds checks"
     );
 
-    let clif = compile_ir_views_clif_text(&optimized, &CodegenOptions::default())
-        .expect("codegen clif");
+    let clif =
+        compile_ir_views_clif_text(&optimized, &CodegenOptions::default()).expect("codegen clif");
     let brif_total = clif.matches("brif").count();
     assert_eq!(
         brif_total, 1,
