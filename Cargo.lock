@@ -1140,6 +1140,7 @@ dependencies = [
  "hashbrown 0.15.5",
  "indexmap",
  "jzero-aot-ast",
+ "jzero-aot-parser",
  "jzero-aot-types",
  "pretty_assertions",
  "serde",

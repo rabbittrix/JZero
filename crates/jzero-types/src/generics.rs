@@ -195,7 +195,7 @@ pub enum GenericCheckError {
         found: String,
     },
     #[error(
-        "raw type `{name}` is not admitted; use fully parameterized generic types (see {CONTRACT_GENERICS_SECTION})"
+        "raw type '{name}' violates the JZero Execution Contract; use fully parameterized generic types (see {CONTRACT_GENERICS_SECTION})"
     )]
     RawType { name: String },
     #[error("generic arrays (`new T[]`) are not admitted (see {CONTRACT_GENERICS_SECTION})")]

@@ -1,16 +1,20 @@
 //! Optimization pass pipeline for the JZero compiler (stubs for Phase 1).
 
+mod view_bounds;
+
 use jzero_ir::Module;
 
 #[derive(Debug, Default)]
 pub struct OptPipeline {
     pub dead_code_elim: bool,
+    pub view_bounds_elim: bool,
 }
 
 impl OptPipeline {
     pub fn phase1() -> Self {
         Self {
             dead_code_elim: true,
+            view_bounds_elim: false,
         }
     }
 
@@ -27,7 +31,18 @@ impl OptPipeline {
         Self::phase1()
     }
 
+    /// Phase C.1 — zero-copy view bounds proofs.
+    pub fn phase_c1() -> Self {
+        Self {
+            dead_code_elim: true,
+            view_bounds_elim: true,
+        }
+    }
+
     pub fn run(&self, mut module: Module) -> Module {
+        if self.view_bounds_elim {
+            module = view_bounds::view_bounds_elimination(module);
+        }
         if self.dead_code_elim {
             module = dead_code_elimination(module);
         }

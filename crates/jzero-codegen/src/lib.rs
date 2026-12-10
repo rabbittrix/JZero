@@ -11,6 +11,7 @@ use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataDescription, Linkage, Module};
 use cranelift_object::{ObjectBuilder, ObjectModule};
 mod emit;
+mod ir_views;
 mod link;
 mod simd;
 
@@ -28,6 +29,7 @@ use target_lexicon::Triple;
 use thiserror::Error;
 
 pub use emit::exported_method_symbols;
+pub use ir_views::{compile_ir_views_clif_text, count_loop_body_brif};
 pub use jzero_ast as ast;
 pub use jzero_ir as ir;
 pub use jzero_optimizer as optimizer;
@@ -262,7 +264,9 @@ fn ir_message(ir: &IrModule) -> Result<String> {
     let block = func.blocks.first().ok_or(CodegenError::MissingBlock)?;
     match &block.terminator {
         Terminator::PrintlnStr { value } => Ok(value.clone()),
-        Terminator::Return => Err(CodegenError::NoPrintln),
+        Terminator::Return | Terminator::Jump { .. } | Terminator::BranchIf { .. } => {
+            Err(CodegenError::NoPrintln)
+        }
     }
 }
 

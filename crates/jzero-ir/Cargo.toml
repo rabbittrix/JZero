@@ -27,4 +27,6 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+jzero-parser = { workspace = true }
+jzero-types = { workspace = true }
 pretty_assertions = { workspace = true }

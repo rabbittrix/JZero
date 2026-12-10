@@ -54,6 +54,10 @@ path = "integration/phase7_verify_lto.rs"
 name = "phase8_enterprise_hot_reload"
 path = "integration/phase8_enterprise_hot_reload.rs"
 
+[[test]]
+name = "zero_copy_kernel"
+path = "integration/zero_copy_kernel.rs"
+
 [dev-dependencies]
 jzero-codegen.workspace = true
 jzero-jsp-migrator.workspace = true

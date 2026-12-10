@@ -46,7 +46,7 @@ pub fn build_compile_sbom(source_path: &Path, class_name: &str, runtime_abi: u32
     let abi = SbomComponent {
         name: format!("jzero-runtime-abi-{runtime_abi}"),
         version: runtime_abi.to_string(),
-        purl: format!("pkg:jzero/abi@{}", runtime_abi),
+        purl: format!("pkg:jzero/abi@{runtime_abi}"),
         path: None,
     };
     let dependencies = vec![tool.clone(), runtime, abi];

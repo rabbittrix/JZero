@@ -7,6 +7,9 @@ fn sample_module() -> Module {
         name: "Bench".into(),
         functions: vec![Function {
             name: "main".into(),
+            params: vec![],
+            view_metadata: vec![],
+            value_types: vec![],
             blocks: vec![BasicBlock {
                 name: "entry".into(),
                 insts: vec![Inst::Nop],

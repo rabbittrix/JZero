@@ -78,7 +78,7 @@ pub enum TypeError {
     #[error("method overloading is not supported: {0}")]
     OverloadedMethod(String),
 
-    #[error("@ZeroCopy is only allowed on int[] parameters")]
+    #[error("@ZeroCopy is only allowed on int[] or byte[] parameters")]
     ZeroCopyParam,
 
     #[error(
@@ -336,7 +336,11 @@ fn validate_phase2_memory(f: &Function) -> Result<(), TypeError> {
         let Type::Array(inner) = &p.type_ann else {
             return Err(TypeError::ZeroCopyParam);
         };
-        if !matches!(**inner, Type::Primitive(PrimitiveType::Int)) {
+        let ok = matches!(
+            **inner,
+            Type::Primitive(PrimitiveType::Int) | Type::Primitive(PrimitiveType::Byte)
+        );
+        if !ok {
             return Err(TypeError::ZeroCopyParam);
         }
     }
@@ -756,7 +760,7 @@ fn check_expr_type(
             if elem != Type::Primitive(PrimitiveType::Int) {
                 return Err(TypeError::TypeMismatch {
                     expected: "int[]".to_string(),
-                    found: format!("{}[]", elem),
+                    found: format!("{elem}[]"),
                 });
             }
             Ok(Type::Array(Box::new(elem)))
@@ -1003,6 +1007,41 @@ public class Bad<T extends Serializable> {
         assert!(matches!(
             err,
             TypeError::Generics(crate::generics::GenericCheckError::GenericArray)
+        ));
+    }
+
+    #[test]
+    fn reject_generic_array_local_decl() {
+        let src = r#"
+public class Bad<T extends Serializable> {
+    public static void main(String[] args) {
+        T[] arr = new T[5];
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        let err = type_check(program).unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::Generics(crate::generics::GenericCheckError::GenericArray)
+        ));
+    }
+
+    #[test]
+    fn reject_generic_method_bound_mismatch() {
+        let src = r#"
+public class Bounds {
+    public static <T extends String> void take() { }
+    public static void main(String[] args) {
+        take<Integer>();
+    }
+}
+"#;
+        let program = parse_source(src).unwrap();
+        let err = type_check(program).unwrap_err();
+        assert!(matches!(
+            err,
+            TypeError::Generics(crate::generics::GenericCheckError::Bound { .. })
         ));
     }
 

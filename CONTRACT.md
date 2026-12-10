@@ -160,7 +160,7 @@ Per the **“admit a small exact subset first”** principle: generics are admit
 
 ### Model
 
-1. **Type erasure at source, monomorphization at IR** — Source types follow Java erasure conventions for API shape, but each generic call site that qualifies for the typed path must supply type arguments that map to distinct monomorphic IR instances (Rust-style specialization), not heap-boxed type descriptors.
+1. **Type erasure at source, monomorphization at IR** — Source types follow Java erasure conventions for API shape, but each generic call site that qualifies for the typed path must supply type arguments that map to distinct monomorphic IR instances (Rust-style specialization), not heap-boxed type descriptors. JZero uses Rust-style monomorphization at the IR level (e.g. `List_String`). It explicitly rejects JVM-style runtime type erasure and dynamic dispatch on type parameters.
 2. **Bounded type parameters** — `<T extends Comparable<T>>`, `T extends Serializable`, etc. Bounds are checked at declaration and again at each call site; every actual type argument must satisfy the declared bounds using the admitted type relation below.
 3. **Wildcards** — `?`, `? extends X`, and `? super X` are parsed and checked for assignability in the **type-checking phase only**. Wildcards do not appear in codegen layouts; they must be resolved or rejected before lowering.
 
@@ -181,6 +181,10 @@ Per the **“admit a small exact subset first”** principle: generics are admit
 When a type parameter cannot be resolved to an admitted concrete layout, the compiler reports:
 
 `Generic type parameter 'T' cannot be resolved to an admitted concrete layout. See CONTRACT.md § Generics and Parametric Polymorphism.`
+
+### Direct views and memory facts (Phase C.1)
+
+**Direct access is earned by checks and invariants** — not by trusting annotations alone. Host-owned buffers (`@ZeroCopy int[]` / `byte[]`) lower to IR **Views** (pointer + length + element layout). The compiler emits **memory facts** (`owner_id`, `max_bounds`, `NoAlias`, `lifetime_scope`) on each view. The optimizer may replace checked `ViewLoad`/`ViewStore` with **unchecked** memory ops only when data-flow proves the index stays within `ViewLength` (e.g. loop `i < buffer.length`). The runtime does not re-check proven facts on every iteration.
 
 ### Toolchain status (Phase B.1 today)
 

@@ -97,13 +97,13 @@ pub enum Type {
 impl fmt::Display for Type {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Primitive(p) => write!(f, "{}", p),
+            Self::Primitive(p) => write!(f, "{p}"),
             Self::String => write!(f, "String"),
-            Self::Array(inner) => write!(f, "{}[]", inner),
-            Self::Class(name) => write!(f, "{}", name),
+            Self::Array(inner) => write!(f, "{inner}[]"),
+            Self::Class(name) => write!(f, "{name}"),
             Self::Void => write!(f, "void"),
-            Self::Option(inner) => write!(f, "Option<{}>", inner),
-            Self::Result(ok, err) => write!(f, "Result<{}, {}>", ok, err),
+            Self::Option(inner) => write!(f, "Option<{inner}>"),
+            Self::Result(ok, err) => write!(f, "Result<{ok}, {err}>"),
             Self::Generic { name, bounds } => {
                 write!(f, "{name}")?;
                 if !bounds.is_empty() {
