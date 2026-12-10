@@ -94,12 +94,11 @@ fn run_java_suite(root: &Path) -> HashMap<String, (f64, Option<u64>)> {
         }
         let text = String::from_utf8_lossy(&output.stdout);
         for line in text.lines() {
-            if class == "KafkaProcessor" {
-                if let Some(rest) = line.strip_prefix("JVM_TIME_MS=") {
-                    if let Ok(ms) = rest.trim().parse::<f64>() {
-                        out_map.insert("kafka_extract".into(), (ms, None));
-                    }
-                }
+            if class == "KafkaProcessor"
+                && let Some(rest) = line.strip_prefix("JVM_TIME_MS=")
+                && let Ok(ms) = rest.trim().parse::<f64>()
+            {
+                out_map.insert("kafka_extract".into(), (ms, None));
             }
             if let Some(rest) = line.strip_prefix("BENCH=") {
                 let mut parts = rest.split_whitespace();

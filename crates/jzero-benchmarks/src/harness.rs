@@ -73,14 +73,14 @@ fn peak_rss_kb() -> u64 {
         let mut rss: u64 = 0;
         if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
             for line in status.lines() {
-                if let Some(v) = line.strip_prefix("VmHWM:") {
-                    if let Some(kb) = v.trim().strip_suffix(" kB") {
-                        rss = kb.parse().unwrap_or(0);
-                    }
+                if let Some(v) = line.strip_prefix("VmHWM:")
+                    && let Some(kb) = v.trim().strip_suffix(" kB")
+                {
+                    rss = kb.parse().unwrap_or(0);
                 }
             }
         }
-        return rss;
+        rss
     }
     #[cfg(not(any(windows, unix)))]
     {
